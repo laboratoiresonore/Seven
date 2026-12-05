@@ -64,6 +64,11 @@ Download the card below and drag it directly into Seven to import **Vesper** (yo
 
 <img width="321" height="404" alt="vesper" src="https://github.com/user-attachments/assets/355d6946-43f4-47fe-b6ab-66a5dee32168" />
 
+
+or an Avatar!
+<img width="1920" height="1050" alt="storyboard_editor" src="https://github.com/Grim-/Seven/raw/refs/heads/main/importable-cards/avatars/avatar_crystal_ouroboros.gif" />
+
+
 ---
 
 ## Roadmap
