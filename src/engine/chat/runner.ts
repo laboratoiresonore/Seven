@@ -1,3 +1,4 @@
+import { guardTurn } from '../safety/weaverCare'
 import { noteFailure, report, reportError } from '../util/report'
 import { notFound } from '@shared/errors'
 import { EventEmitter } from 'node:events'
@@ -1353,6 +1354,7 @@ export class ChatRunner extends EventEmitter {
     })
     if (!rawPrompt && !files.length) throw new Error('Type a message or attach a file before sending.')
     this.assertIdle(sessionId)
+    await guardTurn(sessionId, rawPrompt)
     const agent = this.agents.getOrDefault(this.sessions.get(sessionId).agentId)
     const prompt = rollText(rawPrompt, { agentId: agent.id }).text
     const rolledModelText = modelText !== undefined ? rollText(modelText, { agentId: agent.id }).text : undefined
