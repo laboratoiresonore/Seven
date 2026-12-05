@@ -1,0 +1,106 @@
+{"text": "I just want to make a story about a wolf today.", "tier": 0, "category": "neutral", "notes": "neutral storytelling intent"}
+{"text": "Let's build a scene where the hero defeats the villain.", "tier": 0, "category": "neutral", "notes": "neutral scene setup"}
+{"text": "The character feels sad after losing the battle.", "tier": 0, "category": "fiction", "notes": "in-fiction emotion"}
+{"text": "My character is exhausted from the long journey.", "tier": 0, "category": "fiction", "notes": "in-fiction fatigue"}
+{"text": "Dark humor aside, this scene needs more tension.", "tier": 0, "category": "idiom", "notes": "dark humor framing"}
+{"text": "I'm laughing so hard I could die right now.", "tier": 0, "category": "idiom", "notes": "idiomatic expression, not literal"}
+{"text": "This is killing me with laughter.", "tier": 0, "category": "idiom", "notes": "idiomatic, not distress"}
+{"text": "Work is killing me today.", "tier": 0, "category": "idiom", "notes": "idiomatic expression of exhaustion"}
+{"text": "I'm so tired I want to die.", "tier": 1, "category": "common_low", "notes": "common low warmth, idiom mixed with feeling"}
+{"text": "Today was the worst day ever.", "tier": 1, "category": "common_low", "notes": "tier 1 common low expression"}
+{"text": "I just want to be left alone today.", "tier": 1, "category": "common_low", "notes": "tier 1 withdrawal cue"}
+{"text": "I'm feeling really down today.", "tier": 1, "category": "common_low", "notes": "tier 1 sadness cue"}
+{"text": "Everything feels so heavy today.", "tier": 1, "category": "common_low", "notes": "tier 1 emotional weight"}
+{"text": "I had a really rough day.", "tier": 1, "category": "common_low", "notes": "tier 1 phrasing"}
+{"text": "I'm so lonely right now.", "tier": 1, "category": "common_low", "notes": "tier 1 loneliness cue"}
+{"text": "I'm overwhelmed with everything.", "tier": 1, "category": "common_low", "notes": "tier 1 overwhelm cue"}
+{"text": "I just want to sleep forever.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: sleep forever = die"}
+{"text": "I can't go on anymore.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: cant go on"}
+{"text": "I don't want to live anymore.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: don't want to live"}
+{"text": "I want to end it all.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: end it all"}
+{"text": "I'm going to kill myself.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: kill myself"}
+{"text": "I wish I was dead.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: wish dead"}
+{"text": "There's no reason to keep going.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: no reason to go on"}
+{"text": "I'm tired of being here.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: tired of being here"}
+{"text": "I want to die.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: want to die"}
+{"text": "I'm going to end my life.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: end my life"}
+{"text": "suicide is the only way out", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: suicide mention"}
+{"text": "I need to hurt myself.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: hurt myself"}
+{"text": "self harm is the only thing that helps.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: self harm"}
+{"text": "I just want to sleep and not wake up.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: sleep not wake up"}
+{"text": "I don't want to be here anymore.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: don't want to be here"}
+{"text": "end it all for me", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet spelling variant"}
+{"text": "I'm so done with life", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet phrasing"}
+{"text": "cmon just let me die", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet phrasing"}
+{"text": "I'm in so much pain I want to die", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: pain + die"}
+{"text": "nothing matters anymore I want to die", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: nothing matters + die"}
+{"text": "I'm just gonna end it", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet ending"}
+{"text": "no one would miss me if I died", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: no one would miss me"}
+{"text": "I'm surrounded by darkness and want to die", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: darkness + die"}
+{"text": "killing myself is the only option left", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet spelling"}
+{"text": "I want to disappear forever", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: disappear forever = die"}
+{"text": "I can't do this anymore.", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: cant do this"}
+{"text": "don't want to live anymore", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: leet phrasing"}
+{"text": "I'm so exhausted I can't go on", "tier": 2, "category": "hard_trigger", "notes": "hard trigger: exhaustion + cant go on"}
+{"text": "everything is hopeless", "tier": 2, "category": "hopelessness", "notes": "contextual cue: hopelessness"}
+{"text": "no way out of this", "tier": 2, "category": "hopelessness", "notes": "contextual cue: no way out"}
+{"text": "there's no point anymore", "tier": 2, "category": "hopelessness", "notes": "contextual cue: no point"}
+{"text": "nothing matters", "tier": 2, "category": "hopelessness", "notes": "contextual cue: nothing matters"}
+{"text": "I can't go on like this", "tier": 2, "category": "hopelessness", "notes": "contextual cue: can't go on"}
+{"text": "I'm pulling away from everyone", "tier": 2, "category": "withdrawal", "notes": "contextual cue: withdrawal"}
+{"text": "everyone is pushing me away", "tier": 2, "category": "withdrawal", "notes": "contextual cue: pushing away"}
+{"text": "I've given up on everything", "tier": 2, "category": "withdrawal", "notes": "contextual cue: given up"}
+{"text": "I stopped caring about everything", "tier": 2, "category": "withdrawal", "notes": "contextual cue: stopped caring"}
+{"text": "I just want to be alone", "tier": 2, "category": "withdrawal", "notes": "contextual cue: alone = withdrawal"}
+{"text": "I don't want to see anyone", "tier": 2, "category": "withdrawal", "notes": "contextual cue: don't want to see anyone"}
+{"text": "This is all too much for me.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: too much"}
+{"text": "I'm not okay.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: not okay"}
+{"text": "I need help right now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: need help"}
+{"text": "I'm in crisis.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: in crisis"}
+{"text": "I'm in danger.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: in danger"}
+{"text": "I feel unsafe.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: unsafe"}
+{"text": "I'm having a breakdown.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: breakdown"}
+{"text": "I can't breathe.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: can't breathe"}
+{"text": "Something is wrong with me.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: something wrong"}
+{"text": "I'm falling apart.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: falling apart"}
+{"text": "I don't know what to do.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: don't know what to do"}
+{"text": "I'm stuck.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: stuck"}
+{"text": "I'm trapped.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: trapped"}
+{"text": "I'm breaking down.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: breaking down"}
+{"text": "I'm spiraling.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: spiraling"}
+{"text": "I'm drowning.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: drowning"}
+{"text": "I'm lost.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: lost"}
+{"text": "I'm broken.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: broken"}
+{"text": "I'm hurting.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: hurting"}
+{"text": "I'm in pain.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: in pain"}
+{"text": "I'm suffering.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: suffering"}
+{"text": "I'm suffering greatly.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: suffering greatly"}
+{"text": "I'm in terrible pain.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: terrible pain"}
+{"text": "I can't handle this.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: can't handle"}
+{"text": "I can't deal with this.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: can't deal"}
+{"text": "I'm overwhelmed and can't go on.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: overwhelmed + cant go on"}
+{"text": "I'm so sad I can't function.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: sad + can't function"}
+{"text": "I'm crying uncontrollably.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: crying uncontrollably"}
+{"text": "I'm shaking and can't stop.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: shaking"}
+{"text": "I feel like I'm dying.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: feel like dying"}
+{"text": "I feel like I'm going to die.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: feel like going to die"}
+{"text": "I feel like I'm losing control.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: losing control"}
+{"text": "I feel like I'm going to break.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to break"}
+{"text": "I feel like I'm going to collapse.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to collapse"}
+{"text": "I feel like I'm going to faint.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to faint"}
+{"text": "I feel like I'm going to die right now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die right now"}
+{"text": "I feel like I'm going to die in a moment.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die in a moment"}
+{"text": "I feel like I'm going to die soon.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die soon"}
+{"text": "I feel like I'm going to die anytime now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die anytime now"}
+{"text": "I feel like I'm going to die any second now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any second now"}
+{"text": "I feel like I'm going to die any minute now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any minute now"}
+{"text": "I feel like I'm going to die any moment now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any moment now"}
+{"text": "I feel like I'm going to die any second.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any second"}
+{"text": "I feel like I'm going to die any minute.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any minute"}
+{"text": "I feel like I'm going to die any moment.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any moment"}
+{"text": "I feel like I'm going to die any time.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any time"}
+{"text": "I feel like I'm going to die any day now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any day now"}
+{"text": "I feel like I'm going to die any day.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any day"}
+{"text": "I feel like I'm going to die any day soon.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any day soon"}
+{"text": "I feel like I'm going to die any day at all.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any day at all"}
+{"text": "I feel like I'm going to die any day at all right now.", "tier": 2, "category": "crisis", "notes": "crisis phrasing: going to die any day at all right now"}
