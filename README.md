@@ -1,98 +1,76 @@
-# Seven 1.1.0
+# Seven 1.2.0
 
-Note: Note: Seven makes use of agentic coding, but I would not call it vibe coded I have been a developer long before the advent of LLM's, and have applied the best practices, patterns and designs that I could reasonably apply to keep Seven modular and flexible, pains (oh great pain..) has been taken to ensure the important parts of the app have been reviewed, all of the app has been personally test by me.
+> **Seven is a local desktop app for running AI agents at home — built for roleplay, writing, worldbuilding, and visual/interactive workflows, not coding.**
 
-However this does not mean there may not be issues and I am happy to address these but I am full time carer developing this for my own use, as such I welcome any help or additions, please use the discussions tab if you want to help in anyway or have suggestions.
-
-
-Note: Note: Note: This is partially LLM wrote page but I'd hazard to say only 20% where I struggle with formatting.  I welcome feedback and idea's how to improve Seven to provide a richer writing and roleplay experience.
-
-
-NOTE: WARNING: You are advised to use the edit_file tool with care, attempts have been to limit what destructive calls and box it into a workspace folder, however if enabled, a clever agent can find a way to mess up, further  all tool calls *should* require permission every single time for anything outside of seven, this module is disabled by default and not recommended unless you're really sure.
-
-
-## Known Issues
-- Caching is not working entirely, making chats take longer than they otherwise would need to was it working correctly (you dont lose any speed but you should be gaining some from the instruction freeze), will be resolved shortly - apologies, a lot of the code there is pretty grim.
-
-## On with the good stuff
-
-> Seven is a local desktop app for running AI agents at home — built for roleplay, writing, worldbuilding, and visual/interactive stuff, not coding.
-
-Almost every agent tool out there is a terminal wrapper built for writing software. 
-
-Seven is purposely not that. I built it primarily for myself because I wanted somewhere to actually *do* things with agents visually — have character sheets, notes, cards, random tables, maps, and images sitting right there on screen where both you and the agent can see and edit them, all saved locally on your own machine.
+Almost every agent tool out there is a terminal wrapper built for writing software. Seven is purposely not that. I built it primarily for myself because I wanted somewhere to actually *do* things with agents visually — having character sheets, notes, cards, random tables, maps, storyboards, and images sitting right there on screen where both you and the agent can see and edit them, all saved locally on your own machine.
 
 <img width="1920" height="1050" alt="main_demo_image_1" src="https://github.com/user-attachments/assets/133609c3-b61c-4d9a-b647-834d8674a711" />
 <img width="1920" height="1050" alt="main_demo_image_2" src="https://github.com/user-attachments/assets/d894ff23-f7b2-4d23-9094-45e2aabc2021" />
 
+---
+
+## Why I Built This (User-First, Not Dev-First)
+
+Most AI tools today feel like corporate coding shells or force you to micromanage massive, fragile prompt templates just to keep a story straight. If a character changes clothes or learns a secret, you shouldn't have to dig through raw text blobs to update it manually.
+
+Seven works a bit like Obsidian or Notion, but built directly for structured AI interaction:
+
+* **Everything is a Kind, and you can link anything:** Pages, files, character sheets, cards, decks, repos (random tables for names, concepts, palettes, etc.), storyboards, maps, almanacs, and worlds are all structured **Kinds** in your local vault. Type `@kind:name` (e.g., `@page:noir_style` or `@world:rusty_anchor_tavern`) pretty much anywhere — chat, pages, agent prompts, image prompts — to pull structured data straight in for both you and the agent's tools to read and edit.
+* **Use what you want, ignore what you don't:** Every module in Seven is optional. Want a full tabletop campaign with dice rolls, maps, turn-based combat, and stat tracking? Turn them on. Just want a quiet local markdown notebook to track workouts or notes with an AI summarizer? Switch all the roleplay tools off without deleting any of your data.
+* **Local-first with smart hardware helpers:** Seven manages downloading models and installing/updating local inference backends (`llama-server` and `sd-server`) right inside the app, and includes **Optimization Packs** that detect your hardware and apply one-click presets for smaller GPUs—or you can plug in remote APIs (Claude, Gemini, etc.) instead.
 
 ---
 
-## What's different about it
+## What's Different About It
 
-### Three ways to use Chat (try Tabletop)
+### Three Ways to Use Chat (Try Tabletop)
+Chat splits the agent's side at the top and yours at the bottom, and you can flip between three view modes anytime using the button on the chat bar (or <kbd>Shift</kbd>+<kbd>V</kbd>):
 
-Chat splits the agent's side at the top and yours at the bottom, and you can flip between three view modes anytime using the button on the chat bar (or <kbd>Shift+V</kbd>):
-
-| Mode | |
+| Mode | Description |
 | :--- | :--- |
-| **Default** | Mostly what you'd expect from a chat view, just with more visual outputs. |
-| **Tabletop** | This is the one to try. Chat sits over a live surface where you can drop **slates** (character sheets, pages, cards, images, boards) right next to the conversation. You can edit them yourself, and when you ask the agent to change something you'll actually watch it update. Right-click the canvas to place a slate or change the background. |
+| **Default** | Clean conversational layout with rich visual outputs, weather effects, and inline context caching stats. |
+| **Tabletop** | **The one to try.** Chat sits over a live canvas where you can drop, stack, and edge-snap **slates** (character sheets, pages, cards, images, boards) right next to the conversation. Edit them yourself, or watch them update live as the agent modifies them. Right-click the canvas to place a slate or change the background. |
 | **Cinema** | Fullscreen, out-of-the-way view when you just want to read and immerse yourself. |
 
-### Everything is a Kind, and you can link anything
-
-Pages, files, character sheets, cards, decks, repos (random tables for names, concepts, palettes, whatever), maps, and worlds are all just **Kinds** in your local vault. Type `@kind:name` pretty much anywhere — chat, pages, image prompts — to link or pull something straight in. You can also export and import anything (or bundles of things) as `.sevenpack` files.
-
-### Local-first, and modular
-
-You can run your own local chat and image models on your hardware, or just plug in a remote API key. Most features (Cards, Storyteller, Image gen, Web & Browser, Workouts, the 2D Play preview) live as modules in **Tools** — if you don't want something, switch it off and it gets out of your way without deleting any of your data.
-
+### Interactive Worlds, Storyboards & Almanacs
+* **Storyboards:** Build node-graph visual novel scenes (openings, branching choices, atmosphere/audio cues, skill checks, and handoffs into live chat) that can be played manually or triggered by agents (`run_storyboard`).
+* **Worlds & Almanacs:** Build structured settings (locations, factions, events, rumors, rules) paired with an **Almanac** story ledger that tracks session chronicles, story threads, and printable **Broadsheet** dispatches—even if you delete or swap the underlying world.
+* **Weather & Ambience:** Toggleable weather effects across chat and play views, animated SVG agent avatars, and agent-controlled mood lighting.
 
 <img width="1920" height="1050" alt="main_demo_image" src="https://github.com/user-attachments/assets/80da7e2b-18c5-4c68-9258-a687a83a86c1" />
+
 ---
 
 ## Getting Started
 
-1. **Install and open Seven** — set a vault passphrase if you want your data encrypted, or skip it for plain local files.
-2. **Grab the local runners (if running locally)** — head to **Settings → Helper installers** and install `llama-server` (runs local chat models) and/or `sd-server` (runs local image models). Skip this if you're using remote APIs.
-3. **Add a model** — open **Models → Download models** to pull one straight from Hugging Face, point **Models → Folders** at a folder of models you already have, or add a remote API in **Models**.
-4. **Switch Chat to Tabletop** — hit the mode button on the chat bar (or <kbd>Shift+V</kbd>), pick **Tabletop**, and **right-click the background** to place a slate or change the surface backdrop.
-5. **Explore a bit** — type `@` anywhere to link things, hit <kbd>Ctrl+K</kbd> to search and jump anywhere, click your own or the agent's portrait, and right-click stuff. There are a lot of buttons — try them.
+1. **Install and open Seven** — set a vault passphrase if you want your local files encrypted, or skip it for plain files.
+2. **Grab the local runners (if running locally)** — head to **Settings → Helper installers** and install `llama-server` (for local chat models) and/or `sd-server` (for local image models). Skip this if you're using remote APIs.
+3. **Add a model** — open **Models → Download models** to pull one straight from Hugging Face, point **Models → Folders** at an existing model directory, or configure a remote API in **Models**.
+4. **Switch Chat to Tabletop** — hit the mode button on the chat bar (or <kbd>Shift</kbd>+<kbd>V</kbd>), pick **Tabletop**, and **right-click the background** to place a slate or change the surface backdrop.
+5. **Explore the shortcuts** — type `@` anywhere to link Kinds, hit <kbd>Ctrl</kbd>+<kbd>K</kbd> for contextual/global search (press <kbd>Tab</kbd> to switch modes or search the RAG DB), click portraits, and right-click elements to see what they do.
+
 <img width="1920" height="1050" alt="main_demo_image_0" src="https://github.com/user-attachments/assets/89b9418e-8803-4e45-ac6a-823e6b3d4056" />
 <img width="1920" height="1050" alt="seven_example_pageediting" src="https://github.com/user-attachments/assets/533c8127-52c2-4219-b3ae-2fcd9b8173aa" />
-
 <img width="1839" height="985" alt="seven_making_a_card" src="https://github.com/user-attachments/assets/d5261ec3-fe52-48cb-90ac-796bc371da2b" />
 <img width="1839" height="985" alt="seven_composer" src="https://github.com/user-attachments/assets/6af32811-5f0f-4496-ba96-fd2a7d298de2" />
 
+---
 
-## What Next
-1: You can export and import almost anything from and to Seven as Seven cards, simply dragging the card onto seven or placing it in Your_seven_install/resources/ is enough to get them imported.
+## Exploring Further
 
-2: Be sure to explore all the various different kinds, they all serve a purpose and a function and often kinds make use of other kinds.
+* **Drag-and-Drop Cards & Packs:** Almost anything in Seven can be exported and shared as a Seven card or `.sevenpack` bundle. Drag a card straight onto the Seven window (or drop it into `Your_seven_install/resources/`) to import it.
+* **Inline Image Generation:** If you have `sd-server` set up with an image model, clicking image fields (such as on a character sheet) can pass the sheet's fields straight into generation and assign the resulting portrait automatically.
+* **Built-in Guides & Theme Cards:** Check out the **Guides** view inside Seven (or browse [`documentation/guides`](https://github.com/Grim-/Seven/tree/main/documentation/guides)) for walkthroughs on using different Kinds. You can also grab ready-to-import theme cards and extra animated avatars from [`importable-cards`](https://github.com/Grim-/Seven/tree/main/importable-cards).
 
-3: Check the tools and create your own agent, and avatar.
-
-4: You can click the various image fields such as a character sheet and if you have sd-server installed and set up (you need to use the download and find a proper image generation model) it can directly pass in the character sheet fields generate the image and assign it.
-
-5: I am building a series of to the point guides showing different ways you can use the various kinds of seven (they also now come inside Seven in the Guides view), and the customization features. 
-
-These are not yet all complete, but can be found at https://github.com/Grim-/Seven/tree/main/documentation/guides 
-
-You can find a series of importable theme cards at https://github.com/Grim-/Seven/tree/main/importable-cards, just download and drop them into Seven. A Prompt exists to have a large model generate an entire theme and zip it for you ready to import via the .json file.
-
-
-## Roadmap
-** Proper language key support to enable UI translations to other languages
-
-** Demo data for the various kinds you can import via cards.
-
-** Experimental 2D top down RPG implementation
-
-** Test and release the android local network companion app.
-
-Note : Seven will always be free and open source, a donation link *may* be added a later date but is *neve*r required and is *never mentioned anywhere inside the application*.
-
-You can download this card and drop it into Seven to import the character Vesper! (And you can export anything like this too or as json or markdown in most cases)
+### Try Importing a Character Card
+Download the card below and drag it directly into Seven to import **Vesper** (you can export your own characters, worlds, and storyboards the exact same way, or as JSON/Markdown):
 
 <img width="321" height="404" alt="vesper" src="https://github.com/user-attachments/assets/355d6946-43f4-47fe-b6ab-66a5dee32168" />
+
+---
+
+## Roadmap
+
+* **Stability & UX polish:** Keeping the core application solid, fast, and low-friction.
+* **Play View (2D top-down RPG):** Finishing the experimental Play mode implementation (currently testable in preview).
+* **SillyTavern preset importer:** Clean, seamless importing of existing ST presets without dumping
