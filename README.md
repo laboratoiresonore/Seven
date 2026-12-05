@@ -4,8 +4,7 @@
 
 Almost every agent tool out there is a terminal wrapper built for writing software. Seven is purposely not that. I built it primarily for myself because I wanted somewhere to actually *do* things with agents visually — having character sheets, notes, cards, random tables, maps, storyboards, and images sitting right there on screen where both you and the agent can see and edit them, all saved locally on your own machine.
 
-<img width="1920" height="1050" alt="main_demo_image_1" src="https://github.com/user-attachments/assets/133609c3-b61c-4d9a-b647-834d8674a711" />
-<img width="1920" height="1050" alt="main_demo_image_2" src="https://github.com/user-attachments/assets/d894ff23-f7b2-4d23-9094-45e2aabc2021" />
+<img width="1920" height="1050" alt="world_meta_narrative" src="https://github.com/Grim-/Seven/raw/refs/heads/main/media/play/weather.gif" />
 
 ---
 
@@ -32,12 +31,15 @@ Chat splits the agent's side at the top and yours at the bottom, and you can fli
 | **Tabletop** | **The one to try.** Chat sits over a live canvas where you can drop, stack, and edge-snap **slates** (character sheets, pages, cards, images, boards) right next to the conversation. Edit them yourself, or watch them update live as the agent modifies them. Right-click the canvas to place a slate or change the background. |
 | **Cinema** | Fullscreen, out-of-the-way view when you just want to read and immerse yourself. |
 
+<img width="1920" height="1050" alt="tabletop" src="https://github.com/Grim-/Seven/raw/refs/heads/main/media/storyboard/tabletop.gif" />
+
 ### Interactive Worlds, Storyboards & Almanacs
 * **Storyboards:** Build node-graph visual novel scenes (openings, branching choices, atmosphere/audio cues, skill checks, and handoffs into live chat) that can be played manually or triggered by agents (`run_storyboard`).
-* **Worlds & Almanacs:** Build structured settings (locations, factions, events, rumors, rules) paired with an **Almanac** story ledger that tracks session chronicles, story threads, and printable **Broadsheet** dispatches—even if you delete or swap the underlying world.
+* **Worlds & Almanacs:** Build structured settings (locations, factions, events, rumors, rules) paired with an **Almanac** story ledger that tracks session chronicles, story threads, and printable **Broadsheet** dispatches—even if you delete or swap the underlying world. Meta-narrative events can even reshape the map and state.
 * **Weather & Ambience:** Toggleable weather effects across chat and play views, animated SVG agent avatars, and agent-controlled mood lighting.
 
-<img width="1920" height="1050" alt="main_demo_image" src="https://github.com/user-attachments/assets/80da7e2b-18c5-4c68-9258-a687a83a86c1" />
+<img width="1920" height="1050" alt="storyboard_editor" src="https://github.com/Grim-/Seven/raw/refs/heads/main/media/storyboard/storboard.gif" />
+<img width="1920" height="1050" alt="world_wolf_bacon_2" src="https://github.com/Grim-/Seven/raw/refs/heads/main/media/storyboard/seven_theme_example.gif" />
 
 ---
 
@@ -48,11 +50,6 @@ Chat splits the agent's side at the top and yours at the bottom, and you can fli
 3. **Add a model** — open **Models → Download models** to pull one straight from Hugging Face, point **Models → Folders** at an existing model directory, or configure a remote API in **Models**.
 4. **Switch Chat to Tabletop** — hit the mode button on the chat bar (or <kbd>Shift</kbd>+<kbd>V</kbd>), pick **Tabletop**, and **right-click the background** to place a slate or change the surface backdrop.
 5. **Explore the shortcuts** — type `@` anywhere to link Kinds, hit <kbd>Ctrl</kbd>+<kbd>K</kbd> for contextual/global search (press <kbd>Tab</kbd> to switch modes or search the RAG DB), click portraits, and right-click elements to see what they do.
-
-<img width="1920" height="1050" alt="main_demo_image_0" src="https://github.com/user-attachments/assets/89b9418e-8803-4e45-ac6a-823e6b3d4056" />
-<img width="1920" height="1050" alt="seven_example_pageediting" src="https://github.com/user-attachments/assets/533c8127-52c2-4219-b3ae-2fcd9b8173aa" />
-<img width="1839" height="985" alt="seven_making_a_card" src="https://github.com/user-attachments/assets/d5261ec3-fe52-48cb-90ac-796bc371da2b" />
-<img width="1839" height="985" alt="seven_composer" src="https://github.com/user-attachments/assets/6af32811-5f0f-4496-ba96-fd2a7d298de2" />
 
 ---
 
@@ -73,4 +70,15 @@ Download the card below and drag it directly into Seven to import **Vesper** (yo
 
 * **Stability & UX polish:** Keeping the core application solid, fast, and low-friction.
 * **Play View (2D top-down RPG):** Finishing the experimental Play mode implementation (currently testable in preview).
-* **SillyTavern preset importer:** Clean, seamless importing of existing ST presets without dumping
+* **SillyTavern preset importer:** Clean, seamless importing of existing ST presets without dumping everything onto a single cluttered page.
+* **Full localization:** Expanding language key support across the remaining UI strings.
+* **Premade content packs:** Ready-to-import worlds, characters, and storyboards so new users can jump straight in.
+* **Local network companion app:** Testing and releasing the Android LAN companion app (connects via local QR handshake over home Wi-Fi).
+
+---
+
+## Notes on Development, Safety & Licensing
+
+* **Architecture & AI-assisted coding:** Seven makes use of agentic coding, though I wouldn't call it vibe-coded—I've been programming long before LLMs and have applied proper modular patterns, reviewed the critical paths, and personally tested the application. That said, I'm a full-time carer building this primarily for my own use, so bugs can still slip through. Feedback, bug reports, and ideas are always welcome in the **Discussions** tab.
+* **File editing tool warning:** Please use the `edit_file` tool with care. Safeguards are in place to box destructive calls into a workspace folder, and external tool calls require permission, so the module is disabled by default—leave it off unless you're sure you need it.
+* **Free & Open Source:** Seven will always remain free, open-source, and offline-first with zero telemetry. A donation link *may* be added to the repo in the future, but it will never be required or mentioned anywhere inside the application.
