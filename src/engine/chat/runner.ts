@@ -1,4 +1,4 @@
-import { guardTurn } from '../safety/weaverCare'
+import { guardTurn, CarePause, careConfig, checkOutput, updateGoalLabels, classifyTurn } from '../safety/weaverCare'
 import { noteFailure, report, reportError } from '../util/report'
 import { notFound } from '@shared/errors'
 import { EventEmitter } from 'node:events'
@@ -34,6 +34,8 @@ import { detectShell } from '../tools/shell'
 import { promptOptions, serverSampling, thinkingLevel, withThinking } from '../model/params'
 import { findTool, toolsFor } from '../tools/registry'
 import { HydrationRecord, USER, hydrateReferences, hydratedKey, readRefs, resolveEntry, rollText, type ContextMemory } from '../library/kinds'
+import { getCurrentGoals, getCurrentStance, getArcs } from '../library/goals'
+import { getSheet } from '../library/sheets'
 import { referencePattern } from '@shared/text'
 
 const ACTIVITY_KEYS = ['command', 'path', 'pattern', 'query', 'url', 'title', 'collection', 'name', 'board']
@@ -350,6 +352,55 @@ export class ChatRunner extends EventEmitter {
     }
   }
 
+  private goalsBlock(agent: AgentProfile, sessionId: string): string {
+    const refs = agentSheets(agent)
+    if (!refs.length) return ''
+
+    const goalLines: string[] = []
+    const stanceLines: string[] = []
+    const arcLines: string[] = []
+
+    for (const ref of refs) {
+      try {
+        const sheet = getSheet(ref)
+        const relationships = sheet.relationships ?? []
+        // Goals
+        const goals = getCurrentGoals(relationships)
+        for (const g of goals) {
+          goalLines.push(`- ${g.target}${g.notes ? ` (${g.notes})` : ''}`)
+        }
+
+        // Stance
+        const stance = getCurrentStance(relationships)
+        if (stance) {
+          stanceLines.push(`- ${stance.target}${stance.notes ? ` (${stance.notes})` : ''}`)
+        }
+
+        // Arcs
+        const arcs = getArcs(relationships)
+        for (const a of arcs) {
+          arcLines.push(`- ${a.target}${a.notes ? ` (${a.notes})` : ''}`)
+        }
+      } catch (err) {
+        // Skip sheets that fail to load
+      }
+    }
+
+    const sections: string[] = []
+
+    if (goalLines.length) {
+      sections.push(`[Character goals (current objectives and ambitions):]\n${goalLines.join('\n')}`)
+    }
+    if (stanceLines.length) {
+      sections.push(`[Character current stance (mindset and approach):]\n${stanceLines.join('\n')}`)
+    }
+    if (arcLines.length) {
+      sections.push(`[Character arcs (ongoing development and growth):]\n${arcLines.join('\n')}`)
+    }
+
+    return sections.length ? `\n\n${sections.join('\n\n')}` : ''
+  }
+
   private rebuildFor(sessionId: string, systemPrompt: string): ChatHistoryItem[] {
     const messages = this.sessions.messages(sessionId)
     return rebuildHistory({
@@ -590,8 +641,9 @@ export class ChatRunner extends EventEmitter {
     let evaluatedTokens = 0
     let saved = false
     let sizeBytes: number | null = null
+    const tier = 0 // warmCache doesn't have a verdict, default to tier 0
     try {
-      const { systemPrompt, tools } = this.instructionsFor(sessionId, agent)
+      const { systemPrompt, tools } = this.instructionsFor(sessionId, agent, tier)
       const modelId = await this.ensureModel(agent, sessionId)
       const chat = await this.ensureChat(sessionId, modelId, systemPrompt)
       this.cache.setPhase(sessionId, 'warming')
@@ -992,8 +1044,8 @@ export class ChatRunner extends EventEmitter {
     return buildInstructions(agent, toolsFor(agent), this.memoryFor(agent))
   }
 
-  instructionsFor(sessionId: string, agent: AgentProfile): { systemPrompt: string; tools: ToolDef[] } {
-    return this.frozenFor(sessionId, agent) ?? this.freeze(sessionId, agent, this.allowedFor(sessionId, agent))
+  instructionsFor(sessionId: string, agent: AgentProfile, tier?: number): { systemPrompt: string; tools: ToolDef[] } {
+    return this.frozenFor(sessionId, agent) ?? this.freeze(sessionId, agent, this.allowedFor(sessionId, agent), tier ?? 0);
   }
 
   private measure(systemPrompt: string, tools: ToolDef[], history: ChatHistoryItem[], agent: AgentProfile | null = null): ContextUsage | null {
@@ -1292,7 +1344,7 @@ export class ChatRunner extends EventEmitter {
     }
   }
 
-  private finish(turn: Turn, history: ChatHistoryItem[] | null): void {
+  private async finish(turn: Turn, history: ChatHistoryItem[] | null): Promise<void> {
     const { sessionId, message } = turn
     if (this.turn === turn) this.turn = null
     try {
@@ -1308,6 +1360,17 @@ export class ChatRunner extends EventEmitter {
     } catch (err) {
       const text = err instanceof Error ? err.message : String(err)
       this.emitEvent('engine.problem', { severity: 'error', area: 'chat', sessionId, message: `Could not save the session: ${text}` })
+    }
+    // Output-side guard: check assistant replies before display
+    const reply = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim()
+    try {
+      await checkOutput(sessionId, reply)
+    } catch (err) {
+      if (err instanceof CarePause && (err.kind === 'output' || err.kind === 'tier2' || err.kind === 'unavailable')) {
+        this.emitEvent('care.output', { sessionId, text: reply })
+        throw err
+      }
+      throw err
     }
     this.emitEvent('turn.finish', { sessionId, message: copy(message) })
     this.emit('finished', sessionId, copy(message))
@@ -1354,7 +1417,8 @@ export class ChatRunner extends EventEmitter {
     })
     if (!rawPrompt && !files.length) throw new Error('Type a message or attach a file before sending.')
     this.assertIdle(sessionId)
-    await guardTurn(sessionId, rawPrompt)
+    const verdict = await guardTurn(sessionId, rawPrompt, careConfig(), this.sessions)
+    const tier = verdict?.tier ?? 0
     const agent = this.agents.getOrDefault(this.sessions.get(sessionId).agentId)
     const prompt = rollText(rawPrompt, { agentId: agent.id }).text
     const rolledModelText = modelText !== undefined ? rollText(modelText, { agentId: agent.id }).text : undefined
@@ -1388,6 +1452,10 @@ export class ChatRunner extends EventEmitter {
     const hold = { memory: this.contextMemory(sessionId, agent), record: new HydrationRecord() }
     const stated = withState(resolvedModelText ?? prompt) + sceneDeltaBlock + referenceBlock(resolvedModelText ?? prompt, agent.id, sessionId, hold) + fileBlock + todoBlock + boardBlock + (probe ? probeState(probe.pageId, this.sessions.messages(sessionId)) : '')
     let modelPrompt = pending ? `${summaryBlock(pending)}\n\n${stated}` : stated
+
+    // Inject goals, stances, and arcs
+    const goalsBlock = this.goalsBlock(agent, sessionId)
+    if (goalsBlock) modelPrompt += goalsBlock
 
     const placeholder: Turn = {
       sessionId,
@@ -1620,6 +1688,20 @@ export class ChatRunner extends EventEmitter {
     }
     this.finish(turn, history)
     this.maintain(sessionId)
+    
+    // Per-beat goal updater: update goal/stance based on judge classification
+    // Uses sanitized summary (not raw text) for tier>=1 turns
+    // Non-blocking: runs in background to avoid slowing down turn completion
+    const ctx = this.sessions.loadContext(sessionId)
+    const summary = activeSummary(ctx.summaries, this.sessions.messages(sessionId))
+    if (summary) {
+      const verdict = classifyTurn(summary.text, cfg).then(v => {
+        if (v.tier === 2 || v.tier === 1) {
+          updateGoalLabels(sessionId, summary.text, v.tier)
+        }
+      }).catch(() => {})
+    }
+    
     if (local) {
       this.cache.changed(sessionId)
       if (message.status === 'complete' && contextPrefs.get().saveMode === 'reply' && this.active?.sessionId === sessionId && !this.active.chat.disposed) {

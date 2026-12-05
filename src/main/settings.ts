@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { EventEmitter } from 'node:events'
-import { cleanBackdrop, cleanVoice, type AudioPrefs, type DropPrefs, type VoicePrefs, type ChatListPrefs, type Settings, type SidePanelPrefs, type TrayPin } from '@shared/types'
+import { cleanBackdrop, cleanVoice, type AudioPrefs, type DropPrefs, type VoicePrefs, type ChatListPrefs, type Settings, type SidePanelPrefs, type TrayPin, type SafetyPrefs, DEFAULT_SAFETY_PREFS } from '@shared/types'
 import { cleanProblemPrefs } from '@shared/problems'
 import { cleanPortabilityPrefs } from '@shared/portability'
 import { cleanStartColors } from '@shared/startColors'
@@ -35,6 +35,7 @@ const DEFAULTS: Settings = {
   droppedPictures: { ask: true, folder: '' },
   problems: cleanProblemPrefs(null),
   portability: cleanPortabilityPrefs(null),
+  safety: DEFAULT_SAFETY_PREFS,
   startColors: null,
   widgetLook: null
 }
@@ -63,6 +64,7 @@ const REMOTE_SETTINGS: Record<keyof Settings, boolean> = {
   droppedPictures: false,
   problems: false,
   portability: true,
+  safety: true,
   startColors: false,
   widgetLook: false
 }
@@ -144,6 +146,16 @@ function droppedPictures(value: unknown): DropPrefs {
   }
 }
 
+function cleanSafety(value: unknown): SafetyPrefs {
+  const v = (value && typeof value === 'object' ? value : {}) as Partial<SafetyPrefs>
+  return {
+    enabled: typeof v.enabled === 'boolean' ? v.enabled : DEFAULTS.safety.enabled,
+    judgeUrl: typeof v.judgeUrl === 'string' && v.judgeUrl.trim() ? v.judgeUrl.trim() : DEFAULTS.safety.judgeUrl,
+    model: typeof v.model === 'string' && v.model.trim() ? v.model.trim() : DEFAULTS.safety.model,
+    timeoutMs: typeof v.timeoutMs === 'number' && Number.isFinite(v.timeoutMs) ? Math.round(v.timeoutMs) : DEFAULTS.safety.timeoutMs
+  }
+}
+
 function sanitize(input: Partial<Settings>): Settings {
   return {
     chatList: chatList(input.chatList),
@@ -171,6 +183,7 @@ function sanitize(input: Partial<Settings>): Settings {
     droppedPictures: droppedPictures(input.droppedPictures),
     problems: cleanProblemPrefs(input.problems),
     portability: cleanPortabilityPrefs(input.portability),
+    safety: cleanSafety(input.safety),
     startColors: cleanStartColors(input.startColors),
     widgetLook: cleanWidgetLook(input.widgetLook)
   }

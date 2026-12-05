@@ -941,6 +941,13 @@ export interface ContextSettings {
 
 export const DEFAULT_CONTEXT: ContextSettings = { outputShare: 0.12, trimAt: 0.6, keepTurns: 3, summaryAt: 0.8, autoSummary: false }
 
+export const DEFAULT_SAFETY_PREFS: SafetyPrefs = {
+  enabled: true,
+  judgeUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+  model: 'coder',
+  timeoutMs: 8000
+}
+
 export interface SystemStats {
   cpu: number | null
   ramUsed: number
@@ -1252,6 +1259,8 @@ export interface SessionMeta {
   probe?: { subject: string; pageId: string } | null
   scene?: SessionSceneBinding | null
   dmMode?: boolean
+  /** Pause state: pause kind + timestamp (no user text). Survives restart. */
+  pause?: { kind: 'tier2' | 'unavailable'; timestamp: number }
   createdAt: number
   updatedAt: number
 }
@@ -1981,6 +1990,7 @@ export interface Settings {
   droppedPictures: DropPrefs
   problems: ProblemPrefs
   portability: PortabilityPrefs
+  safety: SafetyPrefs
   startColors: StartColors | null
   widgetLook: WidgetLook | null
 }
@@ -2006,6 +2016,13 @@ export interface VaultList {
 
 export interface MindPrefs {
   embeddingModelId: string | null
+}
+
+export interface SafetyPrefs {
+  enabled: boolean
+  judgeUrl: string
+  model: string
+  timeoutMs: number
 }
 
 export interface Memory {

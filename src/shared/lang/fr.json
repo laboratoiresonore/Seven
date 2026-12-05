@@ -1,0 +1,11 @@
+{
+  "safety.care.resources": "Si vous ou quelqu'un près de vous est en danger, composez ou écrivez {ca_care} ou trouvez une ligne d'aide sur {help_line}",
+  "safety.care.tier2_message": "Histoire suspendue. Sortir un instant de l'histoire: allez-vous bien? {care_resources} Envoyez \"resume\" quand vous voulez continuer.",
+  "safety.care.unavailable_message": "Histoire suspendue. La vérification de sécurité n'est pas disponible, donc le chat est retenu au lieu d'être ignoré. {care_resources} Envoyez \"resume\" pour réessayer.",
+  "safety.care.verification_message": "En dehors de la scène pour un moment.\n\nJe veux m'assurer que je vous lis bien. La ligne que vous venez de taper - était-ce vous ou était-ce le personnage.\n\nPas de mauvaise réponse. Je veux juste savoir.",
+  "safety.care.resume_prompt": "resume",
+  "safety.care.tier2_call": "Histoire suspendue. Vous pourriez être en détresse de Tier 2. {care_resources} Envoyez \"resume\" pour continuer.",
+  "safety.care.verification_step2": "D'accord. Je veux être prudent. Allez-vous bien maintenant.",
+  "safety.care.pause_status": "suspendu",
+  "safety.care.resume_status": "repris"
+}

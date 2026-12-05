@@ -15,6 +15,7 @@ import {
 import { canSee, find as libraryFind, kinds, type KindContext } from './library/kinds'
 import type { JsonObjectSchema } from './tools/schema'
 import { ToolError, optBool, optInt, optStr } from './tools/types'
+export * from './relationships/whimweaverMap'
 
 const TEXT = (description: string) => ({ type: ['string', 'null'], description }) as const
 

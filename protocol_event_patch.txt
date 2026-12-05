@@ -1,0 +1,5 @@
+  'care.pause': { sessionId: string }
+  'care.resume': { sessionId: string }
+  'care.verification': { sessionId: string }
+  'care.output': { sessionId: string; text: string }
+  'window.maximized': boolean

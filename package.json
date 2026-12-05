@@ -19,7 +19,9 @@
     "typecheck": "npm run typecheck:node && npm run typecheck:web",
     "srd:import": "tsx --tsconfig tsconfig.node.json scripts/srd-import.ts",
     "eval": "tsx --tsconfig tsconfig.node.json scripts/eval-tools.ts",
-    "check:restrictions": "tsx --tsconfig tsconfig.node.json scripts/restrictions-check.ts"
+    "check:restrictions": "tsx --tsconfig tsconfig.node.json scripts/restrictions-check.ts",
+    "test": "echo \"No tests yet\"",
+    "test:safety": "tsx --tsconfig tsconfig.node.json src/engine/safety/*.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0",

@@ -322,6 +322,11 @@ data.pages.setPlacer((type) => placeIn(kindOfPageType(type), agentFolder()))
 data.assets.setPlacer((source) => placeFile(source.tool, agentFolder()))
 const sessions = new SessionStore()
 sessions.useIncognito((agentId) => agents.getOrDefault(agentId).incognito === true)
+// Restore persisted pause state for all sessions
+sessions.restorePaused()
+// Initialize weaverCare paused state from persisted metadata
+import { initializePaused } from './safety/weaverCare'
+initializePaused(sessions)
 const requests = new UiRequests()
 requests.on('changed', () => emit('ui.pending', requests.list()))
 const permissions = new PermissionStore()
@@ -1615,6 +1620,18 @@ const handlers: Handlers = {
   'dev.simulateTools': ({ sessionId, prompt, calls }) => {
     if (process.env.SEVEN_DEV_TOOLS !== '1') throw new Error('dev.simulateTools is only available with SEVEN_DEV_TOOLS=1')
     return runner.simulate(sessionId, prompt, calls)
+  },
+  'care.pause': ({ sessionId }) => {
+    emit('care.pause', { sessionId })
+    return true
+  },
+  'care.resume': ({ sessionId }) => {
+    emit('care.resume', { sessionId })
+    return true
+  },
+  'care.output': ({ sessionId, text }) => {
+    emit('care.output', { sessionId, text })
+    return true
   }
 }
 

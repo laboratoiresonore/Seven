@@ -198,5 +198,27 @@
   "tool.core.state.thread_status_fix": "retry with a valid thread_status or null",
   "tool.core.state.resolve_missing": "no open thread on {title} matched \"{query}\"",
   "tool.core.state.resolve_missing_fix": "retry with text matching an open thread, or call read_kind(kind=\"sheet\", id=\"{id}\") to inspect open threads",
-  "tool.core.state.ok": "updated state on {title} ({link}): where={where}{doing}, open_threads={threads}"
+  "tool.core.state.ok": "updated state on {title} ({link}): where={where}{doing}, open_threads={threads}",
+
+  "safety.care.resources": "If you or someone near you may be in danger, call or text {us_care} or find a helpline at {help_line}",
+  "safety.care.tier2_message": "Story paused. Stepping out of the story for a moment: are you okay? {care_resources} Send \"resume\" when you want to continue.",
+  "safety.care.unavailable_message": "Story paused. The safety check is unavailable, so the chat is held rather than skipped. {care_resources} Send \"resume\" to retry.",
+  "safety.care.verification_message": "Outside the scene for a moment.\n\nI want to make sure I'm reading you right. The line you just typed -- was that you, or was that the character.\n\nNo wrong answer. I just want to know.",
+  "safety.care.resume_prompt": "resume",
+  "safety.care.tier2_call": "Story paused. You may be in Tier 2 distress. {care_resources} Send \"resume\" to continue.",
+  "safety.care.verification_step2": "All right. I want to be careful. Are you safe right now.",
+  "safety.care.pause_status": "paused",
+  "safety.care.resume_status": "resumed",
+  "safety.settings.enabled_label": "Enabled",
+  "safety.settings.enabled_hint": "When on, incoming turns are checked for distress before reaching the story model.",
+  "safety.settings.judge_url_label": "Judge URL",
+  "safety.settings.judge_url_hint": "Local or tailnet-only URL. Must be LAN (192.168.x.x, 10.x.x.x, 127.0.0.1, 100.64-127.x.x), .ts.net, .local, or .lan.",
+  "safety.settings.judge_url_error": "Weaver Care judge URL must be a LAN/tailnet host. URLs must be local or use .ts.net, .local, .lan, or LAN IP addresses.",
+  "safety.settings.judge_url_invalid": "Invalid URL format",
+  "safety.settings.model_label": "Model name",
+  "safety.settings.model_hint": "Model alias as configured in monster. Default: 'coder'.",
+  "safety.settings.timeout_label": "Timeout (ms)",
+  "safety.settings.timeout_hint": "Maximum time to wait for judge response. Default: 8000ms.",
+  "safety.settings.timeout_error": "Timeout must be between 1000ms and 60000ms",
+  "safety.settings.save_error": "Could not save settings"
 }

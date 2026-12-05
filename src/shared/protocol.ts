@@ -978,7 +978,10 @@ export interface EngineRequests {
   'data.assets.describe': Req<{ id: string; description: string; areas: PictureArea[] }, AssetMeta>
   'widgets.layout': Req<{ dashboardId: string; layouts: (WidgetLayout & { id: string })[] }, Dashboard>
   'dev.simulateTools': Req<{ sessionId: string; prompt: string; calls: { name: string; args: Record<string, unknown> }[] }, boolean>
-}
+  'care.pause': Req<{ sessionId: string }, boolean>
+  'care.resume': Req<{ sessionId: string }, boolean>
+  'care.output': Req<{ sessionId: string; text: string }, boolean>
+  }
 
 export type EngineRequestName = keyof EngineRequests
 export type EngineParams<K extends EngineRequestName> = EngineRequests[K]['params']
@@ -1014,18 +1017,21 @@ export const LONG_REQUESTS: ReadonlySet<EngineRequestName> = new Set<EngineReque
   'sessions.saveCache',
   'sessions.warmCache',
   'sessions.restoreCache',
-  'commands.run',
-  'dev.simulateTools',
-  'tools.enable',
-  'tools.reload',
-  'tools.settings',
-  'tools.create',
-  'tools.importMcp',
-  'tools.installZip',
-  'tools.prefs.set',
-  'tools.action',
+  'commands.run'
+  'dev.simulateTools'
+  'care.pause'
+  'care.resume'
+  'care.output'
+  'tools.enable'
+  'tools.reload'
+  'tools.settings'
+  'tools.create'
+  'tools.importMcp'
+  'tools.installZip'
+  'tools.prefs.set'
+  'tools.action'
   'tools.customize'
-])
+  ])
 
 export interface MainRequests {
   'window.minimize': Req<void, void>
@@ -1079,10 +1085,12 @@ export interface MainRequests {
   'network.revoke': Req<{ deviceId: string }, NetworkStatus>
   'network.unpairAll': Req<void, NetworkStatus>
   'network.deviceLevel': Req<{ deviceId: string; level: DeviceLevelId }, NetworkStatus>
-  'problems.list': Req<void, Problem[]>
-  'problems.report': Req<ProblemReport, void>
-  'problems.dismiss': Req<{ id: string }, void>
-  'problems.clear': Req<void, void>
+  'problems.list': Req<void, Problem[]>,
+  'problems.report': Req<ProblemReport, void>,
+  'problems.dismiss': Req<{ id: string }, void>,
+  'problems.clear': Req<void, void>,
+  'safety.telemetry.get': Req<void, { tierCounts: { 0: number; 1: number; 2: number }; unavailableCount: number; latency: { count: number; minMs: number | null; maxMs: number | null; avgMs: number | null; p50Ms: number | null; p95Ms: number | null }; lastCallMs: number | null }>,
+  'safety.telemetry.reset': Req<void, void>
 }
 
 export type MainRequestName = keyof MainRequests
@@ -1145,6 +1153,10 @@ export interface Events {
   'engine.problem': ProblemReport
   'problems.changed': Problem[]
   'problem.new': { problem: Problem; shown: boolean }
+  'care.pause': { sessionId: string }
+  'care.resume': { sessionId: string }
+  'care.verification': { sessionId: string }
+  'care.output': { sessionId: string; text: string }
   'window.maximized': boolean
   'settings.changed': Settings
   'app.focusSession': { sessionId: string }

@@ -159,3 +159,43 @@ export async function guardTurn(sessionId: string, text: string, cfg: CareConfig
     throw new CarePause('unavailable')
   }
 }
+
+// Per-session goal/stance updates (in-memory, never persisted)
+const sessionGoalUpdates = new Map<string, { tier: CareTier; summary: string; updatedAt: number }>()
+
+export interface GoalUpdate {
+  tier: CareTier
+  summary: string
+  updatedAt: number
+}
+
+/**
+ * Per-beat goal updater: after each assistant turn, update goal/stance based on judge classification.
+ * For tier>=1, we update goal labels without storing raw text.
+ * This is used by runner.ts to update goals after each turn completes.
+ */
+export function updateGoalLabels(sessionId: string, sanitizedSummary: string, tier: CareTier): void {
+  sessionGoalUpdates.set(sessionId, { tier, summary: sanitizedSummary, updatedAt: Date.now() })
+}
+
+/**
+ * Get per-session goal updates for a session.
+ * Returns undefined if no updates exist (tier 0, or never updated).
+ */
+export function getGoalUpdates(sessionId: string): GoalUpdate | undefined {
+  return sessionGoalUpdates.get(sessionId)
+}
+
+/**
+ * Clear per-session goal updates.
+ */
+export function clearGoalUpdates(sessionId: string): void {
+  sessionGoalUpdates.delete(sessionId)
+}
+
+/**
+ * Clear all per-session goal updates (for shutdown/reset).
+ */
+export function clearAllGoalUpdates(): void {
+  sessionGoalUpdates.clear()
+}

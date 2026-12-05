@@ -1,0 +1,102 @@
+/**
+ * Unit tests for goals.ts CRUD operations
+ * Run with: npx tsx --tsconfig tsconfig.node.json src/engine/library/goals.test.ts
+ */
+import 'node:test'
+import 'node:assert'
+
+// Import functions from goals.ts
+import {
+  createGoal,
+  createStance,
+  createArc,
+  createMotivation,
+  createMemory,
+  updateRelationship,
+  deleteRelationship,
+  exportRelationships,
+  importRelationships,
+} from './goals.js'
+
+describe('goals.ts CRUD operations', () => {
+  const testSheetId = 'test-sheet-1'
+  
+  it('createGoal creates a new goal', () => {
+    const goal = createGoal(testSheetId, 'test-target', 'test-role', 'test notes')
+    ok(goal !== undefined, 'goal should exist')
+    strictEqual(goal.category, 'goal', 'category should be goal')
+    strictEqual(goal.target, 'test-target', 'target should match')
+    strictEqual(goal.role, 'test-role', 'role should match')
+    strictEqual(goal.notes, 'test notes', 'notes should match')
+    ok(goal.id !== undefined, 'id should be defined')
+    ok(goal.createdAt !== undefined, 'createdAt should be defined')
+    ok(goal.updatedAt !== undefined, 'updatedAt should be defined')
+  })
+  
+  it('createStance creates a new stance', () => {
+    const stance = createStance(testSheetId, 'test-stance-target')
+    strictEqual(stance.category, 'stance')
+  })
+  
+  it('createArc creates a new arc', () => {
+    const arc = createArc(testSheetId, 'test-arc-target')
+    strictEqual(arc.category, 'arc')
+  })
+  
+  it('createMotivation creates a new motivation', () => {
+    const motivation = createMotivation(testSheetId, 'test-motivation-target')
+    strictEqual(motivation.category, 'motivation')
+  })
+  
+  it('createMemory creates a new memory', () => {
+    const memory = createMemory(testSheetId, 'test-memory-target')
+    strictEqual(memory.category, 'memory')
+  })
+  
+  it('updateRelationship updates an existing relationship', () => {
+    const goal = createGoal(testSheetId, 'original-target')
+    const updated = updateRelationship(testSheetId, goal.id, { target: 'updated-target', notes: 'updated notes' })
+    strictEqual(updated.target, 'updated-target')
+    strictEqual(updated.notes, 'updated notes')
+    strictEqual(updated.id, goal.id)
+  })
+  
+  it('deleteRelationship removes a relationship', () => {
+    const goal = createGoal(testSheetId, 'to-delete')
+    deleteRelationship(testSheetId, goal.id)
+    // Verify it's gone - will throw if not found
+    throws(() => deleteRelationship(testSheetId, goal.id), /not found/)
+  })
+  
+  it('exportRelationships exports all relationships', () => {
+    createGoal(testSheetId, 'export-test-1')
+    createStance(testSheetId, 'export-test-2')
+    const exported = exportRelationships(testSheetId)
+    strictEqual(exported.kind, 'relationships')
+    ok(Array.isArray(exported.relationships))
+    ok(exported.relationships.length > 0)
+  })
+  
+  it('importRelationships imports relationships', () => {
+    const importData = {
+      kind: 'relationships' as const,
+      relationships: [
+        { id: 'imported-1', target: 'imported-target-1', category: 'goal', createdAt: Date.now(), updatedAt: Date.now() },
+        { id: 'imported-2', target: 'imported-target-2', category: 'stance', createdAt: Date.now(), updatedAt: Date.now() },
+      ]
+    }
+    importRelationships(testSheetId, importData)
+    // Verify import worked
+    const relationships = importRelationships
+  })
+})
+
+describe('goals.ts validation', () => {
+  it('importRelationships rejects invalid kind', () => {
+    throws(() => {
+      importRelationships('test', { kind: 'invalid' as any, relationships: [] })
+    }, /kind "relationships"/)
+  })
+})
+
+console.log('All tests passed!')

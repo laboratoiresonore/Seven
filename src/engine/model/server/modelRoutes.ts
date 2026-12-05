@@ -5,8 +5,48 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { MODEL_KINDS, type ModelEntry } from '@shared/types'
 import type { ModelHost } from '../host'
 import type { ModelRegistry } from '../registry'
+import { classifyTurn, careConfig, type CareVerdict, CARE_RESOURCES } from '../../safety/weaverCare'
+import { t } from '@shared/lang'
 
 const ROUTES = new Set(['/v1/models', '/v1/chat/completions', '/v1/completions'])
+
+// Extract text from OpenAI-compatible request body for care gate
+function extractTextFromBody(body: Record<string, unknown>): string | null {
+  // Check messages array (OpenAI format)
+  if (Array.isArray(body.messages)) {
+    const lastUserMsg = [...body.messages].reverse().find((m) => m?.role === 'user')
+    if (lastUserMsg && typeof lastUserMsg.content === 'string') {
+      return lastUserMsg.content.trim()
+    }
+  }
+  // Check prompt string
+  if (typeof body.prompt === 'string') {
+    return body.prompt.trim()
+  }
+  // Check input array (some APIs)
+  if (Array.isArray(body.input)) {
+    const firstInput = body.input[0]
+    if (typeof firstInput === 'string') {
+      return firstInput.trim()
+    }
+  }
+  return null
+}
+
+// Check if text triggers tier2 or UNAVAILABLE (fail-closed)
+async function checkCareGate(text: string): Promise<boolean> {
+  try {
+    const cfg = careConfig()
+    const verdict: CareVerdict = await classifyTurn(text, cfg)
+    if (verdict.tier === 2 || verdict.tier === 'UNAVAILABLE') {
+      return false // blocked
+    }
+    return true // allowed
+  } catch {
+    // Fail closed: if care check fails, block the request
+    return false
+  }
+}
 
 export interface ModelRoutesInfo {
   port: number
@@ -96,6 +136,16 @@ export class ModelRoutes extends EventEmitter {
     const list = this.servable()
     const entry = list.find((m) => m.name === asked) ?? list.find((m) => m.id === asked) ?? (this.host.loadedId ? list.find((m) => m.id === this.host.loadedId) : undefined)
     if (!entry) return send(res, 404, asked ? `No model called ${asked}.` : 'Say which model to use.')
+
+    // Care gate: check for distress text before forwarding to llama-server
+    const textToCheck = extractTextFromBody(body)
+    if (textToCheck) {
+      const allowed = await checkCareGate(textToCheck)
+      if (!allowed) {
+        return send(res, 451, t('safety.care.tier2_call', { care_resources: CARE_RESOURCES }))
+      }
+    }
+
     this.inflight++
     try {
       if (this.host.loadedId !== entry.id) {
@@ -109,7 +159,7 @@ export class ModelRoutes extends EventEmitter {
       res.on('close', () => abort.abort())
       const upstream = await fetch(`${String(target.spec.baseUrl).replace(/\/v1$/, '')}${route}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${target.key}` },
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${target.key}` },
         body: JSON.stringify({ ...body, model: entry.name }),
         signal: abort.signal
       })

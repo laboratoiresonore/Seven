@@ -6,26 +6,26 @@ export const DEFAULT_ROOM_DEFS = {
     irregularity: 0.3,
     seedoffset: 12345,
     noiseoctaves: 3,
-    noisescale: 0.1,
+    noisescale: 0.1
   },
   circular: {
     label: 'Circular',
     workerclass: 'CircularRoomShape',
-    layoutsizemultiplier: 1,
+    layoutsizemultiplier: 1
   },
   cross: {
     label: 'Cross',
     workerclass: 'CrossRoomShape',
     layoutsizemultiplier: 1,
-    armwidth: 2,
+    armwidth: 2
   },
   rectangle: {
     label: 'Rectangle',
     workerclass: 'RectangleRoomShape',
     layoutsizemultiplier: 1,
-    minsize: 9,
-  },
-};
+    minsize: 9
+  }
+}
 
 export const DEFAULT_SHAPER_CONFIGS = {
   void: {
@@ -40,7 +40,7 @@ export const DEFAULT_SHAPER_CONFIGS = {
     drunkenness: 0.3,
     trailwidth: 2,
     margin: 4,
-    rim: 2,
+    rim: 2
   },
   enclosed: {
     enabled: true,
@@ -56,7 +56,7 @@ export const DEFAULT_SHAPER_CONFIGS = {
     stretch: 0.5,
     edgemargin: 4,
     rings: 2,
-    rim: 2,
+    rim: 2
   },
   stamped: {
     enabled: true,
@@ -92,7 +92,7 @@ export const DEFAULT_SHAPER_CONFIGS = {
     riverwater: 90,
     bankwater: 70,
     bridgespacing: 28,
-    bridgelength: 3,
+    bridgelength: 3
   },
   archipelago: {
     enabled: true,
@@ -142,6 +142,6 @@ export const DEFAULT_SHAPER_CONFIGS = {
     minislandsize: 60,
     mainisland: true,
     mainshare: 0.5,
-    riversperisland: true,
-  },
-};
+    riversperisland: true
+  }
+}

@@ -1,5 +1,5 @@
-import { BARRIER, LAND, VOID } from './LandShape.js';
-import { resolveDungeonTiles, resolveOverworldTiles } from './WangResolver.js';
+import { BARRIER, LAND, VOID } from './LandShape.js'
+import { resolveDungeonTiles, resolveOverworldTiles } from './WangResolver.js'
 
 export function exportToTmj(mapResult, options = {}) {
   const {
@@ -12,69 +12,69 @@ export function exportToTmj(mapResult, options = {}) {
     waterGid,
     infinite = false,
     chunkSize = 16,
-    useWang = true,
-  } = options;
+    useWang = true
+  } = options
 
-  const width = mapResult.width;
-  const height = mapResult.height;
-  const isDungeon = !!mapResult.dungeon || !!mapResult.floorMask;
-  const rawMask = isDungeon ? mapResult.floorMask : mapResult.mask;
+  const width = mapResult.width
+  const height = mapResult.height
+  const isDungeon = !!mapResult.dungeon || !!mapResult.floorMask
+  const rawMask = isDungeon ? mapResult.floorMask : mapResult.mask
 
-  let groundData;
-  let collisionData;
+  let groundData
+  let collisionData
 
-  const isCustomGid = wallGid !== undefined || floorGid !== undefined || waterGid !== undefined;
+  const isCustomGid = wallGid !== undefined || floorGid !== undefined || waterGid !== undefined
 
   if (useWang && !isCustomGid) {
     if (isDungeon) {
-      const resolved = resolveDungeonTiles(mapResult, { firstGid });
-      groundData = resolved.groundTiles;
-      collisionData = resolved.collisionTiles;
+      const resolved = resolveDungeonTiles(mapResult, { firstGid })
+      groundData = resolved.groundTiles
+      collisionData = resolved.collisionTiles
     } else {
-      const resolved = resolveOverworldTiles(mapResult, { firstGid });
-      groundData = resolved.groundTiles;
-      collisionData = resolved.collisionTiles;
+      const resolved = resolveOverworldTiles(mapResult, { firstGid })
+      groundData = resolved.groundTiles
+      collisionData = resolved.collisionTiles
     }
   } else {
-    const fGid = floorGid ?? 2;
-    const wGid = wallGid ?? 1;
-    const wtGid = waterGid ?? 3;
+    const fGid = floorGid ?? 2
+    const wGid = wallGid ?? 1
+    const wtGid = waterGid ?? 3
 
-    groundData = new Array(width * height);
-    collisionData = new Array(width * height);
+    groundData = new Array(width * height)
+    collisionData = new Array(width * height)
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const idx = y * width + x;
-        const val = rawMask[idx];
+        const idx = y * width + x
+        const val = rawMask[idx]
 
         if (isDungeon) {
           if (val) {
-            groundData[idx] = fGid;
-            collisionData[idx] = 0;
+            groundData[idx] = fGid
+            collisionData[idx] = 0
           } else {
-            groundData[idx] = wGid;
-            collisionData[idx] = 1;
+            groundData[idx] = wGid
+            collisionData[idx] = 1
           }
         } else {
           if (val === BARRIER || val === VOID) {
-            groundData[idx] = wtGid;
-            collisionData[idx] = 1;
+            groundData[idx] = wtGid
+            collisionData[idx] = 1
           } else if (val >= LAND && val <= 3) {
-            groundData[idx] = fGid;
-            collisionData[idx] = 0;
+            groundData[idx] = fGid
+            collisionData[idx] = 0
           } else {
-            groundData[idx] = wGid;
-            collisionData[idx] = 0;
+            groundData[idx] = wGid
+            collisionData[idx] = 0
           }
         }
       }
     }
   }
 
-  const layers = [];
-  let nextLayerId = 1;
-  let nextObjectId = 1;
+  const layers = []
+  let nextLayerId = 1
+  let nextObjectId = 1
 
   if (infinite) {
     layers.push({
@@ -89,8 +89,8 @@ export function exportToTmj(mapResult, options = {}) {
       height,
       startx: 0,
       starty: 0,
-      chunks: buildChunks(groundData, width, height, chunkSize),
-    });
+      chunks: buildChunks(groundData, width, height, chunkSize)
+    })
 
     layers.push({
       id: nextLayerId++,
@@ -104,8 +104,8 @@ export function exportToTmj(mapResult, options = {}) {
       height,
       startx: 0,
       starty: 0,
-      chunks: buildChunks(collisionData, width, height, chunkSize),
-    });
+      chunks: buildChunks(collisionData, width, height, chunkSize)
+    })
   } else {
     layers.push({
       id: nextLayerId++,
@@ -117,8 +117,8 @@ export function exportToTmj(mapResult, options = {}) {
       y: 0,
       width,
       height,
-      data: groundData,
-    });
+      data: groundData
+    })
 
     layers.push({
       id: nextLayerId++,
@@ -130,22 +130,22 @@ export function exportToTmj(mapResult, options = {}) {
       y: 0,
       width,
       height,
-      data: collisionData,
-    });
+      data: collisionData
+    })
   }
 
   if (isDungeon && mapResult.rooms?.length) {
-    const objects = [];
+    const objects = []
 
     for (const room of mapResult.rooms) {
-      const b = room.bounds;
+      const b = room.bounds
       const props = [
         { name: 'roomId', type: 'int', value: room.id },
         { name: 'roomType', type: 'string', value: room.type },
         { name: 'tags', type: 'string', value: room.tags.join(',') },
         { name: 'criticalPath', type: 'bool', value: room.isOnCriticalPath },
-        { name: 'criticalPathIndex', type: 'int', value: room.criticalPathIndex },
-      ];
+        { name: 'criticalPathIndex', type: 'int', value: room.criticalPathIndex }
+      ]
 
       objects.push({
         id: nextObjectId++,
@@ -156,8 +156,8 @@ export function exportToTmj(mapResult, options = {}) {
         width: b.width * tileWidth,
         height: b.height * tileHeight,
         visible: true,
-        properties: props,
-      });
+        properties: props
+      })
 
       if (room.type === 'start' || room.type === 'end') {
         objects.push({
@@ -170,9 +170,9 @@ export function exportToTmj(mapResult, options = {}) {
           visible: true,
           properties: [
             { name: 'action', type: 'string', value: 'switch_map' },
-            { name: 'role', type: 'string', value: room.type },
-          ],
-        });
+            { name: 'role', type: 'string', value: room.type }
+          ]
+        })
       }
     }
 
@@ -187,9 +187,9 @@ export function exportToTmj(mapResult, options = {}) {
           properties: [
             { name: 'roomA', type: 'int', value: conn.roomA },
             { name: 'roomB', type: 'int', value: conn.roomB },
-            { name: 'length', type: 'int', value: conn.pathLength },
-          ],
-        });
+            { name: 'length', type: 'int', value: conn.pathLength }
+          ]
+        })
       }
     }
 
@@ -202,8 +202,8 @@ export function exportToTmj(mapResult, options = {}) {
       opacity: 1,
       x: 0,
       y: 0,
-      objects,
-    });
+      objects
+    })
   }
 
   const tmj = {
@@ -224,35 +224,35 @@ export function exportToTmj(mapResult, options = {}) {
     tilesets: [
       {
         firstgid: firstGid,
-        source: tilesetSource,
-      },
-    ],
-  };
+        source: tilesetSource
+      }
+    ]
+  }
 
-  return tmj;
+  return tmj
 }
 
 export function exportToTmjString(mapResult, options = {}) {
-  return JSON.stringify(exportToTmj(mapResult, options), null, 2);
+  return JSON.stringify(exportToTmj(mapResult, options), null, 2)
 }
 
 function buildChunks(data, mapWidth, mapHeight, chunkSize) {
-  const chunks = [];
-  const chunksX = Math.ceil(mapWidth / chunkSize);
-  const chunksY = Math.ceil(mapHeight / chunkSize);
+  const chunks = []
+  const chunksX = Math.ceil(mapWidth / chunkSize)
+  const chunksY = Math.ceil(mapHeight / chunkSize)
 
   for (let cy = 0; cy < chunksY; cy++) {
     for (let cx = 0; cx < chunksX; cx++) {
-      const chunkX = cx * chunkSize;
-      const chunkY = cy * chunkSize;
-      const chunkData = new Array(chunkSize * chunkSize).fill(0);
+      const chunkX = cx * chunkSize
+      const chunkY = cy * chunkSize
+      const chunkData = new Array(chunkSize * chunkSize).fill(0)
 
       for (let y = 0; y < chunkSize; y++) {
         for (let x = 0; x < chunkSize; x++) {
-          const mx = chunkX + x;
-          const my = chunkY + y;
+          const mx = chunkX + x
+          const my = chunkY + y
           if (mx < mapWidth && my < mapHeight) {
-            chunkData[y * chunkSize + x] = data[my * mapWidth + mx];
+            chunkData[y * chunkSize + x] = data[my * mapWidth + mx]
           }
         }
       }
@@ -262,10 +262,10 @@ function buildChunks(data, mapWidth, mapHeight, chunkSize) {
         y: chunkY,
         width: chunkSize,
         height: chunkSize,
-        data: chunkData,
-      });
+        data: chunkData
+      })
     }
   }
 
-  return chunks;
+  return chunks
 }

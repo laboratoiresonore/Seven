@@ -158,6 +158,15 @@ export function registerIpc(ctx: IpcContext): MainDispatch {
     'problems.report': (_win, report) => void ctx.problems.add(cleanProblemReport(report)),
     'problems.dismiss': (_win, { id }) => ctx.problems.dismiss(id),
     'problems.clear': () => ctx.problems.clear(),
+    'safety.telemetry.get': () => {
+      const weaverCare = require('../engine/safety/weaverCare.js')
+      return weaverCare.getTelemetry()
+    },
+    'safety.telemetry.reset': () => {
+      const weaverCare = require('../engine/safety/weaverCare.js')
+      weaverCare.resetTelemetry()
+      return undefined
+    },
     'network.status': () => ctx.gateway.status(),
     'network.set': (_win, { on, settings }) => ctx.gateway.set(on, settings),
     'network.password.suggest': () => suggestPassword(),

@@ -80,6 +80,17 @@ export class SessionStore extends EventEmitter {
     this.changed()
   }
 
+  // Restore pause state from persistent metadata for all sessions
+  restorePaused(): Set<string> {
+    const pausedSet = new Set<string>()
+    for (const meta of this.metas.values()) {
+      if (meta.pause) {
+        pausedSet.add(meta.id)
+      }
+    }
+    return pausedSet
+  }
+
   useIncognito(fn: (agentId: string) => boolean): void {
     this.incognitoAgent = fn
     removePath(INCOGNITO_OUTPUTS)
@@ -129,7 +140,7 @@ export class SessionStore extends EventEmitter {
     return meta
   }
 
-  update(id: string, patch: Partial<Pick<SessionMeta, 'title' | 'agentId' | 'permissionMode' | 'reasoningStyle' | 'thinking' | 'toolChoice' | 'probe' | 'scene' | 'dmMode'>>): SessionMeta {
+  update(id: string, patch: Partial<Pick<SessionMeta, 'title' | 'agentId' | 'permissionMode' | 'reasoningStyle' | 'thinking' | 'toolChoice' | 'probe' | 'scene' | 'dmMode' | 'pause'>>): SessionMeta {
     const current = this.get(id)
     if (patch.agentId && patch.agentId !== current.agentId && this.incognitoAgent(patch.agentId) !== (current.incognito === true)) throw new Error(current.incognito ? 'This is an incognito chat. Start a new chat to talk to an agent that is not incognito.' : 'That agent is incognito. Start a new chat with it instead.')
     const meta = { ...current, ...patch, updatedAt: Date.now() }

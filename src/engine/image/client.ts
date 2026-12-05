@@ -3,6 +3,8 @@ import { normalizeGoogleBase, remoteApiMeta } from '@shared/remoteModels'
 import { data } from '../data/hub'
 import { waitWithAbort } from '../model/server/net'
 import { noteFailure } from '../util/report'
+import type { ComfyUITarget } from './comfyClient'
+import { resolveComfyUIImage } from './comfyClient'
 
 export interface ResolvedImageParams {
   prompt: string
@@ -29,6 +31,9 @@ export interface ImageOutputPayload {
 export type ImageTarget =
   | { kind: 'sd-server'; baseUrl: string; modelName: string }
   | { kind: 'remote'; spec: RemoteSpec; key: string | null }
+  | { kind: 'comfyui'; baseUrl: string; workflow: string; inputs: Record<string, unknown> }
+
+export { type ComfyUITarget, resolveComfyUIImage } from './comfyClient'
 
 interface SourceAssetBytes {
   bytes: Buffer
@@ -673,7 +678,7 @@ async function runGoogleImage(spec: RemoteSpec, key: string | null, req: Resolve
   throw new Error(`Google Gemini returned no image part${finishReason ? ` (${finishReason})` : ''}. Make sure "${model}" is an image-capable model (e.g. gemini-2.5-flash-image).`)
 }
 
-const BACKENDS: Record<'sd-server' | RemoteApi, BackendHandler> = {
+const BACKENDS: Record<'sd-server' | RemoteApi, BackendHandler> & { comfyui: BackendHandler } = {
   'sd-server': (target, req, signal, onProgress) => {
     if (target.kind !== 'sd-server') throw new Error('Invalid local sd-server target')
     return runSdServer(target.baseUrl, target.modelName, req, signal, onProgress)
@@ -689,16 +694,26 @@ const BACKENDS: Record<'sd-server' | RemoteApi, BackendHandler> = {
   },
   anthropic: async () => {
     throw new Error('Anthropic Messages API does not support image generation. Pick a local diffusion model, OpenAI-compatible, or Google image model.')
-  }
+  },
+  comfyui: (target, req, signal, onProgress) => {
+    if (target.kind !== 'comfyui') throw new Error('Invalid ComfyUI target')
+    const comfyTarget: ComfyUITarget = {
+      kind: 'comfyui',
+      baseUrl: target.baseUrl,
+      workflow: target.workflow,
+      inputs: target.inputs,
+    }
+    return resolveComfyUIImage(comfyTarget, req, signal, onProgress)
+  },
 }
 
-/** Dispatch image generation or editing against local sd-server or a configured remote image model. */
+/** Dispatch image generation or editing against local sd-server, ComfyUI, or a configured remote image model. */
 export function executeImageRequest(
   target: ImageTarget,
   req: ResolvedImageParams,
   signal: AbortSignal,
   onProgress?: (progress: ImageProgress) => void
 ): Promise<ImageOutputPayload> {
-  const key = target.kind === 'sd-server' ? 'sd-server' : target.spec.api
+  const key = target.kind === 'sd-server' ? 'sd-server' : target.kind === 'comfyui' ? 'comfyui' : target.spec.api
   return BACKENDS[key](target, req, signal, onProgress)
 }

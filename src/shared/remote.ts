@@ -633,6 +633,7 @@ export const REMOTE_MAIN: Record<MainRequestName, MainRemote> = {
   'problems.report': 'chat',
   'problems.dismiss': 'chat',
   'problems.clear': 'chat',
+  'safety.telemetry.get': 'chat',
 }
 
 export const REMOTE_EVENTS: Record<EventName, RemoteLevelId> = {
@@ -731,6 +732,10 @@ export const REMOTE_EVENTS: Record<EventName, RemoteLevelId> = {
   'image.history.changed': 'chat',
   'image.modelInstalled': 'chat',
   'credits.changed': 'chat',
+  'care.pause': 'chat',
+  'care.resume': 'chat',
+  'care.output': 'chat',
+  'care.verification': 'chat',
 }
 
 export const REMOTE_BYTES: { download: RemoteLevelId; upload: RemoteLevelId } = {

@@ -1,4 +1,4 @@
-import { ArchiveRestore, Brain, Command, Download, FolderOpen, Info, Keyboard, Lock, Palette, Scale, ShieldCheck, UserRound, Volume2 } from 'lucide-react'
+import { ArchiveRestore, Brain, Command, Download, FolderOpen, Info, Keyboard, Lock, Palette, Scale, ShieldCheck, Shield, UserRound, Volume2 } from 'lucide-react'
 import { registerSettings } from '../../registries/settings'
 import { MemoryPanel } from '../MemoryPanel'
 import { PermissionsPanel } from '../PermissionsPanel'
@@ -14,6 +14,7 @@ import { Upkeep } from './Upkeep'
 import { Helpers } from './Helpers'
 import { Credits } from './Credits'
 import { About } from './About'
+import { SafetySettings } from './Safety'
 
 function Vault() {
   return (
@@ -58,6 +59,7 @@ export function registerCoreSettings(): void {
   registerSettings({ id: 'upkeep', group: 'Storage', label: 'Backup and upkeep', hint: 'Backup, restore, clear, index, problems', icon: <ArchiveRestore />, words: ['back up', 'backup', 'export', 'obsidian', 'restore', 'clear everything', 'search index', 'check files', 'problems', 'errors', 'crash'], Page: Upkeep })
   registerSettings({ id: 'memory', group: 'Agents', label: 'Memory and context', hint: 'Memory limits, context cache, storage, search', icon: <Brain />, words: ['pinned memories', 'model state', 'context cache', 'kv cache', 'prompt cache', 'cache folder', 'cache hits', 'memory search model', 'embedding'], Page: MemoryPanel })
   registerSettings({ id: 'permissions', group: 'Agents', label: 'Permissions', hint: 'Allow, deny, protect', icon: <ShieldCheck />, words: ['allowed commands', 'denied commands', 'protected paths', 'shell'], Page: PermissionsPanel })
+  registerSettings({ id: 'safety', group: 'Security', label: 'Safety & distress gate', hint: 'Local-only distress check', icon: <Shield />, words: ['safety', 'distress', 'care', 'pause', 'guard', 'local judge', 'lan only'], Page: SafetySettings })
   registerSettings({ id: 'vault', group: 'Security', label: 'Vault', hint: 'Encryption, keys, vaults', icon: <Lock />, words: ['passphrase', 'lock', 'keys', 'api keys', 'vaults', 'switch vault', 'encryption'], Page: Vault })
   registerSettings({
     id: 'helpers',
