@@ -10,6 +10,7 @@ export interface AgentPreset {
   modules: string[]
   roleplay?: boolean
   permissionMode?: PermissionMode
+  offTools?: string[]
 }
 
 const presets = new Map<string, AgentPreset>()

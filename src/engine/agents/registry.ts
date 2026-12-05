@@ -283,6 +283,7 @@ export class AgentRegistry extends EventEmitter {
       look: { ...DEFAULT_LOOK },
       roleplay: preset.roleplay === true,
       ...(folder !== undefined ? { folder } : {}),
+      offTools: preset.offTools ? cleanTools(preset.offTools) : undefined,
       createdAt: now,
       updatedAt: now
     }
