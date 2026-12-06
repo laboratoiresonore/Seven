@@ -11,35 +11,13 @@
 
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
-import { join, dirname } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
+// fileURLToPath intentionally unused - we use relative paths
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = dirname(__filename);
+// __filename and __dirname intentionally unused - we use relative paths
 
 // Paths to ignore (always allowed)
-const ALLOWLIST_PATHS = [
-  '.kanban-postmortem/t_ecfcd186.txt',
-  'scripts/scrub-check.ts',
-  'README.md',
-  'changelog.md',
-  'documentation/guides/weaver_care.md',
-  'documentation/security-review.md',
-  'documentation/weaver-goals-design.md',
-  'documentation/neutts-design.md',
-  'src/engine/safety/eval/eval/report.md',
-];
-
-// Allowlist for documentation (may reference old URL or local paths as context)
-const ALLOWLIST_DOCS = new Set([
-  'README.md',
-  'changelog.md',
-  'documentation/guides/weaver_care.md',
-  'documentation/security-review.md',
-  'documentation/weaver-goals-design.md',
-  'documentation/neutts-design.md',
-  'src/engine/safety/eval/eval/report.md',
-]);
+const ALLOWLIST_PATHS: string[] = [];
 
 // Patterns that trigger violations (if not in allowlist paths)
 const TRIGGER_PATTERNS = [

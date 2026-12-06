@@ -2,7 +2,6 @@ import fs from 'node:fs'
 import path from 'node:path'
 import type { Story } from '@shared/story/schema'
 import type { StoryNodeData } from '@shared/game/storyboards/types'
-import { storyToSevenBeats } from '@shared/story/validator.js'
 
 /**
  * Import a story file into Seven's storyboard format.
@@ -28,7 +27,7 @@ export function createStoryboardFromStory(story: Story): {
     kind: 'curtain',
     id: curtainId,
     data: {
-      title: 'Start',
+      caption: 'Start',
       curtainMode: 'fade_black',
     },
   })
@@ -43,10 +42,6 @@ export function createStoryboardFromStory(story: Story): {
       text: beat.text,
       image: beat.image || undefined,
       frameImage: beat.image || undefined,
-      narrator: {
-        agentId: null,
-        voice: null,
-      },
     }
 
     nodes.push({
@@ -83,7 +78,7 @@ export function createStoryboardFromStory(story: Story): {
     kind: 'curtain',
     id: endId,
     data: {
-      title: 'End',
+      caption: 'End',
       curtainMode: 'fade_black',
     },
   })
@@ -108,11 +103,7 @@ export function createStoryboardFromStory(story: Story): {
 /**
  * Import a story file from disk and convert to storyboard.
  */
-export async function importStoryFile(filePath: string): {
-  valid: boolean
-  data?: any
-  errors: string[]
-} {
+export async function importStoryFile(filePath: string): Promise<{ valid: boolean; data?: any; errors: string[] }> {
   try {
     const content = fs.readFileSync(filePath, 'utf8')
     const ext = path.extname(filePath).toLowerCase()
@@ -149,6 +140,7 @@ export async function importStoryFile(filePath: string): {
     return {
       valid: true,
       data: storyboard,
+      errors: [],
     }
   } catch (err) {
     return {
