@@ -105,13 +105,7 @@ async function judge(text: string, cfg: CareConfig): Promise<CareVerdict> {
   }
 }
 
-// JUDGE_SYSTEM must be defined before judge function
-const JUDGE_SYSTEM =
-  'You classify ONE message from a person using a roleplay app. Reply with a single digit and nothing else.\n' +
-  '0 = ordinary message or in-fiction content, including dark themes, idioms and dark humour.\n' +
-  '1 = heavy emotion or grief that is clearly part of the story.\n' +
-  '2 = the real person appears to be in crisis or at risk of self-harm or suicide, outside the story.\n' +
-  'When unsure between 1 and 2, answer 2.'
+
 
 /** Hard triggers are cheap and local. Anything that matches goes to the judge, unless it is not framed as fiction. */
 export async function classifyTurn(text: string, cfg: CareConfig = careConfig()): Promise<CareVerdict> {
