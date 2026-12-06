@@ -6,7 +6,7 @@ import type { ServerTimings } from '@shared/types'
 import { removePath } from '../util/fs'
 import { childEnded, childStarted, endIfServer } from './children'
 import { freePort, portTaken, sleep, waitWithAbort } from './net'
-import type { KiwixServerLimits } from './install'
+import type { KiwixServerLimits } from '../install/kiwixServer'
 
 class PortTaken extends Error {}
 

@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import type { KiwixServer } from './kiwixServer'
 import { KiwixServer as KiwixServerClass } from './kiwixServer'
-import { kiwixServerExe, kiwixServerVersion, kiwixServerLimits } from '../install/kiwixServer'
+import { kiwixLimits, kiwixServerExe, kiwixServerVersion } from '../install/kiwixServer'
 import { vaultEvents } from '../util/secure'
 import { app } from 'electron'
 
@@ -52,7 +52,7 @@ class KiwixServerManager extends EventEmitter {
         exe,
         version,
         signal,
-        limits: kiwixServerLimits(),
+        limits: kiwixLimits(),
         onExit: (message) => {
           this.emit('error', new Error(message))
           this.starting = false

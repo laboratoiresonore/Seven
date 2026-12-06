@@ -31,6 +31,11 @@ export interface KiwixServerLimits {
   logLines: number
 }
 
+export interface KiwixServerExeInfo {
+  exe: string
+  version: string
+}
+
 const SCHEMA: ParamSchema = {
   releasesUrl: { section: 'Updates', more: true, kind: 'text', default: 'https://api.github.com/repos/kiwix/kiwix-tools/releases', label: 'Releases address', description: 'Where Seven lists kiwix-tools releases (the GitHub releases API of the official repository).' },
   releasesCount: { section: 'Updates', more: true, kind: 'number', default: 10, min: 1, max: 50, label: 'Releases to list', description: 'How many of the newest releases Seven fetches when it checks.' },
@@ -100,18 +105,13 @@ async function unpackKiwix(files: string[], staging: string): Promise<string> {
   
   let extractDir = staging
   if (build.endsWith('.tar.gz')) {
-    // Extract tar.gz into staging
     extractDir = path.join(staging, 'kiwix-extract')
     fs.mkdirSync(extractDir, { recursive: true })
-    // For now, we'll just copy the binary path - actual extraction is OS-specific
-    // The tar extraction will be handled by extractKiwixTarGz
   } else if (build.endsWith('.zip')) {
-    // Extract zip
     extractDir = path.join(staging, 'kiwix-extract')
     fs.mkdirSync(extractDir, { recursive: true })
   }
   
-  // Look for kiwix-serve in extracted content
   const dirs = fs.readdirSync(extractDir, { withFileTypes: true })
     .filter(d => d.isDirectory())
     .map(d => path.join(extractDir, d.name))
@@ -124,7 +124,6 @@ async function unpackKiwix(files: string[], staging: string): Promise<string> {
     }
   }
   
-  // If no subdirectory, check staging directly
   const exeWinDirect = path.join(staging, 'kiwix-serve.exe')
   const exeUnixDirect = path.join(staging, 'kiwix-serve')
   if (fs.existsSync(exeWinDirect) || fs.existsSync(exeUnixDirect)) {
@@ -173,5 +172,25 @@ async function verifyKiwix(folder: string, seconds: number): Promise<import('./r
     help: help.out,
     flags: null,
     error: ok ? null : version.out || help.out || `kiwix-serve did not run (exit code ${version.code ?? help.code ?? 'unknown'}).`
+  }
+}
+
+// Helper functions for the managed server
+export function kiwixServerExe(): string | null {
+  const root = defaultRoot()
+  const exeWin = path.join(root, 'kiwix-serve.exe')
+  const exeUnix = path.join(root, 'kiwix-serve')
+  return fs.existsSync(exeWin) ? exeWin : fs.existsSync(exeUnix) ? exeUnix : null
+}
+
+export function kiwixServerVersion(): string | null {
+  const exe = kiwixServerExe()
+  if (!exe) return null
+  try {
+    const { execFileSync } = require('node:child_process')
+    const output = execFileSync(exe, ['--version'], { encoding: 'utf8', windowsHide: true })
+    return output.trim()
+  } catch (err) {
+    return null
   }
 }
