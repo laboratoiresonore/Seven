@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { StorySchema, StoryCollectionSchema, type Story, type StoryCollection } from './schema.js'
+import type { ZodError } from 'zod'
 
 /**
  * Validate a story object against the schema.
@@ -11,10 +12,10 @@ export function validateStory(input: unknown): { valid: boolean; data?: Story; e
   if (result.success) {
     return { valid: true, data: result.data, errors: [] }
   }
-  // ZodError shape: { name: 'ZodError', errors: [{ path, message, code }] }
-  const zodError = result.error as { errors: Array<{ path: string[]; message: string }> }
-  const errors = zodError.errors.map(e => `${e.path.join('.')}: ${e.message}`)
-  return { valid: false, errors }
+  // Zod v4 uses issues, not errors
+  const zodError = result.error as unknown as ZodError<{}>;
+  const errors = (zodError as any).issues.map((e: any) => `${e.path?.join('.') ?? 'unknown'}: ${e.message}`);
+  return { valid: false, errors };
 }
 
 /**
@@ -25,8 +26,8 @@ export function validateStoryCollection(input: unknown): { valid: boolean; data?
   if (result.success) {
     return { valid: true, data: result.data, errors: [] }
   }
-  const zodError = result.error as { errors: Array<{ path: string[]; message: string }> }
-  const errors = zodError.errors.map(e => `${e.path.join('.')}: ${e.message}`)
+  const zodError = result.error as unknown as ZodError<{}>
+  const errors = (zodError as any).issues.map((e: any) => `${e.path.join('.')}: ${e.message}`)
   return { valid: false, errors }
 }
 
@@ -34,7 +35,7 @@ export function validateStoryCollection(input: unknown): { valid: boolean; data?
  * Load and validate a story from a JSON/YAML file.
  * Supports both .json and .yml/.yaml extensions.
  */
-export async function loadStory(filePath: string): { valid: boolean; data?: Story; errors: string[] } {
+export async function loadStory(filePath: string): Promise<{ valid: boolean; data?: Story; errors: string[] }> {
   const ext = path.extname(filePath).toLowerCase()
   let content: unknown
 
@@ -63,7 +64,7 @@ export async function loadStory(filePath: string): { valid: boolean; data?: Stor
 /**
  * Load and validate a story collection from a file.
  */
-export async function loadStoryCollection(filePath: string): { valid: boolean; data?: StoryCollection; errors: string[] } {
+export async function loadStoryCollection(filePath: string): Promise<{ valid: boolean; data?: StoryCollection; errors: string[] }> {
   const ext = path.extname(filePath).toLowerCase()
   let content: unknown
 
@@ -123,12 +124,12 @@ export function storyToSevenBeats(story: Story): Array<{ do: 'narrate'; who: nul
  * Validate all stories in a directory and report issues.
  * Returns summary and detailed error list.
  */
-export async function validateStoriesInDir(dirPath: string): {
+export async function validateStoriesInDir(dirPath: string): Promise<{
   total: number
   valid: number
   invalid: number
   errors: Array<{ file: string; errors: string[]; storyId?: string }>
-} {
+}> {
   const files = fs.readdirSync(dirPath)
     .filter(f => f.endsWith('.json') || f.endsWith('.yml') || f.endsWith('.yaml'))
     .map(f => path.join(dirPath, f))
@@ -176,8 +177,8 @@ export async function validateStoriesInDir(dirPath: string): {
     }
 
     // Both failed - report errors
-    const storyErrors = storyResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`)
-    const collectionErrors = collectionResult.error.errors.map(e => `${e.path.join('.')}: ${e.message}`)
+    const storyErrors = (storyResult.error as ZodError<any>).issues.map((e: any) => `${e.path.join('.')}: ${e.message}`)
+    const collectionErrors = (collectionResult.error as ZodError<any>).issues.map((e: any) => `${e.path.join('.')}: ${e.message}`)
     result.errors.push({
       file: filename,
       errors: [...storyErrors, ...collectionErrors],

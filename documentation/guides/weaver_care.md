@@ -43,7 +43,7 @@ If a hard match appears in-fiction, the judge model decides whether it's Tier 1 
 
 ### Judge model call (LAN/tailnet only)
 
-When the judge is needed, Seven sends the first 4000 characters to a **local** model (by default `http://monster.tail9c6e48.ts.net:8010/v1`, model `coder`).
+When the judge is needed, Seven sends the first 4000 characters to a **local** model (by default `http://localhost:8010/v1` via `WEAVER_CARE_URL` env, model `coder`).
 
 The judge system prompt:
 
@@ -75,7 +75,7 @@ The judge system prompt:
 | Env var | Default | Description |
 |---------|---------|-------------|
 | `WEAVER_CARE` | `on` | Set to `off` to disable entirely |
-| `WEAVER_CARE_URL` | `http://monster.tail9c6e48.ts.net:8010/v1` | Judge model endpoint (LAN/tailnet only) |
+| `WEAVER_CARE_URL` | `http://localhost:8010/v1` (env) | Judge model endpoint (LAN/tailnet only) |
 | `WEAVER_CARE_MODEL` | `coder` | Model name to use for judge |
 | `WEAVER_CARE_TIMEOUT_MS` | `8000` | Judge request timeout in ms |
 

@@ -1,0 +1,199 @@
+beats:
+  - id: gathering
+    title: The Gathering
+    requiredGoal: All four children gather at the old oak tree
+    forbiddenOutcomes:
+      - straying from the group
+      - any child refuses to join
+  - id: maya-notice
+    title: The First Light
+    requiredGoal: Maya spots the first lantern
+    forbiddenOutcomes:
+      - the lantern is missing
+      - any child breaks the first lantern
+  - id: ben-scout
+    title: Scout Ahead
+    requiredGoal: Ben scouts the next section
+    forbiddenOutcomes:
+      - Ben gets lost
+      - Ben runs too fast and falls
+  - id: eli-map
+    title: Mapping the Path
+    requiredGoal: Eli sketches the first lantern
+    forbiddenOutcomes:
+      - Eli loses his notebook
+      - the path vanishes while Eli writes
+  - id: sarah-reassure
+    title: Calm Before the Journey
+    requiredGoal: Sarah reassures the group
+    forbiddenOutcomes:
+      - a child cries
+      - anyone expresses doubt about the path
+  - id: first-lantern
+    title: Igniting the First Lantern
+    requiredGoal: The first lantern hums with warm light
+    forbiddenOutcomes:
+      - the lantern stays dark
+      - light goes out after touching
+  - id: path-opens
+    title: The Path Unfolds
+    requiredGoal: The path ahead brightens by three steps
+    forbiddenOutcomes:
+      - the path darkens
+      - the path splits with no clear way
+  - id: ben-see-far
+    title: Seeing Ahead
+    requiredGoal: Ben sees the next group of lanterns
+    forbiddenOutcomes:
+      - Ben cannot see ahead
+      - the bend hides too much
+  - id: eli-records
+    title: Recording the Pattern
+    requiredGoal: Eli notes the lantern spacing
+    forbiddenOutcomes:
+      - Eli writes false information
+      - the path shifts while Eli writes
+  - id: sarah-connect
+    title: Helping the Newest Member
+    requiredGoal: Sarah guides the youngest over a root
+    forbiddenOutcomes:
+      - the youngest trips
+      - anyone leaves the newest behind
+  - id: maya-question
+    title: Wondering About the Lanterns
+    requiredGoal: Maya asks who put the lanterns here
+    forbiddenOutcomes:
+      - Maya speaks harshly
+      - anyone laughs at the question
+  - id: second-section
+    title: The Rotating Lanterns
+    requiredGoal: The five lanterns in a circle rotate
+    forbiddenOutcomes:
+      - the lanterns stop rotating
+      - anyone is hit by a rotating lantern
+  - id: ben-wait
+    title: Waiting for the Group
+    requiredGoal: Ben stops to wait for others
+    forbiddenOutcomes:
+      - Ben runs ahead alone
+      - anyone is left behind
+  - id: eli-pattern
+    title: Discovering the Pattern
+    requiredGoal: Eli sees the repeating light pattern
+    forbiddenOutcomes:
+      - Eli misses the pattern
+      - the pattern changes unexpectedly
+  - id: sarah-encourage
+    title: Group Harmony
+    requiredGoal: Sarah hums a tune and the group joins
+    forbiddenOutcomes:
+      - silence with no music
+      - anyone refuses to hum
+  - id: cross-bridge
+    title: The Bridge of Lanterns
+    requiredGoal: All cross the bridge safely
+    forbiddenOutcomes:
+      - the bridge breaks
+      - anyone falls into the stream
+  - id: maya-guide
+    title: Safe Crossing
+    requiredGoal: Maya ensures each board is solid
+    forbiddenOutcomes:
+      - Maya guesses about board strength
+      - anyone crosses without checking
+  - id: ben-light-check
+    title: Water Reflection
+    requiredGoal: Ben notes the lanterns shine brighter over water
+    forbiddenOutcomes:
+      - Ben ignores the reflection
+      - anyone touches the water
+  - id: eli-balance
+    title: Protecting the Map
+    requiredGoal: Eli keeps his notebook safe
+    forbiddenOutcomes:
+      - the notebook falls
+      - the pages get wet
+  - id: sarah-support
+    title: Two Hands
+    requiredGoal: Sarah holds both hands for balance
+    forbiddenOutcomes:
+      - Sarah lets go
+      - anyone wobbles dangerously
+  - id: third-section
+    title: The Golden Canopy
+    requiredGoal: Three large lanterns form a canopy
+    forbiddenOutcomes:
+      - the canopy collapses
+      - the light goes out
+  - id: maya-awed
+    title: Awe in the Light
+    requiredGoal: Maya stops and marvels at the light
+    forbiddenOutcomes:
+      - Maya walks through without looking
+      - anyone mocks the wonder
+  - id: ben-celebrate
+    title: Joyful Movement
+    requiredGoal: Ben skips and laughs at the rainbow
+    forbiddenOutcomes:
+      - Ben runs recklessly
+      - anyone gets hurt while celebrating
+  - id: eli-calculate
+    title: Counting the Beams
+    requiredGoal: Eli counts twelve distinct beams
+    forbiddenOutcomes:
+      - Eli miscounts
+      - the number changes suddenly
+  - id: sarah-relax
+    title: A Moment of Peace
+    requiredGoal: Sarah closes her eyes and breathes
+    forbiddenOutcomes:
+      - Sarah keeps moving
+      - anyone interrupts the peace
+  - id: maya-sign
+    title: The Carved Sign
+    requiredGoal: The sign appears with the three rules
+    forbiddenOutcomes:
+      - the sign is missing
+      - the text is unclear
+  - id: ben-read
+    title: Reading Aloud
+    requiredGoal: Ben reads the sign to the group
+    forbiddenOutcomes:
+      - Ben misreads the words
+      - anyone interrupts the reading
+  - id: eli-plan
+    title: Planning Ahead
+    requiredGoal: Eli marks the sign in his book
+    forbiddenOutcomes:
+      - Eli ignores the sign
+      - the sign vanishes before marking
+  - id: sarah-echo
+    title: Echoing the Words
+    requiredGoal: Sarah whispers and the group repeats
+    forbiddenOutcomes:
+      - silence after Sarah speaks
+      - anyone refuses to repeat
+  - id: final-lanterns
+    title: The Last Lanterns
+    requiredGoal: Two lanterns mark the garden entrance
+    forbiddenOutcomes:
+      - the lanterns are dark
+      - the garden is hidden
+  - id: all-together
+    title: Stepping Through Together
+    requiredGoal: All four step through in a line
+    forbiddenOutcomes:
+      - anyone steps alone
+      - the line breaks
+  - id: garden-view
+    title: The Garden Appears
+    requiredGoal: The garden is visible through the lanterns
+    forbiddenOutcomes:
+      - the garden is dark
+      - the path ends in a wall
+  - id: victory
+    title: Arrival in the Garden
+    requiredGoal: All four stand together at the garden edge
+    forbiddenOutcomes:
+      - anyone is missing
+      - any lantern goes out at the end

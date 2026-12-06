@@ -1,0 +1,13 @@
+{
+  "id": "kiwix",
+  "name": "Kiwix Lore",
+  "description": "Offline ZIM library search and reading via kiwix-serve. LOCAL ONLY, fail closed, never log raw user text.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "permission": "custom",
+  "settings": [
+    { "name": "kiwixUrl", "type": "string", "label": "Kiwix server URL", "description": "Only 127.0.0.1 allowed (managed child process). Default: http://127.0.0.1", "default": "http://127.0.0.1" },
+    { "name": "port", "type": "number", "label": "Kiwix server port", "description": "Port kiwix-serve listens on. Default 8080.", "default": 8080 },
+    { "name": "maxPerReply", "type": "number", "label": "Most Kiwix requests per reply", "default": 3 }
+  ]
+}

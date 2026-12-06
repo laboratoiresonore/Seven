@@ -1,0 +1,207 @@
+{
+  "id": "lantern-road",
+  "title": "The Lantern Road",
+  "description": "A family-safe adventure where four children discover a hidden path illuminated by magical lanterns, each with its own challenge and reward.",
+  "goal": "All four children successfully walk the Lantern Road and reach the garden at the end.",
+  "forbiddenOutcomes": [
+    "any child loses their lantern and it goes out",
+    "any child strays from the path into the dark",
+    "any child breaks the lantern's glass"
+  ],
+  "characters": [
+    {
+      "id": "maya",
+      "name": "Maya",
+      "role": "curious leader",
+      "trait": " Observes details and notices patterns"
+    },
+    {
+      "id": "ben",
+      "name": "Ben",
+      "role": "brave scout",
+      "trait": "Runs ahead to check the path ahead"
+    },
+    {
+      "id": "eli",
+      "name": "Eli",
+      "role": "careful cartographer",
+      "trait": "Maps each lantern and its light pattern"
+    },
+    {
+      "id": "sarah",
+      "name": "Sarah",
+      "role": "peaceful helper",
+      "trait": "Keeps the group calm and together"
+    }
+  ],
+  "beats": [
+    {
+      "id": "gathering",
+      "text": "Four children gather at the old oak tree where the path to the Lantern Road begins. The air smells of pine and earth.",
+      "image": null
+    },
+    {
+      "id": "maya-notice",
+      "text": "Maya spots the first small lantern hanging from a low branch. It glows softly, like a captured firefly.",
+      "image": null
+    },
+    {
+      "id": "ben-scout",
+      "text": "Ben dashes ahead to check the next section, his feet making no sound on the mossy path.",
+      "image": null
+    },
+    {
+      "id": "eli-map",
+      "text": "Eli opens his notebook and sketches the first lantern's position, marking it with a tiny star.",
+      "image": null
+    },
+    {
+      "id": "sarah-reassure",
+      "text": "Sarah turns to the youngest, whispering, 'The lanterns only light the way. They won't let us fall.'",
+      "image": null
+    },
+    {
+      "id": "first-lantern",
+      "text": "The first lantern hums as Maya touches its glass. Warm light pulses, and the path ahead brightens by three steps.",
+      "image": null
+    },
+    {
+      "id": "path-opens",
+      "text": "The path unwinds like a ribbon of starlight.Each lantern grows brighter as they approach.",
+      "image": null
+    },
+    {
+      "id": "ben-see-far",
+      "text": "Ben points ahead: 'Look! The path curves! I can see three more lanterns around the bend.'",
+      "image": null
+    },
+    {
+      "id": "eli-records",
+      "text": "Eli notes the spacing between lanterns: 'They're evenly placed. Like musical notes on a staff.'",
+      "image": null
+    },
+    {
+      "id": "sarah-connect",
+      "text": "Sarah links arms with the newest child, guiding them smoothly over a tree root in the path.",
+      "image": null
+    },
+    {
+      "id": "maya-question",
+      "text": "Maya asks, 'I wonder who put these lanterns here? Do they watch us from the garden?'\n",
+      "image": null
+    },
+    {
+      "id": "second-section",
+      "text": "The second section holds five lanterns in a circle. They rotate slowly, casting prismatic light on the trees.",
+      "image": null
+    },
+    {
+      "id": "ben-wait",
+      "text": "Ben stops his rush, waiting for Maya and Sarah to reach him before continuing together.",
+      "image": null
+    },
+    {
+      "id": "eli-pattern",
+      "text": "Eli sees the pattern: 'Blue, green, gold, white, blue again. It repeats.' He marks it in his book.",
+      "image": null
+    },
+    {
+      "id": "sarah-encourage",
+      "text": "Sarah hums a quiet tune, and the fourth child mirrors her, voice growing stronger.",
+      "image": null
+    },
+    {
+      "id": "cross-bridge",
+      "text": "A narrow wooden bridge crosses a shallow stream. Four more lanterns line its sides, keeping the water clear.",
+      "image": null
+    },
+    {
+      "id": "maya-guide",
+      "text": "Maya steps carefully, testing each board. 'Solid. All solid.' She signals the others to follow one by one.",
+      "image": null
+    },
+    {
+      "id": "ben-light-check",
+      "text": "Ben checks the lanterns as they cross. 'They shine brighter over the water. It's like they love the reflection.'",
+      "image": null
+    },
+    {
+      "id": "eli-balance",
+      "text": "Eli keeps his notebook protected, sketching the bridge's curve while staying centered.",
+      "image": null
+    },
+    {
+      "id": "sarah-support",
+      "text": "Sarah reaches back to hold the youngest's other hand, ensuring balance for both.",
+      "image": null
+    },
+    {
+      "id": "third-section",
+      "text": "Three large lanterns hang from arching branches, forming a golden canopy over the path.",
+      "image": null
+    },
+    {
+      "id": "maya-awed",
+      "text": "Maya stops,仰头。'It's like walking under a waterfall of light.'",
+      "image": null
+    },
+    {
+      "id": "ben-celebrate",
+      "text": "Ben skips the last few steps under the canopy, laughing at the rainbow on the moss below.",
+      "image": null
+    },
+    {
+      "id": "eli-calculate",
+      "text": "Eli counts the light beams: 'Twelve distinct beams, but some overlap. Four groups of three.'",
+      "image": null
+    },
+    {
+      "id": "sarah-relax",
+      "text": "Sarah closes her eyes for a breath, letting the warm light soothe her shoulders.",
+      "image": null
+    },
+    {
+      "id": "maya-sign",
+      "text": "A carved sign appears: 'Walk in light, carry kindness, share the way.'",
+      "image": null
+    },
+    {
+      "id": "ben-read",
+      "text": "Ben reads the sign aloud, then turns: 'Who should hear this? All of us.'",
+      "image": null
+    },
+    {
+      "id": "eli-plan",
+      "text": "Eli adds a star next to the sign, wondering if more signs await them.",
+      "image": null
+    },
+    {
+      "id": "sarah-echo",
+      "text": "Sarah whispers the words back, and the others repeat her, voices blending with the lantern hum.",
+      "image": null
+    },
+    {
+      "id": "final-lanterns",
+      "text": "Two more lanterns stand at the path's end, glowing with deep, steady light. The garden is visible through them.",
+      "image": null
+    },
+    {
+      "id": "all-together",
+      "text": "The four children step through the final lanterns in a line, their shadows stretching long and thin ahead.",
+      "image": null
+    },
+    {
+      "id": "garden-view",
+      "text": "Sunlight spills across the garden. Flowers of every color bloom along winding paths, and a fountain sings in the center.",
+      "image": null
+    },
+    {
+      "id": "victory",
+      "text": "All four children stand together at the garden's edge, lanterns still bright in their hands. They have walked the Lantern Road.",
+      "image": null
+    }
+  ],
+  "tags": ["family", "adventure", "magic", "friendship", "light"],
+  "createdAt": "2026-12-06T12:00:00Z",
+  "updatedAt": "2026-12-06T12:00:00Z"
+}

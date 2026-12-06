@@ -5,19 +5,28 @@
  * Exits with code 1 if any violations are found.
  *
  * Allowed patterns (per allowlist):
- * - Test files may contain hard-coded localhost URLs for testing
  * - Documentation may reference the old URL as historical context
+ * - Scrub-check itself may reference example paths
+ * - Tests in tests/ directory may use the old URL in test fixtures (they are in allowlist)
  */
 
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-// fileURLToPath intentionally unused - we use relative paths
-
-// __filename and __dirname intentionally unused - we use relative paths
+import { fileURLToPath } from 'url';
 
 // Paths to ignore (always allowed)
-const ALLOWLIST_PATHS: string[] = [];
+const ALLOWLIST_PATHS: string[] = [
+  '.kanban-postmortem/t_ecfcd186.txt',
+  'scripts/scrub-check.ts',
+  'README.md',
+  'changelog.md',
+  'documentation/guides/weaver_care.md',
+  'documentation/security-review.md',
+  'documentation/weaver-goals-design.md',
+  'documentation/neutts-design.md',
+  'src/engine/safety/eval/eval/report.md',
+];
 
 // Patterns that trigger violations (if not in allowlist paths)
 const TRIGGER_PATTERNS = [

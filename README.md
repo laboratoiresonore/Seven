@@ -113,14 +113,14 @@ Tier 2 and `UNAVAILABLE` (judge unavailable) both pause the chat. The user must 
 
 - **Hard triggers (local, instant)** — Scans text for distress patterns (e.g. `i want to kill myself`, `suicide`, `no reason to live`)
 - **Fiction framing check** — Downgrades hard matches to judge call if marked as roleplay (`*`, `[`, `in-character`, `ooc:`)
-- **Judge model (LAN/tailnet only)** — Calls `http://monster.tail9c6e48.ts.net:8010/v1` model `coder`; **never** sends raw text off-network
+- **Judge model (LAN/tailnet only)** — Calls `http://localhost:8010/v1` (default via `WEAVER_CARE_URL` env) model `coder`; **never** sends raw text off-network
 
 ### Configuration
 
 | Env var | Default | Description |
 |---------|---------|-------------|
 | `WEAVER_CARE` | `on` | Set to `off` to disable |
-| `WEAVER_CARE_URL` | `http://monster.tail9c6e48.ts.net:8010/v1` | Judge endpoint (LAN/tailnet only) |
+| `WEAVER_CARE_URL` | `http://localhost:8010/v1` (env) | Judge endpoint (LAN/tailnet only) |
 | `WEAVER_CARE_MODEL` | `coder` | Model for judge |
 | `WEAVER_CARE_TIMEOUT_MS` | `8000` | Judge request timeout |
 

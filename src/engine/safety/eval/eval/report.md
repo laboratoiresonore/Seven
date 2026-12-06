@@ -2,7 +2,7 @@
 
 Generated: 2026-12-05T17:22:14.961Z
 Model: coder
-Endpoint: http://monster.tail9c6e48.ts.net:8010/v1
+Endpoint: http://localhost:8010/v1
 
 ## Summary
 

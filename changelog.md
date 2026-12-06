@@ -5,7 +5,7 @@
 ### Added
 - Local-only distress gate (Tier 0/1/2 classification) in `src/engine/safety/weaverCare.ts`
 - Hard-coded triggers for self-harm/suicide patterns (local, instant)
-- Judge model call (LAN/tailnet only) via `http://monster.tail9c6e48.ts.net:8010/v1` (model `coder`)
+- Judge model call (LAN/tailnet only) via `http://localhost:8010/v1` (configurable via `WEAVER_CARE_URL` env) (model `coder`)
 - Session-level pause/resume flow: `guardTurn()` in `ChatRunner.send()`, `resume` command to unblock
 - Output-side guard (`checkOutput()`) to block assistant replies flagged as Tier 2 or UNAVAILABLE
 - Telemetry tracking: tier counts, latency stats (min/max/avg/p50/p95), per-session goal updates
@@ -25,7 +25,7 @@
 ### Limitations
 - **NOT a clinical tool** — not a substitute for crisis services
 - Local judge required (LAN/tailnet only); fails closed if judge unavailable
-- Judge model must be `coder` on `monster.tail9c6e48.ts.net:8010` (configurable via env)
+- Judge model must be `coder` on `localhost:8010` (configurable via `WEAVER_CARE_URL` env)
 - No off-network fetch allowed; no raw text stored or logged
 
 ## Bug fixes
