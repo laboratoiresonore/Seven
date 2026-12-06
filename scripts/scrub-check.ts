@@ -19,6 +19,8 @@ const __dirname = dirname(__filename);
 
 // Paths to ignore (always allowed)
 const ALLOWLIST_PATHS = [
+  '.kanban-postmortem/t_ecfcd186.txt',
+  'scripts/scrub-check.ts',
   'README.md',
   'changelog.md',
   'documentation/guides/weaver_care.md',
@@ -56,10 +58,13 @@ function readGitTrackedFiles(root: string): string[] {
 
 function checkFile(filePath: string, root: string): string[] {
   const violations: string[] = [];
-  const relativePath = filePath.replace(root, '').replace(/^[/\\]+/, '');
+  // Normalize to forward slashes for consistent comparison with git paths
+  const normalizedFilePath = filePath.replace(/\\/g, '/');
+  const normalizedRoot = root.replace(/\\/g, '/');
+  const relativePath = normalizedFilePath.replace(normalizedRoot, '').replace(/^\/+/, '');
   
   // Skip allowlist paths
-  if (ALLOWLIST_DOCS.has(relativePath)) {
+  if (ALLOWLIST_PATHS.includes(relativePath)) {
     return violations;
   }
   

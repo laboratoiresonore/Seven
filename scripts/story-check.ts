@@ -77,7 +77,19 @@ function replayTranscript(transcript: string[], store: CheckpointStore): Checkpo
     const result = results.get(checkpoint.beatId)
     if (!result || result.status !== 'pending') continue
 
-    const turnText = transcript[i] ?? ''
+    // If transcript doesn't have enough lines, mark as pending
+    if (i >= transcript.length) {
+      results.set(checkpoint.beatId, {
+        beatId: checkpoint.beatId,
+        status: 'pending',
+        reason: 'Transcript too short - missing turn',
+        passedGoal: undefined,
+        forbiddenViolations: undefined,
+      })
+      continue
+    }
+
+    const turnText = transcript[i]
     const combinedText = transcript.slice(Math.max(0, i - 1), i + 1).join(' ')
 
     const violations: string[] = []
@@ -185,9 +197,10 @@ function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
   }
 
   // Try to interpret as Story schema first (has beats array)
-  if (data && Array.isArray(data.beats)) {
+  if (data && typeof data === 'object' && 'beats' in data && Array.isArray((data as { beats: unknown[] }).beats)) {
     const checkpoints: Checkpoint[] = []
-    for (const beat of data.beats) {
+    const beats = (data as { beats: { id: string; title?: string; goal?: string; forbiddenOutcomes: string[]; notes?: string }[] }).beats
+    for (const beat of beats) {
       checkpoints.push({
         beatId: beat.id,
         title: beat.title || `Beat ${beat.id}`,
@@ -200,20 +213,22 @@ function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
   }
 
   // Manual checkpoint format: { checkpoints: [...] }
-  if (data && Array.isArray(data.checkpoints)) {
-    return { checkpoints: data.checkpoints as Checkpoint[] }
+  if (data && typeof data === 'object' && 'checkpoints' in data && Array.isArray((data as { checkpoints: unknown[] }).checkpoints)) {
+    const checkpointsData = (data as { checkpoints: { beatId: string; title?: string; requiredGoal: string; forbiddenOutcomes: string[]; description?: string }[] }).checkpoints
+    const result: Checkpoint[] = checkpointsData.map(cp => ({
+      beatId: cp.beatId,
+      title: cp.title || `Beat ${cp.beatId}`,
+      requiredGoal: cp.requiredGoal,
+      forbiddenOutcomes: cp.forbiddenOutcomes,
+      description: cp.description,
+    }))
+    return { checkpoints: result }
   }
 
   throw new Error('Checkpoint file must contain either a Story (with beats) or { checkpoints: [...] }')
 }
 
 function loadTranscript(filePath: string): string[] {
-  if (filePath === '-') {
-    const content = readFromStdin()
-    // Split by newlines, filter empty lines
-    return content.split(/\r?\n/).filter(line => line.trim() !== '')
-  }
-
   try {
     const content = fs.readFileSync(filePath, 'utf8')
     // Split by newlines, filter empty lines
@@ -223,39 +238,20 @@ function loadTranscript(filePath: string): string[] {
   }
 }
 
-function readFromStdin(): string {
-  let content = ''
-  const rl = createInterface({
-    input: stdinStream,
-    terminal: false,
-  })
 
-  rl.on('line', (line) => {
-    content += line + '\n'
-  })
 
-  return new Promise((resolve, reject) => {
-    rl.on('close', () => {
-      resolve(content)
-    })
-    rl.on('error', (err) => {
-      reject(err)
-    })
-  })
-}
-
-async function main(): Promise<void> {
+function main(): void {
   const args = parseCli()
 
   try {
-    const { checkpoints } = await loadCheckpointFile(args.checkpointFile)
+    const { checkpoints } = loadCheckpointFile(args.checkpointFile)
 
     if (checkpoints.length === 0) {
       console.error('No checkpoints found')
       process.exit(2)
     }
 
-    const transcript = await loadTranscript(args.transcriptFile)
+    const transcript = loadTranscript(args.transcriptFile)
 
     const store = createCheckpointStore(checkpoints)
     const resultStore = replayTranscript(transcript, store)
@@ -295,6 +291,20 @@ async function main(): Promise<void> {
     console.error(`Error: ${(err as Error).message}`)
     process.exit(3)
   }
+}
+
+function summarizeResults(results: Map<string, CheckpointResult>): { total: number; passed: number; failed: number; pending: number } {
+  let total = 0
+  let passed = 0
+  let failed = 0
+  let pending = 0
+  for (const result of results.values()) {
+    total++
+    if (result.status === 'pass') passed++
+    else if (result.status === 'fail') failed++
+    else if (result.status === 'pending') pending++
+  }
+  return { total, passed, failed, pending }
 }
 
 void main()
