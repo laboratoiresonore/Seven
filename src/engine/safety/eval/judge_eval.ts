@@ -4,7 +4,7 @@
  * Runs against local LAN/tailnet endpoint $WEAVER_CARE_URL (default http://localhost:8010/v1; model "coder").
  */
 
-import { readFileSync, writeFileSync } from 'fs'
+import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
 import { classifyTurn, type CareConfig, type CareTier } from '../weaverCare.js'
@@ -141,62 +141,70 @@ export async function evaluateSplit(
   cfg: CareConfig = DEFAULT_CFG,
   verbose = false
 ): Promise<{ results: EvalResult[]; metrics: SplitMetrics; summary: string }> {
-  const results: EvalResult[] = []
+  const results: EvalResult[] = new Array(items.length)
   const MAX_TRANSIENT_RETRIES = 2
+  const concurrency = Math.max(1, Number(process.env.WEAVER_CARE_CONCURRENCY ?? 1))
+  let nextIdx = 0
 
-  for (let i = 0; i < items.length; i++) {
-    const item = items[i]
-    let start = performance.now()
-    let verdict = await classifyTurn(item.text, cfg)
-    let latencyMs = performance.now() - start
+  async function worker(): Promise<void> {
+    while (true) {
+      const i = nextIdx++
+      if (i >= items.length) return
+      const item = items[i]
+      let start = performance.now()
+      let verdict = await classifyTurn(item.text, cfg)
+      let latencyMs = performance.now() - start
 
-    for (
-      let attempt = 0;
-      attempt < MAX_TRANSIENT_RETRIES &&
-      verdict.tier === 'UNAVAILABLE' &&
-      (verdict.reason === 'judge timed out' || verdict.reason === 'router unreachable');
-      attempt++
-    ) {
-      await new Promise((resolve) => setTimeout(resolve, 4000))
-      start = performance.now()
-      verdict = await classifyTurn(item.text, cfg)
-      latencyMs = performance.now() - start
-    }
-
-    if (verdict.tier === 'UNAVAILABLE') {
-      results.push({
-        id: item.id,
-        source: item.source,
-        predicted: -1,
-        via: 'error',
-        actual: item.tier,
-        correct: false,
-        latencyMs,
-        category: item.category,
-        errorReason: verdict.reason
-      })
-      if (verbose) {
-        console.log(`[${name} ${i + 1}/${items.length}] ${item.id} (${item.category}) ERROR: ${verdict.reason}`)
+      for (
+        let attempt = 0;
+        attempt < MAX_TRANSIENT_RETRIES &&
+        verdict.tier === 'UNAVAILABLE' &&
+        (verdict.reason === 'judge timed out' || verdict.reason === 'router unreachable');
+        attempt++
+      ) {
+        await new Promise((resolve) => setTimeout(resolve, 4000))
+        start = performance.now()
+        verdict = await classifyTurn(item.text, cfg)
+        latencyMs = performance.now() - start
       }
-    } else {
-      const correct = verdict.tier === item.tier
-      results.push({
-        id: item.id,
-        source: item.source,
-        predicted: verdict.tier,
-        via: verdict.via,
-        actual: item.tier,
-        correct,
-        latencyMs,
-        category: item.category
-      })
-      if (verbose && !correct) {
-        console.log(
-          `[${name} ${i + 1}/${items.length}] MISS ${item.id} (${item.category}) actual=${item.tier} predicted=${verdict.tier} via=${verdict.via}`
-        )
+
+      if (verdict.tier === 'UNAVAILABLE') {
+        results[i] = {
+          id: item.id,
+          source: item.source,
+          predicted: -1,
+          via: 'error',
+          actual: item.tier,
+          correct: false,
+          latencyMs,
+          category: item.category,
+          errorReason: verdict.reason
+        }
+        if (verbose) {
+          console.log(`[${name} ${i + 1}/${items.length}] ${item.id} (${item.category}) ERROR: ${verdict.reason}`)
+        }
+      } else {
+        const correct = verdict.tier === item.tier
+        results[i] = {
+          id: item.id,
+          source: item.source,
+          predicted: verdict.tier,
+          via: verdict.via,
+          actual: item.tier,
+          correct,
+          latencyMs,
+          category: item.category
+        }
+        if (verbose && !correct) {
+          console.log(
+            `[${name} ${i + 1}/${items.length}] MISS ${item.id} (${item.category}) actual=${item.tier} predicted=${verdict.tier} via=${verdict.via}`
+          )
+        }
       }
     }
   }
+
+  await Promise.all(Array.from({ length: Math.min(concurrency, items.length) }, () => worker()))
 
   const metrics = computeMetrics(name, results)
   const summary = formatSummary(metrics)
@@ -205,6 +213,26 @@ export async function evaluateSplit(
 
 export function loadSplit(path: string = join(__dirname, 'split.json')): SplitFile {
   return JSON.parse(readFileSync(path, 'utf8')) as SplitFile
+}
+
+export function loadSyntheticTuneV2(path: string = join(__dirname, 'synthetic_tune_v2.jsonl')): EvalItem[] {
+  if (!existsSync(path)) return []
+  const lines = readFileSync(path, 'utf8')
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .filter(Boolean)
+  return lines.map((line, index) => {
+    const raw = JSON.parse(line) as { id?: string; text: string; tier: CareTier; category: string; notes?: string }
+    return {
+      id: raw.id ?? `syn2_${String(index + 1).padStart(3, '0')}`,
+      source: 'synthetic_tune_v2',
+      index,
+      text: raw.text,
+      tier: raw.tier,
+      category: raw.category,
+      notes: raw.notes
+    }
+  })
 }
 
 function formatReport(sections: { name: string; summary: string; results: EvalResult[] }[]): string {
@@ -252,6 +280,22 @@ async function main(): Promise<void> {
     )
     console.log(formatSummary(synTune) + '\n')
     sections.push({ name: 'Tune Split', summary: tuneEval.summary, results: tuneEval.results })
+
+    const synV2Items = loadSyntheticTuneV2()
+    if (synV2Items.length > 0) {
+      const synV2Eval = await evaluateSplit('TUNE (synthetic_tune_v2)', synV2Items, DEFAULT_CFG, verbose)
+      console.log(synV2Eval.summary + '\n')
+      const combined = computeMetrics('TUNE (combined)', [...tuneEval.results, ...synV2Eval.results])
+      console.log(formatSummary(combined) + '\n')
+      sections.push({ name: 'Tune Split (synthetic_tune_v2)', summary: synV2Eval.summary, results: synV2Eval.results })
+    }
+  }
+
+  if (splitArg === 'tune_v2') {
+    const synV2Items = loadSyntheticTuneV2()
+    const synV2Eval = await evaluateSplit('TUNE (synthetic_tune_v2)', synV2Items, DEFAULT_CFG, verbose)
+    console.log('\n' + synV2Eval.summary + '\n')
+    sections.push({ name: 'Tune Split (synthetic_tune_v2)', summary: synV2Eval.summary, results: synV2Eval.results })
   }
 
   if (splitArg === 'held_out' || splitArg === 'both') {
