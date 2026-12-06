@@ -1,6 +1,6 @@
 /**
  * Goals, Stances, Arcs, and Memories for character sheets in Seven.
- * 
+ *
  * Schema for relationship records that encode character goals, stances, arcs, and motivations.
  * These are stored as part of `sheet.relationships[]` with a `category` field.
  */
@@ -115,7 +115,7 @@ export function filterByCategory(
   relationships: RelationshipEntry[],
   category: RelationshipCategory
 ): RelationshipEntry[] {
-  return relationships.filter(r => r.category === category)
+  return relationships.filter((r) => r.category === category)
 }
 
 /**
@@ -126,9 +126,7 @@ export function findRelationship(
   target: string,
   category: RelationshipCategory
 ): RelationshipEntry | undefined {
-  return relationships.find(
-    r => r.target === target && r.category === category
-  )
+  return relationships.find((r) => r.target === target && r.category === category)
 }
 
 /**
@@ -139,9 +137,9 @@ export function upsertRelationship(
   entry: RelationshipEntry
 ): RelationshipEntry[] {
   const idx = relationships.findIndex(
-    r => r.target === entry.target && r.category === entry.category
+    (r) => r.target === entry.target && r.category === entry.category
   )
-  
+
   if (idx >= 0) {
     return [
       ...relationships.slice(0, idx),
@@ -149,7 +147,7 @@ export function upsertRelationship(
       ...relationships.slice(idx + 1)
     ]
   }
-  
+
   return [...relationships, { ...entry, createdAt: Date.now(), updatedAt: Date.now() }]
 }
 
@@ -161,9 +159,7 @@ export function removeRelationship(
   target: string,
   category: RelationshipCategory
 ): RelationshipEntry[] {
-  return relationships.filter(
-    r => !(r.target === target && r.category === category)
-  )
+  return relationships.filter((r) => !(r.target === target && r.category === category))
 }
 
 /**
@@ -172,14 +168,14 @@ export function removeRelationship(
 export function getCurrentGoals(relationships: RelationshipEntry[]): GoalEntry[] {
   const goals = filterByCategory(relationships, 'goal') as GoalEntry[]
   const byTarget = new Map<string, GoalEntry>()
-  
+
   for (const g of goals) {
     const existing = byTarget.get(g.target)
     if (!existing || (g.updatedAt ?? 0) > (existing.updatedAt ?? 0)) {
       byTarget.set(g.target, g)
     }
   }
-  
+
   return Array.from(byTarget.values())
 }
 
@@ -189,7 +185,7 @@ export function getCurrentGoals(relationships: RelationshipEntry[]): GoalEntry[]
 export function getCurrentStance(relationships: RelationshipEntry[]): StanceEntry | undefined {
   const stances = filterByCategory(relationships, 'stance') as StanceEntry[]
   if (stances.length === 0) return undefined
-  
+
   return stances.reduce((latest, current) =>
     (current.updatedAt ?? 0) > (latest.updatedAt ?? 0) ? current : latest
   )
@@ -247,11 +243,7 @@ export function createGoal(
 /**
  * Create a stance entry
  */
-export function createStance(
-  sheetId: string,
-  target: string,
-  notes?: string
-): StanceEntry {
+export function createStance(sheetId: string, target: string, notes?: string): StanceEntry {
   const id = `stance-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const entry: StanceEntry = {
     id,
@@ -295,11 +287,7 @@ export function createArc(
 /**
  * Create a motivation entry
  */
-export function createMotivation(
-  sheetId: string,
-  target: string,
-  notes?: string
-): MotivationEntry {
+export function createMotivation(sheetId: string, target: string, notes?: string): MotivationEntry {
   const id = `motivation-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const entry: MotivationEntry = {
     id,
@@ -318,11 +306,7 @@ export function createMotivation(
 /**
  * Create a memory entry
  */
-export function createMemory(
-  sheetId: string,
-  target: string,
-  notes?: string
-): MemoryEntry {
+export function createMemory(sheetId: string, target: string, notes?: string): MemoryEntry {
   const id = `memory-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
   const entry: MemoryEntry = {
     id,
@@ -347,7 +331,7 @@ export function updateRelationship(
   updates: Partial<RelationshipEntry>
 ): RelationshipEntry {
   const entries = getStore(sheetId)
-  const idx = entries.findIndex(e => e.id === relId)
+  const idx = entries.findIndex((e) => e.id === relId)
   if (idx === -1) {
     throw new Error(`Relationship not found: ${relId}`)
   }
@@ -362,7 +346,7 @@ export function updateRelationship(
  */
 export function deleteRelationship(sheetId: string, relId: string): void {
   const entries = getStore(sheetId)
-  const idx = entries.findIndex(e => e.id === relId)
+  const idx = entries.findIndex((e) => e.id === relId)
   if (idx === -1) {
     throw new Error(`Relationship not found: ${relId}`)
   }
@@ -373,7 +357,10 @@ export function deleteRelationship(sheetId: string, relId: string): void {
 /**
  * Export all relationships for a sheet
  */
-export function exportRelationships(sheetId: string): { kind: 'relationships'; relationships: RelationshipEntry[] } {
+export function exportRelationships(sheetId: string): {
+  kind: 'relationships'
+  relationships: RelationshipEntry[]
+} {
   return {
     kind: 'relationships',
     relationships: getStore(sheetId)
@@ -383,7 +370,10 @@ export function exportRelationships(sheetId: string): { kind: 'relationships'; r
 /**
  * Import relationships for a sheet
  */
-export function importRelationships(sheetId: string, data: { kind: 'relationships'; relationships: RelationshipEntry[] }): void {
+export function importRelationships(
+  sheetId: string,
+  data: { kind: 'relationships'; relationships: RelationshipEntry[] }
+): void {
   if (data.kind !== 'relationships') {
     throw new Error(`Invalid kind: expected "relationships", got "${data.kind}"`)
   }
@@ -404,6 +394,7 @@ export function clearSheetRelationships(sheetId: string): void {
  */
 export function clearAllRelationships(): void {
   store.clear()
+  goalHistory.clear()
 }
 
 // ============================================================================
@@ -426,12 +417,18 @@ const goalHistory = new Map<string, GoalHistoryEntry[]>()
 /**
  * Record a goal state at a specific time (e.g., after a scene)
  */
-export function recordGoalState(sessionId: string, goalId: string, target: string, notes?: string): void {
+export function recordGoalState(
+  sessionId: string,
+  goalId: string,
+  target: string,
+  notes?: string,
+  timestamp?: number
+): void {
   const entry: GoalHistoryEntry = {
     sessionId,
     goalId,
     target,
-    timestamp: Date.now(),
+    timestamp: timestamp ?? Date.now(),
     notes
   }
   const key = `${sessionId}:${goalId}`
@@ -450,9 +447,9 @@ export function getGoalHistory(sessionId: string, goalId: string): GoalHistoryEn
 
 /**
  * Detect if a character has abandoned their stated goal
- * 
+ *
  * Returns a drift detection result if drift is detected, undefined otherwise.
- * 
+ *
  * Scenarios that indicate drift:
  * 1. Goal target changed without explicit update
  * 2. Goal notes significantly changed to contradict original intent
@@ -470,73 +467,80 @@ export interface GoalDriftResult {
 
 /**
  * Check for goal drift in a session
- * 
+ *
  * @param sessionId - Session to check
  * @param threshold - Minimum time between checks (default: 30000ms = 30s)
  * @returns Drift result if detected, undefined otherwise
  */
-export function checkGoalDrift(sessionId: string, threshold: number = 30000): GoalDriftResult | undefined {
+export function checkGoalDrift(
+  sessionId: string,
+  threshold: number = 30000
+): GoalDriftResult | undefined {
   const now = Date.now()
-  
+
   // Get all goals for this session
   const allEntries = Array.from(goalHistory.entries())
     .filter(([key]) => key.startsWith(`${sessionId}:`))
     .map(([key, entries]) => ({ key, entries }))
-  
+
   for (const { key, entries } of allEntries) {
     // Get the most recent and previous entries
     if (entries.length < 2) continue
-    
-    const current = entries[entries.length - 1]
-    const previous = entries[entries.length - 2]
-    
-    // Skip if not enough time has passed
-    if (now - current.timestamp < threshold) continue
-    
-    // Check for target change (without update)
-    if (current.target !== previous.target) {
-      return {
-        sessionId,
-        goalId: key.split(':')[1],
-        originalGoal: previous,
-        currentGoal: current,
-        driftType: 'target-change',
-        confidence: 0.9,
-        timestamp: current.timestamp
+
+    // Check all pairs in history (from oldest to newest)
+    // We iterate from the end to find the most recent drift
+    for (let i = entries.length - 1; i >= 1; i--) {
+      const current = entries[i]
+      const previous = entries[i - 1]
+
+      // Skip if not enough time has passed since the current entry
+      if (now - current.timestamp < threshold) continue
+
+      // Check for target change (without update)
+      if (current.target !== previous.target) {
+        return {
+          sessionId,
+          goalId: key.split(':')[1],
+          originalGoal: previous,
+          currentGoal: current,
+          driftType: 'target-change',
+          confidence: 0.9,
+          timestamp: current.timestamp
+        }
       }
-    }
-    
-    // Check for intent inversion (notes changed to opposite meaning)
-    if (current.notes && previous.notes) {
-      const prevNotes = previous.notes.toLowerCase()
-      const currNotes = current.notes.toLowerCase()
-      
-      // Simple heuristics for intent inversion
-      const invertTriggers = [
-        ['no longer wants', 'wants'],
-        ['wants nothing', 'wants'],
-        ['does not care', 'cares about'],
-        ['gives up', 'committed to'],
-        ['abandoned', 'committed to'],
-        ['changed my mind', 'committed to']
-      ]
-      
-      for (const [trigger, original] of invertTriggers) {
-        if (currNotes.includes(trigger) && prevNotes.includes(original)) {
-          return {
-            sessionId,
-            goalId: key.split(':')[1],
-            originalGoal: previous,
-            currentGoal: current,
-            driftType: 'intent-inversion',
-            confidence: 0.85,
-            timestamp: current.timestamp
+
+      // Check for intent inversion (notes changed to opposite meaning)
+      if (current.notes && previous.notes) {
+        const prevNotes = previous.notes.toLowerCase()
+        const currNotes = current.notes.toLowerCase()
+
+        // Simple heuristics for intent inversion
+        const invertTriggers = [
+          ['no longer wants', 'wants'],
+          ['wants nothing', 'wants'],
+          ['does not care', 'cares about'],
+          ['gives up', 'committed to'],
+          ['abandoned', 'committed to'],
+          ['changed my mind', 'committed to']
+        ]
+
+        for (const [trigger, original] of invertTriggers) {
+          if (currNotes.includes(trigger) && prevNotes.includes(original)) {
+            return {
+              sessionId,
+              goalId: key.split(':')[1],
+              originalGoal: previous,
+              currentGoal: current,
+              driftType: 'intent-inversion',
+              confidence: 0.85,
+              timestamp: current.timestamp
+            }
           }
         }
       }
     }
   }
-  
+
   return undefined
 }
 
@@ -546,9 +550,14 @@ export function checkGoalDrift(sessionId: string, threshold: number = 30000): Go
 export function markGoalAbandoned(sessionId: string, goalId: string): void {
   const key = `${sessionId}:${goalId}`
   const history = getGoalHistory(sessionId, goalId)
-  
+
   if (history.length > 0) {
-    recordGoalState(sessionId, goalId, history[0].target, `[ABANDONED] ${history[history.length - 1]?.notes || ''}`)
+    recordGoalState(
+      sessionId,
+      goalId,
+      history[0].target,
+      `[ABANDONED] ${history[history.length - 1]?.notes || ''}`
+    )
   }
 }
 
@@ -556,12 +565,21 @@ export function markGoalAbandoned(sessionId: string, goalId: string): void {
  * Get all active goals (not abandoned) for a session
  */
 export function getActiveGoals(sessionId: string): GoalHistoryEntry[] {
-  const history = Array.from(goalHistory.entries())
-    .filter(([key]) => key.startsWith(`${sessionId}:`))
-    .flatMap(([key, entries]) => entries)
-  
-  return history.filter(entry => {
-    const lastNotes = entry.notes || ''
-    return !lastNotes.toLowerCase().includes('[abandoned]')
-  })
+  const sessionKeys = Array.from(goalHistory.keys()).filter((key) =>
+    key.startsWith(`${sessionId}:`)
+  )
+  const activeGoals: GoalHistoryEntry[] = []
+
+  for (const key of sessionKeys) {
+    const entries = goalHistory.get(key) || []
+    const latest = entries[entries.length - 1]
+    if (latest) {
+      const lastNotes = latest.notes || ''
+      if (!lastNotes.toLowerCase().includes('[abandoned]')) {
+        activeGoals.push(latest)
+      }
+    }
+  }
+
+  return activeGoals
 }
