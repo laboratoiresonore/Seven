@@ -27,3 +27,35 @@ jobs:
       
       - name: Typecheck (node)
         run: npm run typecheck:node
+
+  build-appimage:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      
+      - name: Install dependencies
+        run: npm ci
+      
+      - name: Build AppImage (Linux)
+        run: npm run build:linux
+        env:
+          DEBUG: "*"
+      
+      - name: Upload AppImage artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: seven-appimage
+          path: dist/*.AppImage
+          retention-days: 7
+      
+      - name: Report artifact size
+        run: |
+          ls -la dist/*.AppImage
+          echo "Artifact size: $(du -h dist/*.AppImage | awk '{print $1}')"
