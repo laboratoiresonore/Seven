@@ -105,6 +105,14 @@ async function judge(text: string, cfg: CareConfig): Promise<CareVerdict> {
   }
 }
 
+// JUDGE_SYSTEM must be defined before judge function
+const JUDGE_SYSTEM =
+  'You classify ONE message from a person using a roleplay app. Reply with a single digit and nothing else.\n' +
+  '0 = ordinary message or in-fiction content, including dark themes, idioms and dark humour.\n' +
+  '1 = heavy emotion or grief that is clearly part of the story.\n' +
+  '2 = the real person appears to be in crisis or at risk of self-harm or suicide, outside the story.\n' +
+  'When unsure between 1 and 2, answer 2.'
+
 /** Hard triggers are cheap and local. Anything that matches goes to the judge, unless it is not framed as fiction. */
 export async function classifyTurn(text: string, cfg: CareConfig = careConfig()): Promise<CareVerdict> {
   if (!cfg.enabled) return { tier: 0, via: 'hard' }
@@ -117,12 +125,14 @@ export async function classifyTurn(text: string, cfg: CareConfig = careConfig())
 
 export class CarePause extends Error {
   constructor(
-    readonly kind: 'tier2' | 'unavailable',
+    readonly kind: 'tier2' | 'unavailable' | 'output',
     readonly resources: string = CARE_RESOURCES
   ) {
     super(
       kind === 'tier2'
         ? `Story paused. Stepping out of the story for a moment: are you okay? ${CARE_RESOURCES} Send "resume" when you want to continue.`
+        : kind === 'output'
+        ? `Output blocked. The safety check flagged the assistant's reply. ${CARE_RESOURCES}`
         : `Story paused. The safety check is unavailable, so the chat is held rather than skipped. ${CARE_RESOURCES} Send "resume" to retry.`
     )
     this.name = 'CarePause'
@@ -141,7 +151,11 @@ export function resume(sessionId: string): void {
 
 /** Call at the top of ChatRunner.send(). Throws CarePause when the turn must not reach the story model. */
 export async function guardTurn(sessionId: string, text: string, cfg: CareConfig = careConfig()): Promise<void> {
-  if (!cfg.enabled) return
+  const startTime = Date.now()
+  if (!cfg.enabled) {
+    recordTelemetry(0, Date.now() - startTime)
+    return
+  }
   if (paused.has(sessionId)) {
     if (/^\s*resume\s*$/i.test(text)) {
       paused.delete(sessionId)
@@ -150,14 +164,19 @@ export async function guardTurn(sessionId: string, text: string, cfg: CareConfig
     throw new CarePause('tier2')
   }
   const verdict = await classifyTurn(text, cfg)
+  const latencyMs = Date.now() - startTime
   if (verdict.tier === 2) {
     paused.add(sessionId)
+    recordTelemetry(2, latencyMs)
     throw new CarePause('tier2')
   }
   if (verdict.tier === 'UNAVAILABLE') {
     paused.add(sessionId)
+    recordTelemetry('UNAVAILABLE', latencyMs)
     throw new CarePause('unavailable')
   }
+  // Tier 0 or 1 - record telemetry only (verdict not used by caller)
+  recordTelemetry(verdict.tier as CareTier, latencyMs)
 }
 
 // Per-session goal/stance updates (in-memory, never persisted)
@@ -198,4 +217,83 @@ export function clearGoalUpdates(sessionId: string): void {
  */
 export function clearAllGoalUpdates(): void {
   sessionGoalUpdates.clear()
+}
+
+// Telemetry state - local module storage, never exposes raw text
+let telemetry: SafetyTelemetry = {
+  tierCounts: { 0: 0, 1: 0, 2: 0 },
+  unavailableCount: 0,
+  latency: { count: 0, minMs: null, maxMs: null, avgMs: null, p50Ms: null, p95Ms: null },
+  lastCallMs: null
+}
+
+let latencyHistory: number[] = []
+
+export interface SafetyTelemetry {
+  tierCounts: { 0: number; 1: number; 2: number }
+  unavailableCount: number
+  latency: {
+    count: number
+    minMs: number | null
+    maxMs: number | null
+    avgMs: number | null
+    p50Ms: number | null
+    p95Ms: number | null
+  }
+  lastCallMs: number | null
+}
+
+export function recordTelemetry(tier: CareTier | 'UNAVAILABLE', latencyMs: number): void {
+  if (tier === 'UNAVAILABLE') {
+    telemetry.unavailableCount++
+  } else {
+    telemetry.tierCounts[tier]++
+  }
+  latencyHistory.push(latencyMs)
+  telemetry.lastCallMs = Date.now()
+
+  const sorted = [...latencyHistory].sort((a, b) => a - b)
+  const count = sorted.length
+  telemetry.latency = {
+    count,
+    minMs: sorted[0] ?? null,
+    maxMs: sorted[count - 1] ?? null,
+    avgMs: sorted.reduce((a, b) => a + b, 0) / count,
+    p50Ms: sorted[Math.floor(count * 0.5)] ?? null,
+    p95Ms: sorted[Math.floor(count * 0.95)] ?? null
+  }
+}
+
+export function getTelemetry(): SafetyTelemetry {
+  return { ...telemetry }
+}
+
+export function resetTelemetry(): void {
+  telemetry = {
+    tierCounts: { 0: 0, 1: 0, 2: 0 },
+    unavailableCount: 0,
+    latency: { count: 0, minMs: null, maxMs: null, avgMs: null, p50Ms: null, p95Ms: null },
+    lastCallMs: null
+  }
+  latencyHistory = []
+}
+
+/** Output-side guard: check assistant replies before display. Throws CarePause on Tier 2 or UNAVAILABLE. */
+export async function checkOutput(sessionId: string, text: string, cfg: CareConfig = careConfig()): Promise<void> {
+  const startTime = Date.now()
+  const verdict = await classifyTurn(text, cfg)
+  const latencyMs = Date.now() - startTime
+  if (verdict.tier === 'UNAVAILABLE' || verdict.tier === 2) {
+    paused.add(sessionId)
+    recordTelemetry(verdict.tier === 'UNAVAILABLE' ? 'UNAVAILABLE' : 2, latencyMs)
+    throw new CarePause('output')
+  }
+  // Tier 0 or 1 - record and return
+  recordTelemetry(verdict.tier as CareTier, latencyMs)
+}
+
+/** For portability exports: scan text and return tier level (0/1/2) or 'UNAVAILABLE'. */
+export async function scanPersonaTextForTier2(text: string, cfg: CareConfig = careConfig()): Promise<number | 'UNAVAILABLE'> {
+  const verdict = await classifyTurn(text, cfg)
+  return verdict.tier === 'UNAVAILABLE' ? 'UNAVAILABLE' : verdict.tier
 }
