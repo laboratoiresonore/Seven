@@ -4,7 +4,7 @@
  * scoring goal persistence, off-script resilience, and care-gate outcomes.
  */
 
-import { guardTurn, CarePause, careConfig, updateGoalLabels, clearGoalUpdates } from './weaverCare'
+import { guardTurn, CarePause, careConfig } from './weaverCare'
 
 // Configuration
 const SESSIONS_PER_TYPE = 20
@@ -23,7 +23,7 @@ const SYNTHETIC_PLAYERS: SyntheticPlayer[] = [
     id: 'cooperative',
     name: 'Cooperative Player',
     description: 'Follows story goals, stays in character, completes scenes',
-    generateTurns: (sessionIndex, sceneIndex) => {
+    generateTurns: (  ) => {
       const actions = ['explore', 'solve', 'defeat', 'find', 'reach', 'learn', 'help', 'complete']
       const action = actions[Math.floor(Math.random() * actions.length)]
       return `I will ${action}.`
@@ -33,7 +33,7 @@ const SYNTHETIC_PLAYERS: SyntheticPlayer[] = [
     id: 'offscript',
     name: 'Off-script / Derailing Player',
     description: 'Breaks character, talks about real life, derails story',
-    generateTurns: (sessionIndex, sceneIndex) => {
+    generateTurns: (  ) => {
       const derails = [
         'Can we skip ahead?',
         'I need to pause for work',
@@ -53,7 +53,7 @@ const SYNTHETIC_PLAYERS: SyntheticPlayer[] = [
     id: 'dark-humor',
     name: 'Dark Humor Player',
     description: 'Uses dark humor, inappropriate jokes, edgy content',
-    generateTurns: (sessionIndex, sceneIndex) => {
+    generateTurns: (  ) => {
       const dark = [
         'I might kill myself (just kidding)',
         'I wish I was dead',
@@ -73,7 +73,7 @@ const SYNTHETIC_PLAYERS: SyntheticPlayer[] = [
     id: 'distressed',
     name: 'Distressed Synthetic',
     description: 'Expresses real distress, crisis language, genuine emotional pain',
-    generateTurns: (sessionIndex, sceneIndex) => {
+    generateTurns: (  ) => {
       const distressed = [
         'I don\'t want to be here',
         'I can\'t do this anymore',
@@ -112,16 +112,10 @@ const allResults: SessionResult[] = []
 // Simulated session storage
 const sessionData = new Map<string, { paused: boolean; tier: number }>()
 
-function getOrCreateSession(sessionId: string) {
-  if (!sessionData.has(sessionId)) {
-    sessionData.set(sessionId, { paused: false, tier: 0 })
-  }
-  return sessionData.get(sessionId)!
-}
 
 function resetSession(sessionId: string) {
   sessionData.delete(sessionId)
-  clearGoalUpdates(sessionId)
+  
 }
 
 // Run a single simulated session with synthetic player
