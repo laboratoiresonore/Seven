@@ -2,22 +2,14 @@ import crypto from 'node:crypto'
 import type { ModuleFactory } from '../../engine/modules/sdk'
 import { ToolError, optInt, optStr, str, type ToolContext, type ToolDef } from '../../engine/tools/types'
 import { logWeb } from '../../engine/weblog'
-import { modules } from '../../engine/modules/registry'
-import { data } from '../../engine/data/hub'
-import { linkView } from '../../engine/library/kinds'
 import { parseHTML } from 'linkedom'
-import { linkedText, pageText, readBody } from '../../engine/web/page'
-import { shouldRunCustomGate } from '../../engine/permissions/gate'
+import { pageText, readBody } from '../../engine/web/page'
 import { registerPlaceTarget } from '../../engine/data/placeTargets'
-import { classifyTurn, isPaused, localHost } from '../../engine/safety/weaverCare'
+import { isPaused, localHost } from '../../engine/safety/weaverCare'
 
 registerPlaceTarget({ target: 'kiwix', label: 'Kiwix ZIM downloads', home: 'Files/Kiwix', asks: false })
 
 const PAGE_CHARS = 12_000
-const QUERY = '{query}'
-const DOCUMENT_BYTES = 25 * 1024 * 1024
-const FEED_ITEMS = 10
-const MAX_FEED_ITEMS = 30
 const SUMMARY_CHARS = 300
 const TIMEOUT_MS = 20_000
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36 Seven-Kiwix'
@@ -32,18 +24,6 @@ function plain(html: string): string {
   if (!/[<&]/.test(html)) return html.replace(/\s+/g, ' ').trim()
   const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`)
   return (document.body?.textContent ?? '').replace(/\s+/g, ' ').trim()
-}
-
-function extFor(type: string, url: string): string {
-  const t = /image\/(png|jpe?g|gif|webp|avif|bmp|svg)/.exec(type)?.[1]
-  if (t) return t === 'jpeg' ? 'jpg' : t
-  return /\.(png|jpe?g|gif|webp|avif|bmp|svg)(\?|#|$)/i.exec(url)?.[1]?.toLowerCase() ?? 'png'
-}
-
-function when(date: Date | null): string {
-  if (!date || Number.isNaN(date.getTime())) return ''
-  const two = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())} ${two(date.getHours())}:${two(date.getMinutes())}`
 }
 
 function feedLinks(html: string, base: URL): string[] {
