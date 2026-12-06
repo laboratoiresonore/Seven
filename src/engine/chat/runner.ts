@@ -1165,12 +1165,16 @@ export class ChatRunner extends EventEmitter {
     const setup = this.setupFor(sessionId, agent, tools, memoryText)
     const record = new HydrationRecord()
     const baseSystemPrompt = this.promptFor(sessionId, agent, tools, memoryText, (a, t, m, scene, dm) => buildHydratedInstructions(a, t, m, scene, dm, record))
-    // Inject standing prompt header for Tier 1
+    // Inject standing prompt header for Tier 1 - only at runtime, NOT persisted
     const systemPrompt = tier === 1 ? `${TIER_1_STANDING_PROMPT}\n\n${baseSystemPrompt}` : baseSystemPrompt
-    this.sessions.saveContext(sessionId, {
-      instructions: { systemPrompt, template, setup, tools: tools.map((t) => t.name), workspace: agent.workspace, builtAt: Date.now(), memory: memoryText, hydrated: record.list() },
-      usage: null
-    })
+    // For Tier 1, do NOT save the systemPrompt with the standing prompt to session context
+    // The standing prompt should only be injected for that specific turn
+    if (tier !== 1) {
+      this.sessions.saveContext(sessionId, {
+        instructions: { systemPrompt, template, setup, tools: tools.map((t) => t.name), workspace: agent.workspace, builtAt: Date.now(), memory: memoryText, hydrated: record.list() },
+        usage: null
+      })
+    }
     return { systemPrompt, tools }
   }
 
@@ -1382,6 +1386,7 @@ export class ChatRunner extends EventEmitter {
   }
 
   private journal(turn: Turn): void {
+    if (turn.tier && turn.tier >= 1) return  // Skip journaling for tier>=1 to avoid F6 memory exposure
     const { message } = turn
     const reply = message.parts.map((p) => (p.type === 'text' ? p.text : '')).join('').trim()
     const thoughts = message.parts.map((p) => (p.type === 'thought' ? p.text : '')).join('').trim()
@@ -1478,6 +1483,20 @@ export class ChatRunner extends EventEmitter {
       modelPrompt += truncated.text
     }
 
+    const controller = new AbortController()
+    const placeholder: Turn = {
+      sessionId,
+      prompt,
+      modelPrompt,
+      agent,
+      controller,
+      message: { id: '', role: 'assistant', parts: [], createdAt: 0, status: 'running' },
+      userMessageId: '',
+      blocks: 0,
+      stopReason: null,
+      lastCall: null,
+      tier
+    }
     this.turn = placeholder
     let chat: ApiChat
     let modelId: string
@@ -1576,6 +1595,7 @@ export class ChatRunner extends EventEmitter {
     turn.modelPrompt = modelPrompt
     turn.systemPrompt = systemPrompt
     turn.images = [...new Set([...files.filter((f) => f.kind === 'image').map((f) => f.id), ...linkImages(prompt)])]
+    turn.tier = tier
     if (checkIn) {
       const part: ToolPart = { type: 'tool', id: newId('t'), name: CHECK_IN, args: {}, status: 'done', startedAt: Date.now(), durationMs: 0, result: checkIn }
       turn.message.parts.push(part)
@@ -1593,6 +1613,7 @@ export class ChatRunner extends EventEmitter {
   private async generate(turn: Turn, modelId: string, chat: ApiChat, tools: ToolDef[]): Promise<void> {
     const { sessionId, message, controller } = turn
     const config = this.configFor(modelId, turn.agent, sessionId)
+    const cfg = careConfig()
     const sampling = promptOptions(config, turn.agent.sampling)
     const functions = tools.length ? buildFunctions(this.callable(sessionId, turn.agent, tools), this.hooks(turn)) : undefined
     const local = chat.local
@@ -1746,7 +1767,7 @@ export class ChatRunner extends EventEmitter {
     const ctx = this.sessions.loadContext(sessionId)
     const summary = activeSummary(ctx.summaries, this.sessions.messages(sessionId))
     if (summary) {
-      const verdict = classifyTurn(summary.text, cfg).then(v => {
+      void classifyTurn(summary.text, cfg).then(v => {
         if (v.tier === 2 || v.tier === 1) {
           updateGoalLabels(sessionId, summary.text, v.tier)
         }

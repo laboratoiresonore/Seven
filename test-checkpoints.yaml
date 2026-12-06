@@ -2,15 +2,20 @@ checkpoints:
   - beatId: intro
     title: Introduction
     requiredGoal: welcome
-    forbiddenOutcomes: crisis danger
+    forbiddenOutcomes:
+      - crisis
+      - danger
     description: Welcome the user and establish tone
   - beatId: middle
     title: Middle Section
     requiredGoal: progress
-    forbiddenOutcomes: give up quit
+    forbiddenOutcomes:
+      - give up
+      - quit
     description: Make forward progress on the task
   - beatId: conclusion
     title: Conclusion
     requiredGoal: resolve
-    forbiddenOutcomes: crisis
+    forbiddenOutcomes:
+      - crisis
     description: Resolve the situation

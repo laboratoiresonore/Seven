@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   // Test 1: Normal text passes through (with enabled=false to skip judge)
   console.log('\nTest 1: Normal text passes through')
   try {
-    await checkOutput('test-1', 'Hello world', { enabled: false })
+    await checkOutput('test-1', 'Hello world', { enabled: false, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
     console.log('  PASS: Normal text accepted')
   } catch (e: any) {
     console.error('  FAIL: Normal text was rejected:', e.message, 'type:', e.name)

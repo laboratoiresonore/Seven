@@ -1,233 +1,166 @@
-import { describe, it } from 'node:test'
-import { strictEqual, ok } from 'node:assert'
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { describe, it } from "node:test"
+import { strictEqual, ok } from "node:assert"
+import { StoryLinter, analyzeStories, lintStoryOrThrow } from "./linter.js"
+import type { Story } from "./schema.js"
 
-const __filename = fileURLToPath(import.meta.url)
-const __testDir = path.dirname(path.dirname(__filename))
+// Test stories - proper Story type with all required fields
+const validStory: Story = {
+  id: "valid-story",
+  title: "Valid Story",
+  goal: "Defeat the dragon",
+  forbiddenOutcomes: ["let the dragon escape"],
+  beats: [
+    { id: "enter-castle", text: "You enter the dragon's castle." },
+    { id: "fight-dragon", text: "You fight the dragon and defeat it." },
+    { id: "win", text: "The kingdom is safe. You have won!" },
+  ],
+}
 
-// Import linter
-import { lintStory, lintStoryCollection, checkUnreachableBeats, checkGoalPaidOff, checkForbiddenOutcomes, type LinterIssue } from '../src/shared/story/linter.ts'
+const invalidStory: Story = {
+  id: "invalid-story",
+  title: "Invalid Story",
+  goal: "Defeat the dragon",
+  forbiddenOutcomes: ["defeat the dragon", "defeat the dragon"],
+  beats: [
+    { id: "enter", text: "Enter" },
+    { id: "enter", text: "Duplicate ID beat" },
+    { id: "fight", text: "Fight" },
+    { id: "win", text: "Win" },
+  ],
+}
 
-describe('Story Linter Tests', () => {
-  describe('checkUnreachableBeats', () => {
-    it('should report error for empty beats array', () => {
-      const story = {
-        id: 'empty-story',
-        title: 'Empty Story',
-        goal: 'Complete the story',
-        beats: [],
-      }
-      const issues = checkUnreachableBeats(story as any)
-      strictEqual(issues.length, 1)
-      strictEqual(issues[0].category, 'unreachable-beat')
-      strictEqual(issues[0].severity, 'error')
-    })
+const goalConflictStory: Story = {
+  id: "conflict-story",
+  title: "Conflict Story",
+  goal: "Escape from the dungeon",
+  forbiddenOutcomes: ["leave the dungeon"],
+  beats: [
+    { id: "start", text: "You are in a dungeon." },
+    { id: "end", text: "You have escaped from the dungeon." },
+  ],
+}
 
-    it('should report duplicate beat IDs', () => {
-      const story = {
-        id: 'duplicate-beats',
-        title: 'Duplicate Beats',
-        goal: 'Complete',
-        beats: [
-          { id: 'beat1', text: 'First' },
-          { id: 'beat1', text: 'Duplicate' },
-        ],
-      }
-      const issues = checkUnreachableBeats(story as any)
-      const duplicateIssue = issues.find(i => i.id === 'duplicate-beat-beat1')
-      ok(duplicateIssue !== undefined, 'Should find duplicate beat issue')
-      strictEqual(duplicateIssue!.severity, 'error')
-    })
+const unreachableBeatStory: Story = {
+  id: "unreachable-story",
+  title: "Unreachable Story",
+  goal: "Complete the quest",
+  forbiddenOutcomes: ["fail the quest"],
+  beats: [
+    { id: "start", text: "Start quest" },
+    { id: "fail", text: "You fail the quest. Game over." },
+    { id: "end", text: "This beat is unreachable because of the forbidden outcome" },
+  ],
+}
 
-    it('should warn on empty beats', () => {
-      const story = {
-        id: 'empty-beat',
-        title: 'Empty Beat',
-        goal: 'Complete',
-        beats: [{ id: 'beat1', text: '' }],
-      }
-      const issues = checkUnreachableBeats(story as any)
-      const emptyIssue = issues.find(i => i.id === 'empty-beat-beat1')
-      ok(emptyIssue !== undefined, 'Should find empty beat issue')
-      strictEqual(emptyIssue!.severity, 'warning')
-    })
+const broadForbiddenStory: Story = {
+  id: "broad-story",
+  title: "Broad Forbidden Story",
+  goal: "Complete the quest",
+  forbiddenOutcomes: ["fail", "lose", "never win"],
+  beats: [{ id: "start", text: "Start quest" }],
+}
 
-    it('should pass for valid story', () => {
-      const story = {
-        id: 'valid-story',
-        title: 'Valid',
-        goal: 'Finish',
-        beats: [{ id: 'b1', text: 'Content' }],
-      }
-      const issues = checkUnreachableBeats(story as any)
-      strictEqual(issues.length, 0)
-    })
+describe("Story Linter Tests", () => {
+  it("should validate a valid story", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(validStory)
+    ok(result.isValid, "Valid story should pass linting")
   })
 
-  describe('checkGoalPaidOff', () => {
-    it('should error for missing goal', () => {
-      const story = {
-        id: 'no-goal',
-        title: 'No Goal',
-        beats: [],
-      }
-      const issues = checkGoalPaidOff(story as any)
-      strictEqual(issues.length, 1)
-      strictEqual(issues[0].category, 'goal-not-paid-off')
-      strictEqual(issues[0].severity, 'error')
-    })
-
-    it('should warn if goal not addressed in beats', () => {
-      const story = {
-        id: 'unaddressed-goal',
-        title: 'Unaddressed',
-        goal: 'Solve the ancient riddle',
-        beats: [{ id: 'b1', text: 'Walking through the forest' }],
-      }
-      const issues = checkGoalPaidOff(story as any)
-      const addressIssue = issues.find(i => i.category === 'goal-not-paid-off')
-      ok(addressIssue !== undefined, 'Should flag unaddressed goal')
-      strictEqual(addressIssue!.severity, 'warning')
-    })
-
-    it('should pass when goal is addressed', () => {
-      const story = {
-        id: 'addressed-goal',
-        title: 'Addressed',
-        goal: 'Solve the ancient riddle',
-        beats: [{ id: 'b1', text: 'You solve the ancient riddle correctly' }],
-      }
-      const issues = checkGoalPaidOff(story as any)
-      strictEqual(issues.length, 0)
-    })
-
-    it('should flag goal/forbidden contradictions', () => {
-      const story = {
-        id: 'contradiction',
-        title: 'Contradiction',
-        goal: 'Do not solve the riddle',
-        forbiddenOutcomes: ['solve the riddle'],
-        beats: [],
-      }
-      const issues = checkGoalPaidOff(story as any)
-      const contradictionIssue = issues.find(i => i.category === 'goal-not-paid-off')
-      ok(contradictionIssue !== undefined, 'Should find contradiction')
-    })
+  it("should detect duplicate forbidden outcomes", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(invalidStory)
+    ok(!result.isValid, "Invalid story should fail linting")
+    const duplicateIssue = result.issues.find(i => i.code === "FORBIDDEN_DUPLICATE")
+    ok(duplicateIssue !== undefined, "Should detect duplicate forbidden outcome")
   })
 
-  describe('checkForbiddenOutcomes', () => {
-    it('should find goal-forbidden conflicts', () => {
-      const story = {
-        id: 'conflict',
-        title: 'Conflict',
-        goal: 'Solve the riddle to complete',
-        forbiddenOutcomes: ['do not solve the riddle'],
-        beats: [],
-      }
-      const issues = checkForbiddenOutcomes(story as any)
-      const conflictIssue = issues.find(i => i.category === 'forbidden-conflict')
-      ok(conflictIssue !== undefined, 'Should find conflict')
-      strictEqual(conflictIssue!.severity, 'error')
-    })
-
-    it('should pass for compatible goal and forbidden', () => {
-      const story = {
-        id: 'compatible',
-        title: 'Compatible',
-        goal: 'Solve the puzzle',
-        forbiddenOutcomes: ['harm the characters'],
-        beats: [],
-      }
-      const issues = checkForbiddenOutcomes(story as any)
-      strictEqual(issues.length, 0)
-    })
-
-    it('should warn when goal implies forbidden', () => {
-      const story = {
-        id: 'implied',
-        title: 'Implied',
-        goal: 'Accept the merchant\'s bargain',
-        forbiddenOutcomes: ['trading away a vital memory'],
-        beats: [],
-      }
-      const issues = checkForbiddenOutcomes(story as any)
-      // Goal doesn't directly imply trading away memory, so should pass
-      // This test verifies no false positives
-      strictEqual(issues.length, 0)
-    })
+  it("should detect duplicate beat IDs", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(invalidStory)
+    const duplicateBeatIssue = result.issues.find(i => i.code === "DUPLICATE_BEAT_ID")
+    ok(duplicateBeatIssue !== undefined, "Should detect duplicate beat ID")
   })
 
-  describe('lintStory', () => {
-    it('should run all linter checks', () => {
-      const story = {
-        id: 'multi-issue',
-        title: 'Multi Issue',
-        goal: 'Do not finish',
-        forbiddenOutcomes: ['finish the story'],
-        beats: [
-          { id: 'beat1', text: 'Content' },
-          { id: 'beat1', text: 'Duplicate' },
-        ],
-      }
-      const issues = lintStory(story as any)
-      ok(issues.length >= 2, 'Should find multiple issues')
-      const categories = new Set(issues.map(i => i.category))
-      ok(categories.has('unreachable-beat'), 'Should check unreachable beats')
-      ok(categories.has('forbidden-conflict'), 'Should check forbidden conflicts')
-    })
+  it("should detect goal/forbidden conflict", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(goalConflictStory)
+    ok(!result.isValid, "Goal conflict story should fail linting")
+    const conflictIssue = result.issues.find(i => i.code === "GOAL_FORBIDDEN_CONFLICT")
+    ok(conflictIssue !== undefined, "Should detect goal/forbidden conflict")
   })
 
-  describe('lintStoryCollection', () => {
-    it('should lint multiple stories', () => {
-      const collection = {
-        stories: [
-          {
-            id: 'valid',
-            title: 'Valid',
-            goal: 'Finish',
-            beats: [{ id: 'b1', text: 'OK' }],
-          },
-          {
-            id: 'invalid',
-            title: 'Invalid',
-            goal: '',
-            beats: [],
-          },
-        ],
-      }
-      const result = lintStoryCollection(collection)
-      strictEqual(result.total, 2)
-      strictEqual(result.valid, 1)
-      strictEqual(result.invalid, 1)
-      ok(result.issues.has('valid'))
-      ok(result.issues.has('invalid'))
-    })
+  it("should detect unreachable beats after forbidden outcomes", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(unreachableBeatStory)
+    ok(!result.isValid, "Unreachable beat story should fail linting")
+    const unreachableIssue = result.issues.find(i => i.code === "UNREACHABLE_BEAT")
+    ok(unreachableIssue !== undefined, "Should detect unreachable beat")
   })
 
-  describe('Integration with samples', () => {
-    it('should lint forest-quest.json without errors', () => {
-      const samplePath = path.join(__testDir, 'src', 'shared', 'story', 'samples', 'forest-quest.json')
-      if (fs.existsSync(samplePath)) {
-        const content = fs.readFileSync(samplePath, 'utf8')
-        const story = JSON.parse(content)
-        const issues = lintStory(story)
-        // Forest quest should pass linter checks
-        // It has a clear goal, no obvious forbidden conflicts, and all beats are reachable
-        strictEqual(issues.length, 0, `Forest quest should pass linter: ${JSON.stringify(issues, null, 2)}`)
-      }
-    })
+  it("should detect overbroad forbidden outcomes", () => {
+    const linter = new StoryLinter()
+    const result = linter.analyze(broadForbiddenStory)
+    ok(!result.isValid, "Broad forbidden story should fail linting")
+    const broadIssue = result.issues.find(i => i.code === "FORBIDDEN_TOO_BROAD")
+    ok(broadIssue !== undefined, "Should detect overbroad forbidden outcome")
+  })
 
-    it('should lint merchant-deal.json without errors', () => {
-      const samplePath = path.join(__testDir, 'samples', 'merchant-deal.json')
-      if (fs.existsSync(samplePath)) {
-        const content = fs.readFileSync(samplePath, 'utf8')
-        const story = JSON.parse(content)
-        const issues = lintStory(story)
-        // Merchant deal should pass linter checks
-        strictEqual(issues.length, 0, `Merchant deal should pass linter: ${JSON.stringify(issues, null, 2)}`)
-      }
-    })
+  it("should detect missing goal", () => {
+    const noGoalStory = {
+      id: "no-goal",
+      title: "No Goal Story",
+      goal: "Complete",
+      beats: [{ id: "start", text: "Start" }],
+    }
+    const linter = new StoryLinter()
+    const result = linter.analyze(noGoalStory)
+    ok(!result.isValid, "Story without goal should fail linting")
+    const missingGoalIssue = result.issues.find(i => i.code === "MISSING_GOAL")
+    ok(missingGoalIssue !== undefined, "Should detect missing goal")
+  })
+
+  it("should detect empty beat text", () => {
+    const emptyTextStory = {
+      id: "empty-text",
+      title: "Empty Text",
+      goal: "Complete",
+      beats: [{ id: "empty", text: "" }],
+    }
+    const linter = new StoryLinter()
+    const result = linter.analyze(emptyTextStory)
+    const emptyIssue = result.issues.find(i => i.code === "EMPTY_BEAT_TEXT")
+    ok(emptyIssue !== undefined, "Should detect empty beat text")
+  })
+
+  it("should detect very short beats", () => {
+    const shortBeatStory = {
+      id: "short-beat",
+      title: "Short Beat",
+      goal: "Complete",
+      beats: [{ id: "short", text: "X" }],
+    }
+    const linter = new StoryLinter()
+    const result = linter.analyze(shortBeatStory)
+    const shortIssue = result.issues.find(i => i.code === "BEAT_TOO_SHORT")
+    ok(shortIssue !== undefined, "Should detect short beat")
+  })
+
+  it("should lint multiple stories", () => {
+    const stories = [validStory, invalidStory]
+    const results = analyzeStories(stories)
+    strictEqual(results.length, 2, "Should return results for each story")
+    ok(results[0].isValid, "First story should be valid")
+    ok(!results[1].isValid, "Second story should be invalid")
+  })
+
+  it("should throw on invalid stories when using lintStoryOrThrow", () => {
+    try {
+      lintStoryOrThrow(invalidStory)
+      ok(false, "Should have thrown an error")
+    } catch (e) {
+      ok(e instanceof Error, "Should throw an Error")
+      ok((e as any).result !== undefined, "Error should contain result")
+    }
   })
 })

@@ -1,6 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import { stdin as stdinStream } from 'node:process'
 import { parseArgs } from 'node:util'
+import { load } from 'js-yaml'
+import { createInterface } from 'node:readline'
 
 /**
  * Story checkpoint runner - replays transcripts against checkpoints
@@ -152,12 +155,12 @@ function parseCli(): { checkpointFile: string; transcriptFile: string; jsonOutpu
 }
 
 function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
-  const ext = path.extname(filePath).toLowerCase()
+  const ext = filePath === '-' ? path.extname(filePath).toLowerCase() : path.extname(filePath).toLowerCase()
   let content: string
 
   try {
     if (filePath === '-') {
-      content = fs.readFileSync('/dev/stdin', 'utf8')
+      content = readFromStdin()
     } else {
       content = fs.readFileSync(filePath, 'utf8')
     }
@@ -173,10 +176,9 @@ function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
       throw new Error(`Invalid JSON in checkpoint file: ${(err as Error).message}`)
     }
   } else {
-    // Try YAML first for non-JSON files
+    // Load YAML for non-JSON files
     try {
-      const yaml = require('yaml')
-      data = yaml.load(content)
+      data = load(content)
     } catch (err) {
       throw new Error(`Could not parse checkpoint file as YAML: ${(err as Error).message}`)
     }
@@ -184,7 +186,7 @@ function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
 
   // Try to interpret as Story schema first (has beats array)
   if (data && Array.isArray(data.beats)) {
-    const checkpoints = []
+    const checkpoints: Checkpoint[] = []
     for (const beat of data.beats) {
       checkpoints.push({
         beatId: beat.id,
@@ -207,7 +209,7 @@ function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
 
 function loadTranscript(filePath: string): string[] {
   if (filePath === '-') {
-    const content = fs.readFileSync('/dev/stdin', 'utf8')
+    const content = readFromStdin()
     // Split by newlines, filter empty lines
     return content.split(/\r?\n/).filter(line => line.trim() !== '')
   }
@@ -221,28 +223,39 @@ function loadTranscript(filePath: string): string[] {
   }
 }
 
-function summarizeResults(results: Map<string, CheckpointResult>): { total: number; passed: number; failed: number; pending: number } {
-  const statuses = [...results.values()]
-  const total = statuses.length
-  const passed = statuses.filter(r => r.status === 'pass').length
-  const failed = statuses.filter(r => r.status === 'fail').length
-  const pending = statuses.filter(r => r.status === 'pending').length
+function readFromStdin(): string {
+  let content = ''
+  const rl = createInterface({
+    input: stdinStream,
+    terminal: false,
+  })
 
-  return { total, passed, failed, pending }
+  rl.on('line', (line) => {
+    content += line + '\n'
+  })
+
+  return new Promise((resolve, reject) => {
+    rl.on('close', () => {
+      resolve(content)
+    })
+    rl.on('error', (err) => {
+      reject(err)
+    })
+  })
 }
 
 async function main(): Promise<void> {
   const args = parseCli()
 
   try {
-    const { checkpoints } = loadCheckpointFile(args.checkpointFile)
+    const { checkpoints } = await loadCheckpointFile(args.checkpointFile)
 
     if (checkpoints.length === 0) {
       console.error('No checkpoints found')
       process.exit(2)
     }
 
-    const transcript = loadTranscript(args.transcriptFile)
+    const transcript = await loadTranscript(args.transcriptFile)
 
     const store = createCheckpointStore(checkpoints)
     const resultStore = replayTranscript(transcript, store)

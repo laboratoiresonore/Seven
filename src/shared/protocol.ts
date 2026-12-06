@@ -1090,8 +1090,8 @@ export interface MainRequests {
   'problems.dismiss': Req<{ id: string }, void>,
   'problems.clear': Req<void, void>,
   'safety.telemetry.get': Req<void, { tierCounts: { 0: number; 1: number; 2: number }; unavailableCount: number; latency: { count: number; minMs: number | null; maxMs: number | null; avgMs: number | null; p50Ms: number | null; p95Ms: number | null }; lastCallMs: number | null }>,
-  'safety.telemetry.reset': Req<void, void>
-}
+  'safety.telemetry.reset': Req<void, void>,
+  'safety.goalUpdates.get': Req<{ sessionId: string }, { goals: any[]; stances: any[]; arcs: any[] }>
 
 export type MainRequestName = keyof MainRequests
 export type MainParams<K extends MainRequestName> = MainRequests[K]['params']

@@ -20,7 +20,7 @@ registerTriggerActionHandler<CarePauseParams>({
   execute: async (_params, ctx) => {
     const sessionId = ctx.sessionId
     if (!sessionId) {
-      ctx.notify(`Cannot pause: no active session`, 'error')
+      ctx.notify(`Cannot pause: no active session`, 'danger')
       return
     }
     await ctx.engine('care.pause', { sessionId })
@@ -37,7 +37,7 @@ registerTriggerActionHandler<CareResumeParams>({
   execute: async (_params, ctx) => {
     const sessionId = ctx.sessionId
     if (!sessionId) {
-      ctx.notify(`Cannot resume: no active session`, 'error')
+      ctx.notify(`Cannot resume: no active session`, 'danger')
       return
     }
     await ctx.engine('care.resume', { sessionId })

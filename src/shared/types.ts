@@ -1542,7 +1542,7 @@ export interface TerminalData {
   assetIds?: string[]
 }
 
-export type UiRequestKind = 'question' | 'confirm' | 'approval' | 'form' | 'unlock' | 'gather' | 'decide' | 'rolled' | 'opposed' | 'storyboard'
+export type UiRequestKind = 'question' | 'confirm' | 'approval' | 'form' | 'unlock' | 'gather' | 'decide' | 'rolled' | 'opposed' | 'storyboard' | 'goal_stance'
 export type UiRequestStatus = 'pending' | 'answered' | 'cancelled' | 'expired'
 
 export interface StoryboardRequestProps {
