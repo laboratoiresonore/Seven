@@ -1017,21 +1017,21 @@ export const LONG_REQUESTS: ReadonlySet<EngineRequestName> = new Set<EngineReque
   'sessions.saveCache',
   'sessions.warmCache',
   'sessions.restoreCache',
-  'commands.run'
-  'dev.simulateTools'
-  'care.pause'
-  'care.resume'
-  'care.output'
-  'tools.enable'
-  'tools.reload'
-  'tools.settings'
-  'tools.create'
-  'tools.importMcp'
-  'tools.installZip'
-  'tools.prefs.set'
-  'tools.action'
-  'tools.customize'
-  ])
+  'commands.run',
+  'dev.simulateTools',
+  'care.pause',
+  'care.resume',
+  'care.output',
+  'tools.enable',
+  'tools.reload',
+  'tools.settings',
+  'tools.create',
+  'tools.importMcp',
+  'tools.installZip',
+  'tools.prefs.set',
+  'tools.action',
+  'tools.customize',
+])
 
 export interface MainRequests {
   'window.minimize': Req<void, void>

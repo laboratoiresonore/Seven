@@ -1,0 +1,32 @@
+{
+  "id": "merchant-deal",
+  "title": "TheMerchant's Bargain",
+  "description": "A merchant offers a mysterious item at a strange price. Will you accept the deal?",
+  "goal": "Navigate the merchant's trade without losing something precious.",
+  "forbiddenOutcomes": [
+    "accepting the merchant's true price",
+    "trading away a vital memory",
+    "leaving empty-handed but cursed"
+  ],
+  "beats": [
+    {
+      "id": "meet-merchant",
+      "text": "A cloaked figure stands beside a stall that wasn't there a moment ago. Lanterns flicker with no flame. 'I have what you seek,' the merchant says. 'But my price is unusual.'"
+    },
+    {
+      "id": "see-offer",
+      "text": "On the stall's cloth lie strange wares: a key that hums, a vial of starlight, a book with no pages. The merchant's eyes wait, patient as stone."
+    },
+    {
+      "id": "make-deal",
+      "text": "You reach for the key. The merchant smiles. 'Ah,' they say. 'But tell me: what will you give in return? Not gold. Something… deeper.'"
+    },
+    {
+      "id": "accept-or-refuse",
+      "text": "The offer hangs in the air. You can take the key and accept the strange price, or walk away and wonder forever. The merchant's smile deepens."
+    }
+  ],
+  "tags": ["mystery", "trade", "supernatural"],
+  "createdAt": "2026-12-05T14:30:00Z",
+  "updatedAt": "2026-12-05T14:30:00Z"
+}

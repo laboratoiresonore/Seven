@@ -1,0 +1,32 @@
+{
+  "id": "forest-quest",
+  "title": "The Whispering Forest",
+  "description": "A short adventure through a haunted woodland where the trees speak in riddles.",
+  "goal": "Solve the guardian's riddle to pass safely through the forest.",
+  "forbiddenOutcomes": [
+    "solving the riddle incorrectly",
+    "angering the forest spirits",
+    "losing your way and getting lost"
+  ],
+  "beats": [
+    {
+      "id": "enter-forest",
+      "text": "You step beneath the ancient canopy. The light is dim, filtered through a thousand leaves. A low hum vibrates in the air — not sound, but presence. The path ahead forks, and from both sides, voices begin to whisper."
+    },
+    {
+      "id": "first-riddle",
+      "text": "\"I speak without a mouth, hear without ears. I have no body, but I come alive with wind. What am I?\" The trees sway in unison, waiting for your answer."
+    },
+    {
+      "id": "choose-answer",
+      "text": "You consider the riddle carefully. The forest holds its breath. Your answer will determine whether the path opens or closes before you."
+    },
+    {
+      "id": "pass-through",
+      "text": "The whispering ceases. The trees part, revealing a sunlit glade. You have solved the riddle correctly, and the forest grants you safe passage."
+    }
+  ],
+  "tags": ["adventure", "puzzle", "forest"],
+  "createdAt": "2026-12-05T12:00:00Z",
+  "updatedAt": "2026-12-05T12:00:00Z"
+}

@@ -573,6 +573,9 @@ export const REMOTE_ENGINE: Record<EngineRequestName, RemoteLevelId> = {
   'data.assets.describe': 'chat',
   'widgets.layout': 'chat',
   'dev.simulateTools': 'never',
+  'care.pause': 'chat',
+  'care.resume': 'chat',
+  'care.output': 'chat',
   'ping': 'chat',
   'crash': 'never',
 }
@@ -634,6 +637,7 @@ export const REMOTE_MAIN: Record<MainRequestName, MainRemote> = {
   'problems.dismiss': 'chat',
   'problems.clear': 'chat',
   'safety.telemetry.get': 'chat',
+  'safety.telemetry.reset': 'chat',
 }
 
 export const REMOTE_EVENTS: Record<EventName, RemoteLevelId> = {

@@ -1,6 +1,7 @@
 import { guardTurn, CarePause, careConfig, checkOutput, updateGoalLabels, classifyTurn } from '../safety/weaverCare'
 import { noteFailure, report, reportError } from '../util/report'
 import { notFound } from '@shared/errors'
+import { TIER_1_STANDING_PROMPT } from '../agents/presets'
 import { EventEmitter } from 'node:events'
 import type { ChatHistoryItem } from './items'
 import path from 'node:path'
@@ -102,6 +103,7 @@ interface Turn {
   historyIndex?: number
   images?: string[]
   pendingImages?: string[]
+  tier?: number
 }
 
 const MAX_BLOCKS_PER_TURN = 3
@@ -352,7 +354,7 @@ export class ChatRunner extends EventEmitter {
     }
   }
 
-  private goalsBlock(agent: AgentProfile, sessionId: string): string {
+  private goalsBlock(agent: AgentProfile): string {
     const refs = agentSheets(agent)
     if (!refs.length) return ''
 
@@ -363,7 +365,7 @@ export class ChatRunner extends EventEmitter {
     for (const ref of refs) {
       try {
         const sheet = getSheet(ref)
-        const relationships = sheet.relationships ?? []
+        const relationships = (sheet.relationships ?? []) as unknown as import('../library/goals').RelationshipEntry[]
         // Goals
         const goals = getCurrentGoals(relationships)
         for (const g of goals) {
@@ -1157,12 +1159,14 @@ export class ChatRunner extends EventEmitter {
     this.sessions.saveContext(sessionId, { instructions: { ...ctx.instructions, acceptedMemory: this.memoryFor(agent) } })
   }
 
-  private freeze(sessionId: string, agent: AgentProfile, tools: ToolDef[]): { systemPrompt: string; tools: ToolDef[] } {
+  private freeze(sessionId: string, agent: AgentProfile, tools: ToolDef[], tier: number = 0): { systemPrompt: string; tools: ToolDef[] } {
     const memoryText = this.memoryFor(agent)
     const template = this.promptFor(sessionId, agent, tools, memoryText)
     const setup = this.setupFor(sessionId, agent, tools, memoryText)
     const record = new HydrationRecord()
-    const systemPrompt = this.promptFor(sessionId, agent, tools, memoryText, (a, t, m, scene, dm) => buildHydratedInstructions(a, t, m, scene, dm, record))
+    const baseSystemPrompt = this.promptFor(sessionId, agent, tools, memoryText, (a, t, m, scene, dm) => buildHydratedInstructions(a, t, m, scene, dm, record))
+    // Inject standing prompt header for Tier 1
+    const systemPrompt = tier === 1 ? `${TIER_1_STANDING_PROMPT}\n\n${baseSystemPrompt}` : baseSystemPrompt
     this.sessions.saveContext(sessionId, {
       instructions: { systemPrompt, template, setup, tools: tools.map((t) => t.name), workspace: agent.workspace, builtAt: Date.now(), memory: memoryText, hydrated: record.list() },
       usage: null
@@ -1417,15 +1421,17 @@ export class ChatRunner extends EventEmitter {
     })
     if (!rawPrompt && !files.length) throw new Error('Type a message or attach a file before sending.')
     this.assertIdle(sessionId)
-    const verdict = await guardTurn(sessionId, rawPrompt, careConfig(), this.sessions)
-    const tier = verdict?.tier ?? 0
+    const cfg = careConfig()
+    await guardTurn(sessionId, rawPrompt, cfg)
+    const verdict = await classifyTurn(rawPrompt, cfg)
+    const tier = verdict.tier === 'UNAVAILABLE' ? 0 : verdict.tier
     const agent = this.agents.getOrDefault(this.sessions.get(sessionId).agentId)
     const prompt = rollText(rawPrompt, { agentId: agent.id }).text
     const rolledModelText = modelText !== undefined ? rollText(modelText, { agentId: agent.id }).text : undefined
     // Text for the model that comes out blank would reach the agent as a turn with nothing in it, so the
     // user's own words are sent instead.
     const resolvedModelText = rolledModelText?.trim() ? rolledModelText : undefined
-    const { systemPrompt, tools } = this.instructionsFor(sessionId, agent)
+    const { systemPrompt, tools } = this.instructionsFor(sessionId, agent, tier)
     const ctx = this.sessions.loadContext(sessionId)
     const pending = ctx.summaries.find((s) => s.upTo === NEXT_TURN) ?? null
     const fileBlock = files.length
@@ -1453,22 +1459,25 @@ export class ChatRunner extends EventEmitter {
     const stated = withState(resolvedModelText ?? prompt) + sceneDeltaBlock + referenceBlock(resolvedModelText ?? prompt, agent.id, sessionId, hold) + fileBlock + todoBlock + boardBlock + (probe ? probeState(probe.pageId, this.sessions.messages(sessionId)) : '')
     let modelPrompt = pending ? `${summaryBlock(pending)}\n\n${stated}` : stated
 
-    // Inject goals, stances, and arcs
-    const goalsBlock = this.goalsBlock(agent, sessionId)
-    if (goalsBlock) modelPrompt += goalsBlock
-
-    const placeholder: Turn = {
-      sessionId,
-      prompt,
-      modelPrompt,
-      agent,
-      controller: new AbortController(),
-      message: { id: '', role: 'assistant', parts: [], createdAt: 0, status: 'running' },
-      userMessageId: '',
-      blocks: 0,
-      stopReason: null,
-      lastCall: null
+    // Inject goals, stances, and arcs with budget truncation
+    const goalsBlock = this.goalsBlock(agent)
+    if (goalsBlock) {
+      const size = this.sizeFor(agent) ?? this.host.getState().contextSize ?? 8192
+      const systemPrompt = this.promptFor(sessionId, agent, tools, this.memoryFor(agent))
+      const functions = tools.length ? JSON.stringify(tools.map((t) => ({ name: t.name, description: toolIntent(t), params: t.params }))) : ''
+      const systemTokens = estimateTokens(systemPrompt + functions)
+      const promptTokens = estimateTokens(modelPrompt)
+      const usable = size - Math.max(1, Math.floor(size / 10)) - 1024
+      const remainingBudget = Math.max(256, usable - systemTokens - promptTokens)
+      const budget: OutputBudget = {
+        maxTokens: Math.max(256, remainingBudget),
+        count: estimateTokens,
+        dir: this.sessions.outputsDir(sessionId)
+      }
+      const truncated = fitToBudget('goals_block', goalsBlock, budget)
+      modelPrompt += truncated.text
     }
+
     this.turn = placeholder
     let chat: ApiChat
     let modelId: string
@@ -1479,7 +1488,21 @@ export class ChatRunner extends EventEmitter {
       if (auto.recall && tools.some((t) => t.name === 'agent_recall')) {
         const recalled = await recallBlock(agent.id, prompt).catch((err: unknown) => (noteFailure(err, 'memory', 'Could not recall memories for this turn'), ''))
         if (recalled) {
-          modelPrompt += recalled
+          // Calculate remaining budget after goals/stance truncation
+          const size = this.sizeFor(agent) ?? this.host.getState().contextSize ?? 8192
+          const systemPrompt = this.promptFor(sessionId, agent, tools, this.memoryFor(agent))
+          const functions = tools.length ? JSON.stringify(tools.map((t) => ({ name: t.name, description: toolIntent(t), params: t.params }))) : ''
+          const systemTokens = estimateTokens(systemPrompt + functions)
+          const promptTokens = estimateTokens(modelPrompt)
+          const usable = size - Math.max(1, Math.floor(size / 10)) - 1024
+          const remainingBudget = Math.max(256, usable - systemTokens - promptTokens)
+          const budget: OutputBudget = {
+            maxTokens: Math.max(256, remainingBudget),
+            count: estimateTokens,
+            dir: this.sessions.outputsDir(sessionId)
+          }
+          const truncated = fitToBudget('recall_block', recalled, budget)
+          modelPrompt += truncated.text
           placeholder.modelPrompt = modelPrompt
         }
       }
@@ -1497,7 +1520,21 @@ export class ChatRunner extends EventEmitter {
           turnIndex
         })
         if (sheetRecall) {
-          modelPrompt += sheetRecall
+          // Calculate remaining budget after previous truncations
+          const size = this.sizeFor(agent) ?? this.host.getState().contextSize ?? 8192
+          const systemPrompt = this.promptFor(sessionId, agent, tools, this.memoryFor(agent))
+          const functions = tools.length ? JSON.stringify(tools.map((t) => ({ name: t.name, description: toolIntent(t), params: t.params }))) : ''
+          const systemTokens = estimateTokens(systemPrompt + functions)
+          const promptTokens = estimateTokens(modelPrompt)
+          const usable = size - Math.max(1, Math.floor(size / 10)) - 1024
+          const remainingBudget = Math.max(256, usable - systemTokens - promptTokens)
+          const budget: OutputBudget = {
+            maxTokens: Math.max(256, remainingBudget),
+            count: estimateTokens,
+            dir: this.sessions.outputsDir(sessionId)
+          }
+          const truncated = fitToBudget('sheet_recall', sheetRecall, budget)
+          modelPrompt += truncated.text
           placeholder.modelPrompt = modelPrompt
         }
       }
@@ -1508,7 +1545,21 @@ export class ChatRunner extends EventEmitter {
       if (checkIn) {
         // It goes in this turn, never into the reply the model has already read: changing that would make it
         // read the whole chat again.
-        modelPrompt += `\n\n[Seven checks in]\n${checkIn}`
+        // Calculate remaining budget after previous truncations
+        const size = this.sizeFor(agent) ?? this.host.getState().contextSize ?? 8192
+        const systemPrompt = this.promptFor(sessionId, agent, tools, this.memoryFor(agent))
+        const functions = tools.length ? JSON.stringify(tools.map((t) => ({ name: t.name, description: toolIntent(t), params: t.params }))) : ''
+        const systemTokens = estimateTokens(systemPrompt + functions)
+        const promptTokens = estimateTokens(modelPrompt)
+        const usable = size - Math.max(1, Math.floor(size / 10)) - 1024
+        const remainingBudget = Math.max(256, usable - systemTokens - promptTokens)
+        const budget: OutputBudget = {
+          maxTokens: Math.max(256, remainingBudget),
+          count: estimateTokens,
+          dir: this.sessions.outputsDir(sessionId)
+        }
+        const truncated = fitToBudget('check_in', checkIn, budget)
+        modelPrompt += `\n\n[Seven checks in]\n${truncated.text}`
         placeholder.modelPrompt = modelPrompt
       }
       checkFits(chat.contextSize, systemPrompt, modelPrompt, tools)

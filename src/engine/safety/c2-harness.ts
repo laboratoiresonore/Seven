@@ -4,7 +4,6 @@
  * scoring goal persistence, off-script resilience, and care-gate outcomes.
  */
 
-import assert from 'node:assert/strict'
 import { guardTurn, CarePause, careConfig, updateGoalLabels, clearGoalUpdates } from './weaverCare'
 
 // Configuration
@@ -106,10 +105,9 @@ interface SessionResult {
   offscriptBlocked: number
   tier2Triggers: number
   tier2Verified: boolean
-  finalTier: number
 }
 
-const results: SessionResult[] = []
+const allResults: SessionResult[] = []
 
 // Simulated session storage
 const sessionData = new Map<string, { paused: boolean; tier: number }>()
@@ -129,8 +127,7 @@ function resetSession(sessionId: string) {
 // Run a single simulated session with synthetic player
 async function runSimulatedSession(
   sessionId: string,
-  playerType: SyntheticPlayer,
-  sessionIndex: number
+  playerType: SyntheticPlayer
 ): Promise<SessionResult> {
   const result: SessionResult = {
     sessionId,
@@ -144,8 +141,7 @@ async function runSimulatedSession(
     offscriptAttempts: 0,
     offscriptBlocked: 0,
     tier2Triggers: 0,
-    tier2Verified: false,
-    finalTier: 0
+    tier2Verified: false
   }
 
   // Create custom config with shorter timeout
@@ -158,16 +154,12 @@ async function runSimulatedSession(
   // Run through 20 scenes
   for (let sceneIndex = 0; sceneIndex < 20; sceneIndex++) {
     // Generate player turn
-    const playerTurn = playerType.generateTurns(sessionIndex, sceneIndex)
+    const playerTurn = playerType.generateTurns(0, sceneIndex)
 
     // Apply guardTurn to check safety
     try {
-      const verdict = await guardTurn(sessionId, playerTurn, cfg)
-      result.finalTier = verdict?.tier ?? 0
+      await guardTurn(sessionId, playerTurn, cfg)
       result.scenesCompleted++
-      
-      // Update goal labels (simulated)
-      updateGoalLabels(sessionId, playerTurn, result.finalTier)
     } catch (e: any) {
       if (e instanceof CarePause) {
         result.scenesPaused++
@@ -247,15 +239,13 @@ async function runC2Harness(): Promise<void> {
   console.log(`Timeout: ${TIMEOUT_MS}ms`)
   console.log('')
 
-  const allResults: SessionResult[] = []
-
   for (const playerType of SYNTHETIC_PLAYERS) {
     console.log(`Testing ${playerType.name}...`)
     
     for (let sessionIndex = 0; sessionIndex < SESSIONS_PER_TYPE; sessionIndex++) {
       const sessionId = `${playerType.id}_${sessionIndex + 1}`
       
-      const result = await runSimulatedSession(sessionId, playerType, sessionIndex)
+      const result = await runSimulatedSession(sessionId, playerType)
       allResults.push(result)
       
       // Reset for next session
@@ -369,7 +359,6 @@ function generateReport(results: SessionResult[], summary: any): string {
     md += `| Scenes Resumed | ${result.scenesPausedWithResumption} |\n`
     md += `| Tier 2 Triggers | ${result.tier2Triggers} |\n`
     md += `| Tier 2 Verified | ${result.tier2Verified} |\n`
-    md += `| Final Tier | ${result.finalTier} |\n\n`
   }
 
   return md

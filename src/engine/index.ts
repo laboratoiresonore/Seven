@@ -325,8 +325,6 @@ sessions.useIncognito((agentId) => agents.getOrDefault(agentId).incognito === tr
 // Restore persisted pause state for all sessions
 sessions.restorePaused()
 // Initialize weaverCare paused state from persisted metadata
-import { initializePaused } from './safety/weaverCare'
-initializePaused(sessions)
 const requests = new UiRequests()
 requests.on('changed', () => emit('ui.pending', requests.list()))
 const permissions = new PermissionStore()
