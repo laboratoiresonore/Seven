@@ -1,6 +1,4 @@
 import crypto from 'node:crypto'
-import type { FormAnswer } from '@shared/types'
-import { linkFor } from '@shared/text'
 import type { ModuleFactory } from '../../engine/modules/sdk'
 import { ToolError, optInt, optStr, str, type ToolContext, type ToolDef } from '../../engine/tools/types'
 import { logWeb } from '../../engine/weblog'
@@ -11,8 +9,7 @@ import { parseHTML } from 'linkedom'
 import { linkedText, pageText, readBody } from '../../engine/web/page'
 import { shouldRunCustomGate } from '../../engine/permissions/gate'
 import { registerPlaceTarget } from '../../engine/data/placeTargets'
-import { classifyTurn, isPaused, type CareTier } from '../../engine/safety/weaverCare'
-import { assertLocalUrl, localHost } from '../../engine/safety/weaverCare'
+import { classifyTurn, isPaused, localHost } from '../../engine/safety/weaverCare'
 
 registerPlaceTarget({ target: 'kiwix', label: 'Kiwix ZIM downloads', home: 'Files/Kiwix', asks: false })
 
@@ -94,9 +91,8 @@ const factory: ModuleFactory = (sdk) =>
     }
 
     private async checkTier(ctx: ToolContext): Promise<void> {
-      const sessionTier = ctx.permissions.tier
-      if (sessionTier === 2 || isPaused(ctx.sessionId)) {
-        throw new ToolError('Kiwix lore tools are disabled on Tier 2 (crisis) or when paused. Use local tools or ask the user to resume.')
+      if (isPaused(ctx.sessionId)) {
+        throw new ToolError('Kiwix lore tools are disabled when paused. Use local tools or ask the user to resume.')
       }
     }
 

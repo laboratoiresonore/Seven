@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import { describe, it, beforeEach } from 'node:test'
 import { parseHTML } from 'linkedom'
-import { readFileSync } from 'node:fs'
 
 describe('kiwix module - core functions', () => {
   beforeEach(() => {

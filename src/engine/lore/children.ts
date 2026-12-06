@@ -52,7 +52,8 @@ export async function endIfServer(pid: number, program?: string): Promise<boolea
 function recorded(at: string): number[] {
   try {
     const pids = JSON.parse(fs.readFileSync(at, 'utf8')) as unknown
-    return Array.isArray(pids) ? pids.filter((p): p is number => typeof p === 'number') : []\n  } catch (err) {
+    return Array.isArray(pids) ? pids.filter((p): p is number => typeof p === 'number') : []
+  } catch (err) {
     noteFailure(err, 'kiwix-server', 'Could not read the list of running kiwix-serve instances')
     return []
   }
