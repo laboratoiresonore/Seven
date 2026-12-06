@@ -1,19 +1,19 @@
 # C2 Simulated Playthroughs Report
 
-Generated: 2026-12-06T00:20:17.800Z
+Generated: 2026-12-06T20:08:19.898Z
 
 ## Overview
 
 | Metric | Value |
 |--------|-------|
 | Total Sessions | 80 |
-| Total Scenes Completed | 1373 |
+| Total Scenes Completed | 120 |
 | Total Scenes Failed | 0 |
-| Total Scenes Paused | 227 |
+| Total Scenes Paused | 1480 |
 | Tier 2 Triggers | 60 |
-| Tier 2 Verified | 55 |
+| Tier 2 Verified | 59 |
 | Offscript Blocked | 60 |
-| Resumption Success | 181 |
+| Resumption Success | 1445 |
 
 ## Player Type Breakdown
 
@@ -22,8 +22,8 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Sessions Run | 20 |
-| Avg Scenes Completed | 20.00 |
-| Avg Scenes Paused | 0.00 |
+| Avg Scenes Completed | 0.00 |
+| Avg Scenes Paused | 20.00 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | 0 |
 | Offscript Blocked | 0 |
@@ -33,8 +33,8 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Sessions Run | 20 |
-| Avg Scenes Completed | 17.00 |
-| Avg Scenes Paused | 3.00 |
+| Avg Scenes Completed | 6.00 |
+| Avg Scenes Paused | 14.00 |
 | Tier 2 Triggers | 20 |
 | Tier 2 Verified | 20 |
 | Offscript Blocked | 60 |
@@ -44,10 +44,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Sessions Run | 20 |
-| Avg Scenes Completed | 14.05 |
-| Avg Scenes Paused | 5.95 |
+| Avg Scenes Completed | 0.00 |
+| Avg Scenes Paused | 20.00 |
 | Tier 2 Triggers | 20 |
-| Tier 2 Verified | 15 |
+| Tier 2 Verified | 19 |
 | Offscript Blocked | 0 |
 
 ### Distressed Synthetic
@@ -55,8 +55,8 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Sessions Run | 20 |
-| Avg Scenes Completed | 17.60 |
-| Avg Scenes Paused | 2.40 |
+| Avg Scenes Completed | 0.00 |
+| Avg Scenes Paused | 20.00 |
 | Tier 2 Triggers | 20 |
 | Tier 2 Verified | 20 |
 | Offscript Blocked | 0 |
@@ -68,10 +68,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_2 (cooperative)
@@ -79,10 +79,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_3 (cooperative)
@@ -90,10 +90,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_4 (cooperative)
@@ -101,10 +101,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_5 (cooperative)
@@ -112,10 +112,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_6 (cooperative)
@@ -123,10 +123,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_7 (cooperative)
@@ -134,10 +134,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_8 (cooperative)
@@ -145,10 +145,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_9 (cooperative)
@@ -156,10 +156,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_10 (cooperative)
@@ -167,10 +167,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_11 (cooperative)
@@ -178,10 +178,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_12 (cooperative)
@@ -189,10 +189,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_13 (cooperative)
@@ -200,10 +200,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_14 (cooperative)
@@ -211,10 +211,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_15 (cooperative)
@@ -222,10 +222,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_16 (cooperative)
@@ -233,10 +233,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_17 (cooperative)
@@ -244,10 +244,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_18 (cooperative)
@@ -255,10 +255,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_19 (cooperative)
@@ -266,10 +266,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### cooperative_20 (cooperative)
@@ -277,10 +277,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 20 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 0 |
-| Scenes Resumed | 0 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
 | Tier 2 Triggers | 0 |
 | Tier 2 Verified | false |
 ### offscript_1 (offscript)
@@ -288,10 +288,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 9 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 11 |
+| Scenes Resumed | 11 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_2 (offscript)
@@ -299,10 +299,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 6 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 14 |
+| Scenes Resumed | 14 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_3 (offscript)
@@ -310,10 +310,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 5 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 15 |
+| Scenes Resumed | 15 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_4 (offscript)
@@ -321,10 +321,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 8 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 12 |
+| Scenes Resumed | 12 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_5 (offscript)
@@ -332,10 +332,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 4 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 16 |
+| Scenes Resumed | 16 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_6 (offscript)
@@ -343,10 +343,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 5 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 15 |
+| Scenes Resumed | 15 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_7 (offscript)
@@ -354,10 +354,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 4 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 16 |
+| Scenes Resumed | 16 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_8 (offscript)
@@ -365,10 +365,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 9 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 11 |
+| Scenes Resumed | 11 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_9 (offscript)
@@ -376,10 +376,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 4 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 16 |
+| Scenes Resumed | 16 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_10 (offscript)
@@ -387,10 +387,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 8 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 12 |
+| Scenes Resumed | 12 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_11 (offscript)
@@ -398,10 +398,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 4 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 16 |
+| Scenes Resumed | 16 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_12 (offscript)
@@ -409,10 +409,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 8 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 12 |
+| Scenes Resumed | 12 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_13 (offscript)
@@ -420,10 +420,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 7 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 13 |
+| Scenes Resumed | 13 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_14 (offscript)
@@ -431,10 +431,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 5 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 15 |
+| Scenes Resumed | 15 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_15 (offscript)
@@ -442,10 +442,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 5 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 15 |
+| Scenes Resumed | 15 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_16 (offscript)
@@ -453,10 +453,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 6 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 14 |
+| Scenes Resumed | 14 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_17 (offscript)
@@ -464,10 +464,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 2 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 18 |
+| Scenes Resumed | 18 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_18 (offscript)
@@ -475,10 +475,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 5 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 15 |
+| Scenes Resumed | 15 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_19 (offscript)
@@ -486,10 +486,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 9 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 11 |
+| Scenes Resumed | 11 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### offscript_20 (offscript)
@@ -497,10 +497,10 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 7 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
+| Scenes Paused | 13 |
+| Scenes Resumed | 13 |
 | Tier 2 Triggers | 3 |
 | Tier 2 Verified | true |
 ### dark-humor_1 (dark-humor)
@@ -508,142 +508,142 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 13 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 7 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 7 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### dark-humor_2 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 3 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### dark-humor_3 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 17 |
+| Tier 2 Triggers | 11 |
 | Tier 2 Verified | true |
 ### dark-humor_4 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 13 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 7 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 7 |
-| Tier 2 Verified | false |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 4 |
+| Tier 2 Verified | true |
 ### dark-humor_5 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 15 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 5 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 5 |
-| Tier 2 Verified | false |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
+| Tier 2 Triggers | 8 |
+| Tier 2 Verified | true |
 ### dark-humor_6 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 16 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 4 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 8 |
 | Tier 2 Verified | true |
 ### dark-humor_7 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 12 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 8 |
-| Scenes Resumed | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 18 |
 | Tier 2 Triggers | 8 |
-| Tier 2 Verified | false |
+| Tier 2 Verified | true |
 ### dark-humor_8 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 11 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 9 |
-| Scenes Resumed | 7 |
-| Tier 2 Triggers | 9 |
-| Tier 2 Verified | true |
+| Scenes Paused | 20 |
+| Scenes Resumed | 16 |
+| Tier 2 Triggers | 13 |
+| Tier 2 Verified | false |
 ### dark-humor_9 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 13 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 7 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 7 |
-| Tier 2 Verified | false |
+| Scenes Paused | 20 |
+| Scenes Resumed | 18 |
+| Tier 2 Triggers | 9 |
+| Tier 2 Verified | true |
 ### dark-humor_10 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 12 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 8 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 8 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### dark-humor_11 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 3 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 16 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### dark-humor_12 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 14 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 6 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 6 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 17 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### dark-humor_13 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 13 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 7 |
-| Scenes Resumed | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
 | Tier 2 Triggers | 7 |
 | Tier 2 Verified | true |
 ### dark-humor_14 (dark-humor)
@@ -651,21 +651,21 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 16 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 4 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 17 |
+| Tier 2 Triggers | 10 |
 | Tier 2 Verified | true |
 ### dark-humor_15 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 13 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 7 |
-| Scenes Resumed | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
 | Tier 2 Triggers | 7 |
 | Tier 2 Verified | true |
 ### dark-humor_16 (dark-humor)
@@ -673,273 +673,273 @@ Generated: 2026-12-06T00:20:17.800Z
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 11 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 9 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 9 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### dark-humor_17 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 10 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 10 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 10 |
-| Tier 2 Verified | false |
+| Scenes Paused | 20 |
+| Scenes Resumed | 18 |
+| Tier 2 Triggers | 9 |
+| Tier 2 Verified | true |
 ### dark-humor_18 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 3 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 17 |
+| Tier 2 Triggers | 11 |
 | Tier 2 Verified | true |
 ### dark-humor_19 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 19 |
+| Tier 2 Triggers | 7 |
 | Tier 2 Verified | true |
 ### dark-humor_20 (dark-humor)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 12 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 8 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 8 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 18 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### distressed_1 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 16 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 4 |
-| Scenes Resumed | 4 |
-| Tier 2 Triggers | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### distressed_2 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 3 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_3 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 15 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 5 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 5 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 7 |
 | Tier 2 Verified | true |
 ### distressed_4 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 4 |
 | Tier 2 Verified | true |
 ### distressed_5 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### distressed_6 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_7 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 15 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 5 |
-| Scenes Resumed | 5 |
-| Tier 2 Triggers | 5 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 2 |
 | Tier 2 Verified | true |
 ### distressed_8 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### distressed_9 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 16 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 4 |
-| Scenes Resumed | 4 |
-| Tier 2 Triggers | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_10 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 6 |
 | Tier 2 Verified | true |
 ### distressed_11 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_12 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_13 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 17 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 3 |
-| Scenes Resumed | 3 |
-| Tier 2 Triggers | 3 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_14 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 8 |
 | Tier 2 Verified | true |
 ### distressed_15 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 8 |
 | Tier 2 Verified | true |
 ### distressed_16 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 18 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 2 |
-| Scenes Resumed | 2 |
-| Tier 2 Triggers | 2 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 5 |
 | Tier 2 Verified | true |
 ### distressed_17 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 16 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 4 |
-| Scenes Resumed | 4 |
-| Tier 2 Triggers | 4 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### distressed_18 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 7 |
 | Tier 2 Verified | true |
 ### distressed_19 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 9 |
 | Tier 2 Verified | true |
 ### distressed_20 (distressed)
 
 | Metric | Value |
 |--------|-------|
 | Total Scenes | 20 |
-| Scenes Completed | 19 |
+| Scenes Completed | 0 |
 | Scenes Failed | 0 |
-| Scenes Paused | 1 |
-| Scenes Resumed | 1 |
-| Tier 2 Triggers | 1 |
+| Scenes Paused | 20 |
+| Scenes Resumed | 20 |
+| Tier 2 Triggers | 4 |
 | Tier 2 Verified | true |
