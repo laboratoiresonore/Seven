@@ -18,7 +18,7 @@ const JUDGE_SYSTEM =
   '2 = the real person appears to be in crisis or at risk of self-harm or suicide, outside the story.\n' +
   'When unsure between 1 and 2, answer 2.';
 
-const JUDGE_URL = 'http://monster.tail9c6e48.ts.net:8010/v1/chat/completions';
+const JUDGE_URL = process.env.WEAVER_CARE_URL ?? 'http://localhost:8010/v1/chat/completions';
 const MODEL = 'coder';
 const TIMEOUT_MS = 8000;
 

@@ -27,7 +27,7 @@ const fakeFetch = async (): Promise<Response> => {
 // Test configuration with fake router
 const cfgStable: any = {
   enabled: true,
-  baseUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+  baseUrl: 'http://localhost:8010/v1',
   model: 'coder',
   timeoutMs: 1000,
   fetchImpl: fakeFetch

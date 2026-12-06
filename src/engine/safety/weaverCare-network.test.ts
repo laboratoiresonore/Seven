@@ -57,7 +57,7 @@ async function runNetworkGateTests(): Promise<void> {
   // Test 1: Short ordinary text should NOT call judge (short-circuit)
   const cfgShort = {
     enabled: true,
-    baseUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+    baseUrl: 'http://localhost:8010/v1',
     model: 'coder',
     timeoutMs: 1000,
     fetchImpl: createMonitoredFetch()

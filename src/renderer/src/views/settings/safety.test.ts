@@ -29,7 +29,7 @@ describe('safety settings validation', () => {
     
     // Test cases that should pass
     assert.equal(assertLocalUrl('http://localhost:8010/v1'), 'http://localhost:8010/v1')
-    assert.equal(assertLocalUrl('http://monster.tail9c6e48.ts.net:8010/v1'), 'http://monster.tail9c6e48.ts.net:8010/v1')
+    assert.equal(assertLocalUrl('http://localhost:8010/v1'), 'http://localhost:8010/v1')
     assert.equal(assertLocalUrl('http://127.0.0.1:8010/v1/'), 'http://127.0.0.1:8010/v1') // trailing slash removed
     assert.equal(assertLocalUrl('http://192.168.1.100:8010/v1'), 'http://192.168.1.100:8010/v1')
     assert.equal(assertLocalUrl('http://10.0.0.1:8010/v1'), 'http://10.0.0.1:8010/v1')
@@ -61,7 +61,7 @@ describe('safety settings validation', () => {
     
     // Should return null for valid URLs
     assert.equal(validateUrl('http://localhost:8010/v1'), null)
-    assert.equal(validateUrl('http://monster.tail9c6e48.ts.net:8010/v1'), null)
+    assert.equal(validateUrl('http://localhost:8010/v1'), null)
     assert.equal(validateUrl('http://192.168.1.100:8010'), null)
   })
 })

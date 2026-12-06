@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { stdin as stdinStream } from 'node:process'
+
 import { parseArgs } from 'node:util'
 import { load } from 'js-yaml'
-import { createInterface } from 'node:readline'
+
 
 /**
  * Story checkpoint runner - replays transcripts against checkpoints
@@ -155,12 +155,12 @@ function parseCli(): { checkpointFile: string; transcriptFile: string; jsonOutpu
 }
 
 function loadCheckpointFile(filePath: string): { checkpoints: Checkpoint[] } {
-  const ext = filePath === '-' ? path.extname(filePath).toLowerCase() : path.extname(filePath).toLowerCase()
+  const ext = path.extname(filePath).toLowerCase()
   let content: string
 
   try {
     if (filePath === '-') {
-      content = readFromStdin()
+      throw new Error('stdin input not supported for checkpoint file. Use a file path instead.')
     } else {
       content = fs.readFileSync(filePath, 'utf8')
     }

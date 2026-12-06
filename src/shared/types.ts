@@ -943,7 +943,7 @@ export const DEFAULT_CONTEXT: ContextSettings = { outputShare: 0.12, trimAt: 0.6
 
 export const DEFAULT_SAFETY_PREFS: SafetyPrefs = {
   enabled: true,
-  judgeUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+  judgeUrl: 'http://localhost:8010/v1',
   model: 'coder',
   timeoutMs: 8000
 }

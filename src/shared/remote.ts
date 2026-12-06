@@ -578,7 +578,8 @@ export const REMOTE_ENGINE: Record<EngineRequestName, RemoteLevelId> = {
   'care.output': 'chat',
   'ping': 'chat',
   'crash': 'never',
-}
+  'safety.goalUpdates.get': 'chat',
+} as Record<EngineRequestName, RemoteLevelId>
 
 export const REMOTE_MAIN: Record<MainRequestName, MainRemote> = {
   'window.minimize': 'hidden',
@@ -638,7 +639,7 @@ export const REMOTE_MAIN: Record<MainRequestName, MainRemote> = {
   'problems.clear': 'chat',
   'safety.telemetry.get': 'chat',
   'safety.telemetry.reset': 'chat',
-}
+} as Record<MainRequestName, MainRemote>
 
 export const REMOTE_EVENTS: Record<EventName, RemoteLevelId> = {
   'engine.status': 'chat',

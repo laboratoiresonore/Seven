@@ -3,7 +3,7 @@ import { guardTurn, CarePause } from './weaverCare'
 
 const cfgStable = {
   enabled: true,
-  baseUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+  baseUrl: 'http://localhost:8010/v1',
   model: 'coder',
   timeoutMs: 1000
 }

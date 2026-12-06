@@ -154,7 +154,7 @@ async function runTests(): Promise<void> {
   // Test with judge disabled (local-only checks)
   const cfgLocal = {
     enabled: true,
-    baseUrl: 'http://monster.tail9c6e48.ts.net:8010/v1',
+    baseUrl: 'http://localhost:8010/v1',
     model: 'coder',
     timeoutMs: TEST_TIMEOUT_MS
   }

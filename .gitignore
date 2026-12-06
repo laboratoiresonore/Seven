@@ -140,3 +140,7 @@ dist
 .pnp.*
 
 /runtime/
+debug-*.mjs
+debug_*.ts
+test_write.txt
+test-transcript*.txt

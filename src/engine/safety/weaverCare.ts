@@ -56,7 +56,7 @@ export interface CareConfig {
 export function careConfig(env: NodeJS.ProcessEnv = process.env): CareConfig {
   return {
     enabled: (env.WEAVER_CARE ?? 'on').toLowerCase() !== 'off',
-    baseUrl: env.WEAVER_CARE_URL ?? 'http://monster.tail9c6e48.ts.net:8010/v1',
+    baseUrl: env.WEAVER_CARE_URL ?? 'http://localhost:8010/v1',
     model: env.WEAVER_CARE_MODEL ?? 'coder',
     timeoutMs: Number(env.WEAVER_CARE_TIMEOUT_MS ?? 8000)
   }

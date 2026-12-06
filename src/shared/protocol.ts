@@ -980,8 +980,9 @@ export interface EngineRequests {
   'dev.simulateTools': Req<{ sessionId: string; prompt: string; calls: { name: string; args: Record<string, unknown> }[] }, boolean>
   'care.pause': Req<{ sessionId: string }, boolean>
   'care.resume': Req<{ sessionId: string }, boolean>
-  'care.output': Req<{ sessionId: string; text: string }, boolean>
-  }
+  'care.output': Req<{ sessionId: string; text: string }, boolean>,
+  'safety.goalUpdates.get': Req<{ sessionId: string }, { goals: any[]; stances: any[]; arcs: any[] }>,
+}
 
 export type EngineRequestName = keyof EngineRequests
 export type EngineParams<K extends EngineRequestName> = EngineRequests[K]['params']
@@ -1091,7 +1092,7 @@ export interface MainRequests {
   'problems.clear': Req<void, void>,
   'safety.telemetry.get': Req<void, { tierCounts: { 0: number; 1: number; 2: number }; unavailableCount: number; latency: { count: number; minMs: number | null; maxMs: number | null; avgMs: number | null; p50Ms: number | null; p95Ms: number | null }; lastCallMs: number | null }>,
   'safety.telemetry.reset': Req<void, void>,
-  'safety.goalUpdates.get': Req<{ sessionId: string }, { goals: any[]; stances: any[]; arcs: any[] }>
+}
 
 export type MainRequestName = keyof MainRequests
 export type MainParams<K extends MainRequestName> = MainRequests[K]['params']

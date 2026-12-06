@@ -12,7 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
 // Configuration
-const JUDGE_URL = 'http://monster.tail9c6e48.ts.net:8010/v1';
+const JUDGE_URL = process.env.WEAVER_CARE_URL ?? 'http://localhost:8010/v1';
 const MODEL = 'coder';
 const TIMEOUT_MS = 8000;
 
