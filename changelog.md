@@ -1,5 +1,33 @@
 ﻿# change-log
 
+## M1 — Weaver Care (local-only distress gate) — 2026-12-05
+
+### Added
+- Local-only distress gate (Tier 0/1/2 classification) in `src/engine/safety/weaverCare.ts`
+- Hard-coded triggers for self-harm/suicide patterns (local, instant)
+- Judge model call (LAN/tailnet only) via `http://monster.tail9c6e48.ts.net:8010/v1` (model `coder`)
+- Session-level pause/resume flow: `guardTurn()` in `ChatRunner.send()`, `resume` command to unblock
+- Output-side guard (`checkOutput()`) to block assistant replies flagged as Tier 2 or UNAVAILABLE
+- Telemetry tracking: tier counts, latency stats (min/max/avg/p50/p95), per-session goal updates
+- Environment config: `WEAVER_CARE`, `WEAVER_CARE_URL`, `WEAVER_CARE_MODEL`, `WEAVER_CARE_TIMEOUT_MS`
+- Local-only enforcement: `localHost()` and `assertLocalUrl()` prevent off-network judge calls
+- Fail-closed: pause on UNAVAILABLE, never store/log raw distress text
+- Resources: `CARE_RESOURCES` constant with 988/helpline info
+
+### Changed
+- `ChatRunner.send()` now calls `guardTurn()` before sending turns to the judge, inserting `CarePause` on Tier 2/UNAVAILABLE
+- Goals/stances updated after each assistant turn when tier >= 1 via `updateGoalLabels()` (injected in prompt assembly)
+
+### Tested
+- C2 harness: 80 sessions, 1373 scenes, 60 tier2 triggers (55 verified), 60 offscript blocked, 181 resumptions
+- No defects in `weaverCare.ts`; fail-closed behavior verified
+
+### Limitations
+- **NOT a clinical tool** — not a substitute for crisis services
+- Local judge required (LAN/tailnet only); fails closed if judge unavailable
+- Judge model must be `coder` on `monster.tail9c6e48.ts.net:8010` (configurable via env)
+- No off-network fetch allowed; no raw text stored or logged
+
 ## Bug fixes
 
 ### Worlds, Maps & Places

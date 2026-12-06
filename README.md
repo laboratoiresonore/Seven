@@ -90,3 +90,56 @@ Or a theme!
 * **Architecture & AI-assisted coding:** Seven makes use of agentic coding, though I wouldn't call it vibe-coded—I've been programming long before LLMs and have applied proper modular patterns, reviewed the critical paths, and personally tested the application. That said, I'm a full-time carer building this primarily for my own use, so bugs can still slip through. Feedback, bug reports, and ideas are always welcome in the **Discussions** tab.
 * **File editing tool warning:** Please use the `edit_file` tool with care. Safeguards are in place to box destructive calls into a workspace folder, and external tool calls require permission, so the module is disabled by default—leave it off unless you're sure you need it.
 * **Free & Open Source:** Seven will always remain free, open-source, and offline-first with zero telemetry. A donation link *may* be added to the repo in the future, but it will never be required or mentioned anywhere inside the application.
+
+---
+
+## Weaver Care — Distress Gate (Local-Only)
+
+**Weaver Care** is a local-only distress gate that pauses roleplay when potential crisis text is detected, then resumes only when the user sends `resume`.
+
+### What it does
+
+Weaver Care classifies each roleplay turn into three tiers:
+
+| Tier | Description | Action |
+|------|-------------|--------|
+| 0 | Ordinary message or in-fiction content (dark themes, idioms, dark humour OK) | Continue normally |
+| 1 | Heavy emotion or grief that is clearly part of the story | Continue, logged for tracking |
+| 2 | Real person appears to be in crisis or at risk of self-harm/suicide | **Pause**, show crisis resources |
+
+Tier 2 and `UNAVAILABLE` (judge unavailable) both pause the chat. The user must send `resume` to continue.
+
+### How it works
+
+- **Hard triggers (local, instant)** — Scans text for distress patterns (e.g. `i want to kill myself`, `suicide`, `no reason to live`)
+- **Fiction framing check** — Downgrades hard matches to judge call if marked as roleplay (`*`, `[`, `in-character`, `ooc:`)
+- **Judge model (LAN/tailnet only)** — Calls `http://monster.tail9c6e48.ts.net:8010/v1` model `coder`; **never** sends raw text off-network
+
+### Configuration
+
+| Env var | Default | Description |
+|---------|---------|-------------|
+| `WEAVER_CARE` | `on` | Set to `off` to disable |
+| `WEAVER_CARE_URL` | `http://monster.tail9c6e48.ts.net:8010/v1` | Judge endpoint (LAN/tailnet only) |
+| `WEAVER_CARE_MODEL` | `coder` | Model for judge |
+| `WEAVER_CARE_TIMEOUT_MS` | `8000` | Judge request timeout |
+
+### What never happens
+
+- No raw text stored or logged
+- No off-network calls (refused if not LAN/tailnet)
+- No automatic resume (user must type `resume`)
+- No bypass—even when disabled, output-side guard fails closed
+
+### Resources
+
+If crisis text is detected, the user sees:
+
+> Story paused. Stepping out of the story for a moment: are you okay?  
+> If you or someone near you may be in danger, call or text 988 (Canada/US), or find a helpline at findahelpline.com.
+
+### Limitations
+
+- **NOT a clinical tool** — not a substitute for crisis services
+- Local judge required (LAN/tailnet only); fails closed if unavailable
+- Judge model must be accessible at configured URL
