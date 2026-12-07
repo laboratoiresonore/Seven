@@ -1,0 +1,9 @@
+{
+  "id": "director",
+  "name": "Story Pacing Director",
+  "description": "Track tension, suggest scene beats, and pace narrative progression",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "permission": "none",
+  "toolPermissions": []
+}
