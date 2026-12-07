@@ -6,8 +6,8 @@
  * - Disabled when text input has focus
  */
 
-type Rect = { x: number; y: number; width: number; height: number; id: string }
-type FocusableElement = { id: string; rect: Rect; element: HTMLElement }
+export type Rect = { x: number; y: number; width: number; height: number; id: string }
+export type FocusableElement = { id: string; rect: Rect; element: HTMLElement }
 
 /**
  * Get bounding rect of an element relative to viewport
@@ -121,7 +121,7 @@ export function setFocusById(id: string): void {
  */
 export function clearFocus(): void {
   currentFocusedId = null
-  document.activeElement?.blur()
+  if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
 }
 
 /**
@@ -159,7 +159,7 @@ export function handleNavigationKey(e: KeyboardEvent): boolean {
     const el = getCurrentFocusedElement()
     if (el) {
       // Check for back/cancel handlers
-      const btn = el.closest('button, a, [role="button"]')
+      const btn = el.closest<HTMLElement>('button, a, [role="button"]')
       if (btn) {
         const text = btn.textContent?.toLowerCase() || ''
         if (text.includes('back') || text.includes('cancel') || text.includes('close')) {
