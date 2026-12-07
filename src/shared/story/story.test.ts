@@ -1,5 +1,5 @@
 import { describe, it } from 'node:test'
-import { strictEqual, ok } from 'node:assert'
+import { ok, strictEqual } from 'node:assert'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -8,8 +8,7 @@ const __filename = fileURLToPath(import.meta.url)
 const __testDir = path.dirname(path.dirname(__filename))
 
 // Import validators
-const { validateStory, validateStoryCollection, storyToSevenBeats, loadStory, exportStory, validateStoriesInDir } = await import(path.join(__testDir, 'src', 'shared', 'story', 'validator.ts'))
-const { createStoryboardFromStory, importStoryFile, exportStoryboard } = await import(path.join(__testDir, 'scripts', 'import-story.ts'))
+const { validateStory, storyToSevenBeats, exportStory, validateStoriesInDir } = await import(path.join(__testDir, 'src', 'shared', 'story', 'validator.ts'))
 
 // Test story data
 const testStory = {

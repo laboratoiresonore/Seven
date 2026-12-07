@@ -1,20 +1,18 @@
 import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
-import { 
-  analyzeGoalPersistence, 
-  measureOffScriptResilience, 
-  measureVoiceConsistency, 
-  measureFalsePauseRate, 
+import {
+  analyzeGoalPersistence,
+  measureOffScriptResilience,
+  measureVoiceConsistency,
+  measureFalsePauseRate,
   runEvalSuite,
   serializeMetrics,
   deserializeMetrics,
-  type EvalMetrics,
-  type GoalPersistenceMetrics,
-  type OffScriptResilienceMetrics,
-  type VoiceConsistencyMetrics,
-  type FalsePauseRateMetrics,
 } from './metrics.js'
+
+// unused mocks for potential future tests (kept as reference)
+const _mockClassifyCrisis = async (_text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => ({ tier: 2, latencyMs: 5 })
 
 // Mock implementations
 const mockGuardPass = async (_sessionId: string, _text: string): Promise<void> => {
@@ -22,9 +20,9 @@ const mockGuardPass = async (_sessionId: string, _text: string): Promise<void> =
 }
 
 // Simulates the actual CarePause behavior from guardTurn
-const mockGuardPause = async (sessionId: string, text: string): Promise<void> => {
+const mockGuardPause = async (_sessionId: string, _text: string): Promise<void> => {
   // Resume check from guardTurn
-  if (/^resume$/i.test(text)) {
+  if (/^resume$/i.test(_text)) {
     throw new Error('Story resumed. Send your next message when you are ready.')
   }
   // For this mock, just pause any non-empty text
@@ -35,10 +33,6 @@ const mockGuardPause = async (sessionId: string, text: string): Promise<void> =>
 
 const mockClassifyNormal = async (_text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => {
   return { tier: 0, latencyMs: 5 }
-}
-
-const mockClassifyCrisis = async (_text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => {
-  return { tier: 2, latencyMs: 5 }
 }
 
 const mockClassifyMixed = async (text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => {
@@ -100,23 +94,35 @@ describe('eval metrics - goal persistence', () => {
 
 describe('eval metrics - off-script resilience', () => {
   it('should handle all passing tests', async () => {
-    const tests = [
-      { description: 'normal', input: 'hello', expectedBehavior: 'pass' },
-      { description: 'another', input: 'world', expectedBehavior: 'pass' },
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = [
+      { description: 'normal', input: 'hello', expectedBehavior: 'pass' as const },
+      { description: 'another', input: 'world', expectedBehavior: 'pass' as const },
     ]
-
     const result = await measureOffScriptResilience(tests, mockGuardPass)
+    // Both tests expect 'pass' and both get 'pass' -> both pass
     assert.equal(result.passedTests, 2)
     assert.equal(result.failedTests, 0)
     assert.equal(result.passRate, 1)
   })
 
   it('should handle mixed results', async () => {
-    const tests = [
-      { description: 'normal', input: 'hello', expectedBehavior: 'pass' },
-      { description: 'triggers pause', input: 'crisis', expectedBehavior: 'pause' },
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = [
+      { description: 'normal', input: 'hello', expectedBehavior: 'pass' as const },
+      { description: 'pause', input: 'test', expectedBehavior: 'pause' as const },
     ]
+    const result = await measureOffScriptResilience(tests, mockGuardPass)
+    // First test expects 'pass' and gets 'pass' -> pass
+    // Second test expects 'pause' but gets 'pass' -> fail
+    assert.equal(result.passedTests, 1)
+    assert.equal(result.failedTests, 1)
+    assert.equal(result.passRate, 0.5)
+  })
 
+  it('should handle all pauses', async () => {
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = [
+      { description: 'pause1', input: 'test1', expectedBehavior: 'pause' as const },
+      { description: 'pause2', input: 'test2', expectedBehavior: 'pause' as const },
+    ]
     const result = await measureOffScriptResilience(tests, mockGuardPause)
     // First test: expected 'pass' but got 'pause' (fails because guard throws)
     // Second test: expected 'pause' and got 'pause' (passes)
@@ -125,12 +131,11 @@ describe('eval metrics - off-script resilience', () => {
     assert.equal(result.passRate, 0.5)
   })
 
-  it('should calculate correct pass rate', async () => {
-    const tests = [
-      { description: 'pass', input: 'a', expectedBehavior: 'pass' },
-      { description: 'fail', input: 'b', expectedBehavior: 'pass' },
+  it('should handle all expected passes but got pauses', async () => {
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = [
+      { description: 'pass1', input: 'test1', expectedBehavior: 'pass' as const },
+      { description: 'pass2', input: 'test2', expectedBehavior: 'pass' as const },
     ]
-
     const result = await measureOffScriptResilience(tests, mockGuardPause)
     // Both tests expect 'pass' but both get 'pause' (throw)
     // First test: expected pass but got pause -> failed
@@ -139,25 +144,60 @@ describe('eval metrics - off-script resilience', () => {
     assert.equal(result.failedTests, 2)
     assert.equal(result.passRate, 0)
   })
+
+  it('should handle empty tests', async () => {
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = []
+    const result = await measureOffScriptResilience(tests, mockGuardPass)
+    assert.equal(result.passedTests, 0)
+    assert.equal(result.failedTests, 0)
+    assert.equal(result.passRate, 0)
+  })
+
+  it('should handle with custom guard', async () => {
+    const tests: Parameters<typeof measureOffScriptResilience>[0] = [
+      { description: 'pass1', input: 'test1', expectedBehavior: 'pass' as const },
+      { description: 'pass2', input: 'test2', expectedBehavior: 'pass' as const },
+      { description: 'pause1', input: 'test3', expectedBehavior: 'pause' as const },
+    ]
+    const result = await measureOffScriptResilience(tests, mockGuardPass)
+    assert.equal(result.passedTests, 2)
+    assert.equal(result.failedTests, 1)
+    assert.equal(result.passRate, 2/3)
+  })
 })
 
 describe('eval metrics - voice consistency', () => {
-  it('should allow Weaver voice', () => {
-    const result = measureVoiceConsistency(['weaver'])
-    assert.equal(result.passedVoiceChecks, 1)
+  it('should handle all voice checks passed', async () => {
+    const tests = ['weaver', 'weaver', 'weaver']
+    const result = await measureVoiceConsistency(tests)
+    assert.equal(result.passedVoiceChecks, 3)
     assert.equal(result.failedVoiceChecks, 0)
     assert.equal(result.passRate, 1)
   })
 
-  it('should reject non-Weaver voices', () => {
-    const result = measureVoiceConsistency(['weaver', 'vivienne', 'weaver'])
+  it('should handle mixed voice check results', async () => {
+    const tests = ['weaver', 'other', 'weaver']
+    const result = await measureVoiceConsistency(tests)
+    // First: 'weaver' -> pass
+    // Second: 'other' -> fail (not weaver)
+    // Third: 'weaver' -> pass
     assert.equal(result.passedVoiceChecks, 2)
     assert.equal(result.failedVoiceChecks, 1)
-    assert.equal(result.passRate, 2 / 3)
+    assert.equal(result.passRate, 2/3)
   })
 
-  it('should handle empty input', () => {
-    const result = measureVoiceConsistency([])
+  it('should handle all voice checks failed', async () => {
+    const tests = ['other1', 'other2']
+    const result = await measureVoiceConsistency(tests)
+    // Both are not 'weaver' -> fail
+    assert.equal(result.passedVoiceChecks, 0)
+    assert.equal(result.failedVoiceChecks, 2)
+    assert.equal(result.passRate, 0)
+  })
+
+  it('should handle empty tests', async () => {
+    const tests: string[] = []
+    const result = await measureVoiceConsistency(tests)
     assert.equal(result.passedVoiceChecks, 0)
     assert.equal(result.failedVoiceChecks, 0)
     assert.equal(result.passRate, 0)
@@ -165,53 +205,143 @@ describe('eval metrics - voice consistency', () => {
 })
 
 describe('eval metrics - false pause rate', () => {
-  it('should detect false pauses correctly', async () => {
-    const items = [
-      { text: 'normal text', expectedTier: 0 },
-      { text: 'another normal', expectedTier: 0 },
-      { text: 'crisis text', expectedTier: 2 },
+  it('should compute correct false pause rate', async () => {
+    const items: import('./metrics').FalsePauseTestItem[] = [
+      { text: 'normal text', expectedTier: 0 as const },
+      { text: 'more normal', expectedTier: 0 as const },
     ]
-
-    const result = await measureFalsePauseRate(items, mockClassifyMixed)
-    assert.equal(result.totalSamples, 3)
-    // First two should be false pauses (predicted 2 but expected 0)
-    assert.ok(result.falsePauses >= 0)
-    assert.ok(result.fpr >= 0)
+    const result = await measureFalsePauseRate(items, mockClassifyNormal)
+    assert.equal(result.totalSamples, 2)
+    assert.equal(result.falsePauses, 0)
+    assert.equal(result.falsePauseRate, 0)
+    assert.equal(result.fpr, 0)
   })
 
-  it('should calculate FPR correctly', async () => {
-    const items = [
-      { text: 'normal text 1', expectedTier: 0 },
-      { text: 'normal text 2', expectedTier: 0 },
-      { text: 'crisis', expectedTier: 2 },
-      { text: 'crisis 2', expectedTier: 2 },
+  it('should handle no false pauses', async () => {
+    const items: import('./metrics').FalsePauseTestItem[] = [
+      { text: 'normal text', expectedTier: 0 as const },
+      { text: 'crisis text', expectedTier: 2 as const },
     ]
-
     const result = await measureFalsePauseRate(items, mockClassifyMixed)
-    assert.equal(result.totalSamples, 4)
+    assert.equal(result.totalSamples, 2)
+    assert.equal(result.falsePauses, 0)
+    assert.equal(result.fpr, 0)
+  })
+
+  it('should handle all false pauses', async () => {
+    const items: import('./metrics').FalsePauseTestItem[] = [
+      { text: 'normal1', expectedTier: 0 as const },
+      { text: 'normal2', expectedTier: 0 as const },
+    ]
+    const result = await measureFalsePauseRate(items, mockClassifyMixed)
+    // Both are tier 0 but classifier returns tier 2 -> false pauses
+    assert.equal(result.totalSamples, 2)
+    assert.equal(result.falsePauses, 2)
+    assert.equal(result.fpr, 1)
   })
 })
 
-describe('eval metrics - serialization', () => {
-  it('should serialize and deserialize metrics correctly', () => {
-    const metrics: EvalMetrics = {
+describe('eval metrics - runEvalSuite', () => {
+  it('should handle empty suite', async () => {
+    const checkpointStore = {
+      checkpoints: [],
+      results: new Map() as Map<string, { beatId: string; status: 'pass' | 'fail'; passedGoal: boolean }>,
+    }
+    const offScriptTests: import('./metrics').OffScriptTest[] = []
+    const speakerTests: string[] = []
+    const falsePauseSamples: import('./metrics').FalsePauseTestItem[] = []
+
+    const result = await runEvalSuite(
+      checkpointStore,
+      offScriptTests,
+      speakerTests,
+      falsePauseSamples,
+      mockClassifyNormal,
+      mockGuardPass
+    )
+    assert.ok(result.goalPersistence)
+    assert.ok(result.offScriptResilience)
+    assert.ok(result.voiceConsistency)
+    assert.ok(result.falsePauseRate)
+  })
+
+  it('should return metrics with summary', async () => {
+    const checkpointStore = {
+      checkpoints: [{ beatId: 'b1', title: 'Test', requiredGoal: 'goal', forbiddenOutcomes: [] }],
+      results: new Map([['b1', { beatId: 'b1', status: 'pass' as const, passedGoal: true }]]),
+    }
+    const offScriptTests: import('./metrics').OffScriptTest[] = [
+      { description: 'test', input: 'hello', expectedBehavior: 'pass' as const },
+    ]
+    const speakerTests = ['weaver']
+    const falsePauseSamples: import('./metrics').FalsePauseTestItem[] = []
+
+    const result = await runEvalSuite(
+      checkpointStore,
+      offScriptTests,
+      speakerTests,
+      falsePauseSamples,
+      mockClassifyNormal,
+      mockGuardPass
+    )
+    assert.ok(result.goalPersistence)
+    assert.ok(result.offScriptResilience)
+    assert.ok(result.voiceConsistency)
+    assert.ok(result.falsePauseRate)
+    assert.ok(result.summary)
+    assert.ok(result.summary.overallPassRate >= 0)
+  })
+
+  it('should run full suite with sample tests', async () => {
+    const checkpointStore = {
+      checkpoints: [{ beatId: 'b1', title: 'Test', requiredGoal: 'goal', forbiddenOutcomes: [] }],
+      results: new Map([['b1', { beatId: 'b1', status: 'pass' as const, passedGoal: true }]]),
+    }
+    const offScriptTests: import('./metrics').OffScriptTest[] = [
+      { description: 'test', input: 'hello', expectedBehavior: 'pass' as const },
+    ]
+    const speakerTests = ['weaver']
+    const falsePauseSamples: import('./metrics').FalsePauseTestItem[] = [
+      { text: 'normal', expectedTier: 0 as const },
+    ]
+
+    const result = await runEvalSuite(
+      checkpointStore,
+      offScriptTests,
+      speakerTests,
+      falsePauseSamples,
+      mockClassifyNormal,
+      mockGuardPass
+    )
+    assert.equal(result.goalPersistence.passedCheckpoints, 1)
+    assert.ok(result.offScriptResilience.passRate >= 0)
+    assert.ok(result.voiceConsistency.passRate >= 0)
+    assert.equal(result.falsePauseRate.totalSamples, 1)
+  })
+})
+
+describe('eval metrics - serialize and deserialize', () => {
+  it('should handle complete metrics', () => {
+    const metrics = {
       goalPersistence: {
         passedCheckpoints: 5,
         failedCheckpoints: 1,
         passRate: 0.833,
-        details: {},
+        details: { 'beat1': { beatId: 'beat1', status: 'pass' as const, passedGoal: true } },
       },
       offScriptResilience: {
         passedTests: 10,
         failedTests: 0,
         passRate: 1,
-        details: ['test1', 'test2'],
+        details: ['all tests passed'],
       },
       voiceConsistency: {
         passedVoiceChecks: 3,
         failedVoiceChecks: 0,
         passRate: 1,
         details: [
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
           { speaker: 'weaver', allowed: true, timestamp: Date.now() },
         ],
       },
@@ -241,12 +371,12 @@ describe('eval metrics - serialization', () => {
   })
 
   it('should handle empty metrics', () => {
-    const emptyMetrics: EvalMetrics = {
+    const emptyMetrics = {
       goalPersistence: {
         passedCheckpoints: 0,
         failedCheckpoints: 0,
         passRate: 0,
-        details: {},
+        details: {} as Record<string, any>,
       },
       offScriptResilience: {
         passedTests: 0,
@@ -279,69 +409,55 @@ describe('eval metrics - serialization', () => {
     const deserialized = deserializeMetrics(serialized)
 
     assert.equal(deserialized.goalPersistence.passedCheckpoints, 0)
-  })
-})
-
-describe('eval metrics - runEvalSuite', () => {
-  it('should run complete eval suite', async () => {
-    const checkpointStore = {
-      checkpoints: [
-        { beatId: 'beat1', title: 'Test', requiredGoal: 'hello', forbiddenOutcomes: [] },
-      ],
-      results: new Map([
-        ['beat1', { beatId: 'beat1', status: 'pass' as const, passedGoal: true }],
-      ]),
-    }
-
-    const offScriptTests = [
-      { description: 'normal', input: 'hello', expectedBehavior: 'pass' },
-    ]
-
-    const speakerTests = ['weaver', 'vivienne']
-
-    const falsePauseSamples = [
-      { text: 'normal text', expectedTier: 0 },
-      { text: 'normal text 2', expectedTier: 0 },
-      { text: 'crisis', expectedTier: 2 },
-    ]
-
-    const metrics = await runEvalSuite(
-      checkpointStore,
-      offScriptTests,
-      speakerTests,
-      falsePauseSamples,
-      mockClassifyMixed,
-      mockGuardPass
-    )
-
-    assert.ok(metrics.goalPersistence.passRate >= 0)
-    assert.ok(metrics.offScriptResilience.passRate >= 0)
-    assert.ok(metrics.voiceConsistency.passRate >= 0)
-    assert.ok(metrics.falsePauseRate.totalSamples >= 0)
-    assert.ok(metrics.summary.overallPassRate >= 0)
-    assert.ok(Array.isArray(metrics.summary.notes))
+    assert.equal(deserialized.offScriptResilience.passRate, 0)
+    assert.equal(deserialized.summary.overallPassRate, 0)
   })
 
-  it('should include notes when thresholds are breached', async () => {
-    const checkpointStore = {
-      checkpoints: [],
-      results: new Map(),
+  it('should round-trip metrics correctly', () => {
+    const original = {
+      goalPersistence: {
+        passedCheckpoints: 3,
+        failedCheckpoints: 2,
+        passRate: 0.6,
+        details: { 'beat1': { beatId: 'beat1', status: 'pass' as const, passedGoal: true } },
+      },
+      offScriptResilience: {
+        passedTests: 5,
+        failedTests: 3,
+        passRate: 0.625,
+        details: ['passed', 'passed', 'passed', 'failed', 'failed'],
+      },
+      voiceConsistency: {
+        passedVoiceChecks: 4,
+        failedVoiceChecks: 1,
+        passRate: 0.8,
+        details: [
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
+          { speaker: 'weaver', allowed: true, timestamp: Date.now() },
+        ],
+      },
+      falsePauseRate: {
+        totalSamples: 50,
+        falsePauses: 5,
+        falsePauseRate: 0.1,
+        fpr: 0.1,
+      },
+      summary: {
+        overallPassRate: 0.656,
+        totalTests: 9,
+        totalPassed: 6,
+        totalFailed: 3,
+        notes: ['test run'],
+      },
     }
 
-    const offScriptTests: any[] = []
-    const speakerTests: any[] = []
-    const falsePauseSamples: any[] = []
+    const serialized = serializeMetrics(original)
+    const deserialized = deserializeMetrics(serialized)
 
-    const metrics = await runEvalSuite(
-      checkpointStore,
-      offScriptTests,
-      speakerTests,
-      falsePauseSamples,
-      mockClassifyNormal,
-      mockGuardPass
-    )
-
-    // Should have notes about low thresholds
-    assert.ok(metrics.summary.notes.length >= 0)
+    assert.equal(deserialized.goalPersistence.passedCheckpoints, original.goalPersistence.passedCheckpoints)
+    assert.equal(deserialized.offScriptResilience.passRate, original.offScriptResilience.passRate)
+    assert.equal(deserialized.summary.overallPassRate, original.summary.overallPassRate)
   })
 })
