@@ -548,7 +548,6 @@ export function checkGoalDrift(
  * Mark a goal as explicitly abandoned
  */
 export function markGoalAbandoned(sessionId: string, goalId: string): void {
-  const key = `${sessionId}:${goalId}`
   const history = getGoalHistory(sessionId, goalId)
 
   if (history.length > 0) {

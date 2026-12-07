@@ -9,6 +9,8 @@ import {
   runEvalSuite,
   serializeMetrics,
   deserializeMetrics,
+  type DeserializedMetrics,
+  type EvalMetrics,
 } from './metrics.js'
 
 // Mock implementations
@@ -358,7 +360,7 @@ describe('eval metrics - serialize and deserialize', () => {
     }
 
     const serialized = serializeMetrics(metrics)
-    const deserialized = deserializeMetrics(serialized)
+    const deserialized = deserializeMetrics(serialized as unknown as DeserializedMetrics)
 
     assert.equal(deserialized.goalPersistence.passedCheckpoints, 5)
     assert.equal(deserialized.offScriptResilience.passRate, 1)
@@ -368,12 +370,12 @@ describe('eval metrics - serialize and deserialize', () => {
   })
 
   it('should handle empty metrics', () => {
-    const emptyMetrics = {
+    const emptyMetrics: EvalMetrics = {
       goalPersistence: {
         passedCheckpoints: 0,
         failedCheckpoints: 0,
         passRate: 0,
-        details: {} as Record<string, unknown>,
+        details: {},
       },
       offScriptResilience: {
         passedTests: 0,
@@ -403,7 +405,7 @@ describe('eval metrics - serialize and deserialize', () => {
     }
 
     const serialized = serializeMetrics(emptyMetrics)
-    const deserialized = deserializeMetrics(serialized)
+    const deserialized = deserializeMetrics(serialized as unknown as DeserializedMetrics)
 
     assert.equal(deserialized.goalPersistence.passedCheckpoints, 0)
     assert.equal(deserialized.offScriptResilience.passRate, 0)
@@ -451,7 +453,7 @@ describe('eval metrics - serialize and deserialize', () => {
     }
 
     const serialized = serializeMetrics(original)
-    const deserialized = deserializeMetrics(serialized)
+    const deserialized = deserializeMetrics(serialized as unknown as DeserializedMetrics)
 
     assert.equal(deserialized.goalPersistence.passedCheckpoints, original.goalPersistence.passedCheckpoints)
     assert.equal(deserialized.offScriptResilience.passRate, original.offScriptResilience.passRate)

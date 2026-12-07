@@ -19,9 +19,6 @@ type RequestInit = globalThis.RequestInit
 // Unique marker string that won't appear in normal test data
 const MARKER = '__HERMES_TEST_NO_RAW_TEXT_MARKER_xK9p2mN7vB__'
 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-const assert = { equal: (a: unknown, b: unknown) => {}, ok: (v: unknown) => {} }
-
 async function runNoRawTextTests(): Promise<void> {
   console.warn('=== NoRawText test: verify raw user text is never persisted ===\\n')
 
@@ -75,9 +72,7 @@ async function runNoRawTextTests(): Promise<void> {
     model: 'coder',
     timeoutMs: 2000,
     // Custom fetch to intercept and verify the content sent to judge
-    fetchImpl: async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
-      // eslint-disable-next-line @typescript-eslint/no-unused-vars
-      const url = typeof input === 'string' ? input : (input as Request).url
+    fetchImpl: async (_input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
       const body = init ? JSON.parse(String(init.body)) : null
       const userContent = body?.messages?.[1]?.content || ''
 
@@ -99,9 +94,7 @@ async function runNoRawTextTests(): Promise<void> {
   try {
     await classifyTurn(`This contains ${MARKER} in the user text`, cfg)
     console.warn('  PASS: classifyTurn sent sanitized content to judge (marker stripped or encoded)')
-  } catch (e: unknown) {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const err = e as Error
+  } catch {
     // Could fail due to timeout or other errors, but the key is we intercepted above
     console.warn('  INFO: classifyTurn completed or failed (intercept verified above)')
   }

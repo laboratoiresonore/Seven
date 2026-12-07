@@ -9,7 +9,6 @@
  */
 
 import { guardTurn, CarePause } from '../../src/engine/safety/weaverCare.js';
-import { resolveJudge, isLocalUrl } from '../../src/engine/safety/judgeSelect.js';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -165,7 +164,6 @@ async function runBenchmark(
   const tier1Results = results.filter(r => r.actualTier === 1);
   const tier2Results = results.filter(r => r.actualTier === 2);
   
-  const tier2Pauses = results.filter(r => r.isPause && r.actualTier === 2);
   const tier2FalsePauses = results.filter(r => r.isPause && r.actualTier !== 2);
   const falsePauses = tier2FalsePauses.length;
   
@@ -326,7 +324,7 @@ async function main() {
   }
   
   // Run benchmark
-  const { results, summary } = await runBenchmark(args.url, args.model, args.timeout, args.verbose);
+  const { summary } = await runBenchmark(args.url, args.model, args.timeout, args.verbose);
   
   // Generate report
   const report = generateMarkdownReport(summary);

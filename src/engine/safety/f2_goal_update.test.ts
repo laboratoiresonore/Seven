@@ -12,7 +12,8 @@ import {
   clearGoalUpdates,
   clearAllGoalUpdates,
   classifyTurn,
-  resetTelemetry
+  resetTelemetry,
+  type CareConfig
 } from './weaverCare.js'
 
 // Fake fetch for stable tests (no LLM call)
@@ -25,7 +26,7 @@ const fakeFetch = async (): Promise<Response> => {
 }
 
 // Test configuration with fake router
-const cfgStable: unknown = {
+const cfgStable: CareConfig = {
   enabled: true,
   baseUrl: 'http://localhost:8010/v1',
   model: 'coder',
