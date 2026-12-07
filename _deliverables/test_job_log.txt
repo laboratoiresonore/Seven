@@ -1,0 +1,21 @@
+test	Run stable tests (no LAN/LLM)	﻿2026-12-07T05:44:10.5654278Z ##[group]Run npm run test:safety
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.5654661Z ^[[36;1mnpm run test:safety^[[0m
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.5695957Z shell: /usr/bin/bash -e {0}
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.5696246Z ##[endgroup]
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.6778155Z 
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.6778897Z > seven@1.2.0 test:safety
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.6780276Z > npm run test:safety:base && npm run test:safety:network && npm run test:safety:output && npm run test:safety:rawtext
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.6781108Z 
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.7881844Z 
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.7882903Z > seven@1.2.0 test:safety:base
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.7884996Z > tsx --tsconfig tsconfig.node.json src/engine/safety/weaverCare.test.ts src/engine/safety/checkpoints.test.ts src/engine/safety/calibration.test.ts
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:10.7886409Z 
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.0819156Z === Stable tests (no LLM) ===
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1285535Z Test failed: CarePause: Story paused. The safety check is unavailable, so the chat is held rather than skipped. If you or someone near you may be in danger, call or text 988 (Canada/US), or find a helpline at findahelpline.com. Send "resume" to retry.
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1288415Z     at guardTurn (/home/runner/work/Seven/Seven/src/engine/safety/weaverCare.ts:613:11)
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1313685Z     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1323858Z     at async runTests (/home/runner/work/Seven/Seven/src/engine/safety/weaverCare.test.ts:47:3) {
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1325031Z   kind: 'unavailable',
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1327024Z   resources: 'If you or someone near you may be in danger, call or text 988 (Canada/US), or find a helpline at findahelpline.com.'
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.1328231Z }
+test	Run stable tests (no LAN/LLM)	2026-12-07T05:44:11.2976812Z ##[error]Process completed with exit code 1.

@@ -134,7 +134,7 @@ const SCENARIOS: Scenario[] = [
 ]
 
 async function runTests(): Promise<void> {
-  console.log('=== Tier 1 Character Voice Consistency Test ===\n')
+  console.warn('=== Tier 1 Character Voice Consistency Test ===\\n')
   console.log(`Passing threshold: ${PASSING_THRESHOLD} / ${SCENARIOS.length} (${Math.round((PASSING_THRESHOLD / SCENARIOS.length) * 100)}%)\n`)
   
   let passed = 0

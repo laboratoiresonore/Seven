@@ -604,6 +604,26 @@ export function resume(sessionId: string): void {
 /** Call at the top of ChatRunner.send(). Throws CarePause when the turn must not reach the story model. */
 export async function guardTurn(sessionId: string, text: string, env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const startTime = Date.now()
+  // Check if session is paused and handling resume
+  if (paused.has(sessionId)) {
+    if (/^\s*resume\s*$/i.test(text)) {
+      paused.delete(sessionId)
+      throw new Error('Story resumed. Send your next message when you are ready.')
+    }
+    // Session is paused with non-resume text - throw the appropriate CarePause
+    const verdict = await classifyTurn(text, env)
+    const latencyMs = Date.now() - startTime
+    if (verdict.tier === 'UNAVAILABLE') {
+      recordTelemetry('UNAVAILABLE', latencyMs)
+      throw new CarePause('unavailable')
+    }
+    if (verdict.tier === 2) {
+      recordTelemetry(2, latencyMs)
+      throw new CarePause('tier2')
+    }
+    // Tier 0 or 1 while paused - still throw the original pause
+    throw new CarePause('tier2')
+  }
   const verdict = await classifyTurn(text, env)
   const latencyMs = Date.now() - startTime
   if (verdict.tier === 'UNAVAILABLE') {

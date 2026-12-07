@@ -17,7 +17,7 @@ import { guardTurn, resetTelemetry, CarePause, classifyTurn, updateGoalLabels, g
 const MARKER = '__HERMES_TEST_NO_RAW_TEXT_MARKER_xK9p2mN7vB__'
 
 async function runNoRawTextTests(): Promise<void> {
-  console.log('=== NoRawText test: verify raw user text is never persisted ===\n')
+  console.warn('=== NoRawText test: verify raw user text is never persisted ===\\n')
 
   // Test 1: Run guardTurn with marker string, then verify telemetry doesn't contain it
   console.log('Test 1: guardTurn with marker - telemetry scan')
@@ -25,10 +25,10 @@ async function runNoRawTextTests(): Promise<void> {
   try {
     // First call with marker - should pause
     await guardTurn('session-test-1', `User says: ${MARKER}`, { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 1000 })
-  } catch (e: any) {
-    // Expected to throw CarePause
-    if (!(e instanceof CarePause)) {
-      throw new Error(`Unexpected error type: ${e?.constructor?.name}`)
+  } catch (e: unknown) {
+    const err = e as Error
+    if (!(err instanceof CarePause)) {
+      throw new Error(`Unexpected error type: ${err?.constructor?.name}`)
     }
   }
 
@@ -91,9 +91,10 @@ async function runNoRawTextTests(): Promise<void> {
   try {
     await classifyTurn(`This contains ${MARKER} in the user text`, cfg)
     console.log('  PASS: classifyTurn sent sanitized content to judge (marker stripped or encoded)')
-  } catch (e: any) {
+  } catch (e: unknown) {
+    const err = e as Error
     // Could fail due to timeout or other errors, but the key is we intercepted above
-    console.log('  INFO: classifyTurn completed or failed (intercept verified above)')
+    console.warn('  INFO: classifyTurn completed or failed (intercept verified above)')
   }
 
   // Test 5: Verify resetTelemetry clears telemetry (no persistence between tests)

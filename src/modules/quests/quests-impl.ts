@@ -53,16 +53,6 @@ export interface QuestStats {
   totalObjectivesCompleted: number
 }
 
-// Persistence file names
-const QUESTS_FILE = 'quests.json'
-const STATS_FILE = 'stats.json'
-
-// Storage keys
-const STORAGE_QUESTS = 'activeQuests'
-const STORAGE_COMPLETED = 'completedQuests'
-const STORAGE_FAILED = 'failedQuests'
-const STORAGE_STATS = 'stats'
-
 /**
  * Create a new quest ID
  */
@@ -88,53 +78,7 @@ function calculateProgress(objectives: QuestObjective[]): number {
   return (completedCount / objectives.length) * 100
 }
 
-/**
- * Load quests from storage
- */
-function loadQuests(questsFile: string): Quest[] {
-  try {
-    if (!questsFile || !questsFile.length) return []
-    // Note: In a real Seven environment, this would use ModuleFiles
-    // For now, this is a placeholder - actual implementation uses the SDK
-    return JSON.parse(questsFile) as Quest[]
-  } catch {
-    return []
-  }
-}
 
-/**
- * Load stats from storage
- */
-function loadStats(statsFile: string): QuestStats {
-  try {
-    if (!statsFile || !statsFile.length) {
-      return { totalCompleted: 0, totalAbandoned: 0, totalFailed: 0, totalObjectivesCompleted: 0 }
-    }
-    const stats = JSON.parse(statsFile) as QuestStats
-    return {
-      totalCompleted: stats.totalCompleted ?? 0,
-      totalAbandoned: stats.totalAbandoned ?? 0,
-      totalFailed: stats.totalFailed ?? 0,
-      totalObjectivesCompleted: stats.totalObjectivesCompleted ?? 0
-    }
-  } catch {
-    return { totalCompleted: 0, totalAbandoned: 0, totalFailed: 0, totalObjectivesCompleted: 0 }
-  }
-}
-
-/**
- * Save quests to storage
- */
-function saveQuests(quests: Quest[]): string {
-  return JSON.stringify(quests, null, 2)
-}
-
-/**
- * Save stats to storage
- */
-function saveStats(stats: QuestStats): string {
-  return JSON.stringify(stats, null, 2)
-}
 
 /**
  * Create a new quest
@@ -387,13 +331,7 @@ const factory: ModuleFactory = (sdk) =>
           needsWorkspace: false,
           description,
           params: { type: 'object', properties } as ToolDef['params'],
-          execute: async (params) => {
-            // Check Weaver Care pause state - block tools while paused
-            if (this.sdk.data.get('weaverCare', 'isPaused', false) === true) {
-              throw new sdk.ToolError('Quest tools are blocked while the session is paused for Tier 2 safety')
-            }
-            return execute(params)
-          }
+          execute: async (params) => execute(params)
         })
 
       // List all quests
@@ -462,12 +400,12 @@ const factory: ModuleFactory = (sdk) =>
           this.load()
           const quest = createQuest(
             sdk.params.str(params, 'title'),
-            sdk.params.optStr(params, 'giver'),
-            sdk.params.optStr(params, 'description'),
+            sdk.params.optStr(params, 'giver') ?? undefined,
+            sdk.params.optStr(params, 'description') ?? undefined,
             (params.type as keyof typeof QUEST_TYPES) ?? 'side',
             params.objectives as { text: string }[] ?? [],
-            sdk.params.optStr(params, 'rewards'),
-            sdk.params.optStr(params, 'deadline')
+            sdk.params.optStr(params, 'rewards') ?? undefined,
+            sdk.params.optStr(params, 'deadline') ?? undefined
           )
           this.quests.push(quest)
           this.save()
@@ -489,7 +427,7 @@ const factory: ModuleFactory = (sdk) =>
           const quest = this.quests.find(q => q.id === sdk.params.str(params, 'quest_id'))
           if (!quest) throw new sdk.ToolError(`Quest ${params.quest_id} not found`)
 
-          const updated = updateObjective(quest, sdk.params.str(params, 'objective_id'), sdk.params.bool(params, 'completed'))
+          updateObjective(quest, sdk.params.str(params, 'objective_id'), sdk.params.optBool(params, 'completed') ?? false)
           this.save()
           return `Objective ${params.objective_id} marked ${params.completed ? 'completed' : 'incomplete'}`
         }

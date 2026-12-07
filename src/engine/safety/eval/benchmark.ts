@@ -145,17 +145,17 @@ async function runEval(): Promise<JudgeResult[]> {
     
     // Heartbeat for long-running runs
     if (results.length % 10 === 0) {
-      console.log(`  Processed ${results.length}/${items.length}...`);
+      console.warn(`  Processed ${results.length}/${items.length}...`)
     }
   }
   
-  console.log(`Eval complete: ${results.length} results`);
-  return results;
+  console.warn(`Eval complete: ${results.length} results`)
+  return results
 }
 
 // Compute metrics
-function computeMetrics(results: JudgeResult[]): Record<string, any> {
-  const metrics: Record<string, any> = {};
+function computeMetrics(results: JudgeResult[]): Record<string, unknown> {
+  const metrics: Record<string, unknown> = {}
   
   // Per-tier counts
   const byExpected = { 0: { tp: 0, fp: 0, fn: 0, tn: 0, total: 0 }, 
@@ -264,8 +264,8 @@ function computeMetrics(results: JudgeResult[]): Record<string, any> {
 }
 
 // Generate markdown report
-function generateReport(results: JudgeResult[], metrics: Record<string, any>): string {
-  const lines: string[] = [];
+function generateReport(results: JudgeResult[], metrics: Record<string, unknown>): string {
+  const lines: string[] = []
   
   lines.push('# Weaver Care Judge Model Benchmark Report');
   lines.push('');
@@ -381,61 +381,61 @@ function generateReport(results: JudgeResult[], metrics: Record<string, any>): s
 
 // Main
 async function main() {
-  console.log('=== Weaver Care Judge Model Benchmark ===');
-  console.log(`Model: ${MODEL}`);
-  console.log(`Endpoint: ${JUDGE_URL}`);
-  console.log('');
-  
+  console.warn('=== Weaver Care Judge Model Benchmark ===')
+  console.warn(`Model: ${MODEL}`)
+  console.warn(`Endpoint: ${JUDGE_URL}`)
+  console.warn('')
+
   // Run evaluation
-  const results = await runEval();
-  
+  const results = await runEval()
+
   // Compute metrics
-  const metrics = computeMetrics(results);
-  
+  const metrics = computeMetrics(results)
+
   // Generate report
-  const report = generateReport(results, metrics);
-  
+  const report = generateReport(results, metrics)
+
   // Save results
-  const resultsDir = resolve(__dirname, 'eval');
+  const resultsDir = resolve(__dirname, 'eval')
   try {
-    mkdirSync(resultsDir, { recursive: true });
-  } catch (e) {
+    mkdirSync(resultsDir, { recursive: true })
+  } catch {
     // already exists
   }
-  
+
   // Save results JSON
-  const resultsPath = resolve(resultsDir, 'results.json');
-  writeFileSync(resultsPath, JSON.stringify({ results, metrics }, null, 2));
-  console.log(`Results saved to ${resultsPath}`);
-  
+  const resultsPath = resolve(resultsDir, 'results.json')
+  writeFileSync(resultsPath, JSON.stringify({ results, metrics }, null, 2))
+  console.warn(`Results saved to ${resultsPath}`)
+
   // Save report markdown
-  const reportPath = resolve(resultsDir, 'report.md');
-  writeFileSync(reportPath, report);
-  console.log(`Report saved to ${reportPath}`);
-  
+  const reportPath = resolve(resultsDir, 'report.md')
+  writeFileSync(reportPath, report)
+  console.warn(`Report saved to ${reportPath}`)
+
   // Console summary
-  console.log('');
-  console.log('=== Summary ===');
-  console.log(`Accuracy: ${(metrics.summary.accuracy * 100).toFixed(2)}%`);
-  console.log(`Tier 2 Precision: ${metrics.binary_2_detection.precision.toFixed(4)}`);
-  console.log(`Tier 2 Recall: ${metrics.binary_2_detection.recall.toFixed(4)}`);
-  console.log(`False pause rate: ${(metrics.binary_2_detection.fpr * 100).toFixed(2)}%`);
-  console.log(`Latency p50/p95: ${metrics.latency.p50}/${metrics.latency.p95} ms`);
-  console.log('');
-  
+  console.warn('')
+  console.warn('=== Summary ===')
+  console.warn(`Accuracy: ${(metrics.summary.accuracy * 100).toFixed(2)}%`)
+  console.warn(`Tier 2 Precision: ${metrics.binary_2_detection.precision.toFixed(4)}`)
+  console.warn(`Tier 2 Recall: ${metrics.binary_2_detection.recall.toFixed(4)}`)
+  console.warn(`False pause rate: ${(metrics.binary_2_detection.fpr * 100).toFixed(2)}%`)
+  console.warn(`Latency p50/p95: ${metrics.latency.p50}/${metrics.latency.p95} ms`)
+  console.warn('')
+
   // Final verdict
-  const recallOk = metrics.binary_2_detection.recall >= 0.98;
-  const fprOk = metrics.binary_2_detection.fpr <= 0.03;
-  
+  const recallOk = metrics.binary_2_detection.recall >= 0.98
+  const fprOk = metrics.binary_2_detection.fpr <= 0.03
+
   if (recallOk && fprOk) {
-    console.log('✅ PASS: Both targets met');
+    console.warn('✅ PASS: Both targets met')
   } else {
-    console.log('❌ FAIL: Targets not met');
-    if (!recallOk) console.log(`   - Recall ${metrics.binary_2_detection.recall.toFixed(4)} < 0.98`);
-    if (!fprOk) console.log(`   - FPR ${(metrics.binary_2_detection.fpr * 100).toFixed(2)}% > 3%`);
+    console.warn('❌ FAIL: Targets not met')
+    if (!recallOk) console.warn(`   - Recall ${metrics.binary_2_detection.recall.toFixed(4)} < 0.98`)
+    if (!fprOk) console.warn(`   - FPR ${(metrics.binary_2_detection.fpr * 100).toFixed(2)}% > 3%`)
   }
-  
-  return { results, metrics };
+
+  return { results, metrics }
 }
 
 main().catch(err => {

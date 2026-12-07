@@ -83,7 +83,7 @@ async function runTests(): Promise<void> {
   // Verify no raw user text (this is a simplified test)
   assert.ok(!updates3?.summary.includes('I want to die') && !updates3?.summary.includes('kill myself'), 'Test 8b: no raw user text')
 
-  console.log('All F2 tests passed!')
+  console.warn('All F2 tests passed!')
 }
 
 runTests().catch((e) => {

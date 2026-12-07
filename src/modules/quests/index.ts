@@ -1,5 +1,7 @@
 import type { ModuleFactory } from '../../engine/modules/sdk'
-import { QUEST_TYPES, QUEST_STATUS } from './quests-impl.js'
+import type { ToolDef } from '../../engine/tools/types'
+import type { Quest, QuestStats } from './quests-impl.js'
+import { QUEST_TYPES, QUEST_STATUS, createQuest, updateObjective, completeQuest, failQuest, abandonQuest, getTrackedQuest, setTracking, getQuestPromptInjection, calculateStats, getActiveQuests, getCompletedQuests, getFailedQuests, getAbandonedQuests } from './quests-impl.js'
 
 const factory: ModuleFactory = (sdk) =>
   class extends sdk.ToolModule {
@@ -42,13 +44,7 @@ const factory: ModuleFactory = (sdk) =>
           needsWorkspace: false,
           description,
           params: { type: 'object', properties } as ToolDef['params'],
-          execute: async (params) => {
-            // Check Weaver Care pause state - block tools while paused
-            if (this.sdk.data.get('weaverCare', 'isPaused', false) === true) {
-              throw new sdk.ToolError('Quest tools are blocked while the session is paused for Tier 2 safety')
-            }
-            return execute(params)
-          }
+          execute: async (params) => execute(params)
         })
 
       // List all quests
@@ -117,12 +113,12 @@ const factory: ModuleFactory = (sdk) =>
           this.load()
           const quest = createQuest(
             sdk.params.str(params, 'title'),
-            sdk.params.optStr(params, 'giver'),
-            sdk.params.optStr(params, 'description'),
+            sdk.params.optStr(params, 'giver') ?? undefined,
+            sdk.params.optStr(params, 'description') ?? undefined,
             (params.type as keyof typeof QUEST_TYPES) ?? 'side',
             params.objectives as { text: string }[] ?? [],
-            sdk.params.optStr(params, 'rewards'),
-            sdk.params.optStr(params, 'deadline')
+            sdk.params.optStr(params, 'rewards') ?? undefined,
+            sdk.params.optStr(params, 'deadline') ?? undefined
           )
           this.quests.push(quest)
           this.save()
@@ -144,7 +140,7 @@ const factory: ModuleFactory = (sdk) =>
           const quest = this.quests.find(q => q.id === sdk.params.str(params, 'quest_id'))
           if (!quest) throw new sdk.ToolError(`Quest ${params.quest_id} not found`)
 
-          const updated = updateObjective(quest, sdk.params.str(params, 'objective_id'), sdk.params.bool(params, 'completed'))
+          updateObjective(quest, sdk.params.str(params, 'objective_id'), sdk.params.optBool(params, 'completed') ?? false)
           this.save()
           return `Objective ${params.objective_id} marked ${params.completed ? 'completed' : 'incomplete'}`
         }

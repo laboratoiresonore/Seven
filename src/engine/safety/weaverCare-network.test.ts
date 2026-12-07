@@ -48,7 +48,7 @@ function createMonitoredFetch(): typeof fetch {
 }
 
 async function runNetworkGateTests(): Promise<void> {
-  console.log('=== Network gate tests (intercepted fetch) ===')
+  console.warn('=== Network gate tests (intercepted fetch) ===')
 
   // Reset state
   clearAllGoalUpdates()
@@ -165,7 +165,7 @@ async function runNetworkGateTests(): Promise<void> {
     }
   }
 
-  console.log('\n=== Network gate tests complete! ===')
+  console.warn('\\n=== Network gate tests complete! ===')
 }
 
 runNetworkGateTests().catch((e) => {

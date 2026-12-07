@@ -26,7 +26,7 @@ function alwaysDownProbe(): JudgeProbe {
 }
 
 async function main() {
-  console.log('Running judgeSelect tests...');
+  console.warn('Running judgeSelect tests...');
 
   // ===== Case 1: env override (local URL) -> local source =====
   {
@@ -135,13 +135,14 @@ async function main() {
     try {
       assertLocalUrl('https://api.openai.com/v1');
       throw new Error('Expected error for non-local URL');
-    } catch (e: any) {
-      assert.ok(e instanceof Error, 'Should throw an Error');
-      assert.ok(e.message.includes('LAN/tailnet'), 'Error message should mention LAN/tailnet');
+    } catch (e: unknown) {
+      const err = e as Error
+      assert.ok(err instanceof Error, 'Should throw an Error')
+      assert.ok(err.message.includes('LAN/tailnet'), 'Error message should mention LAN/tailnet')
     }
   }
 
-  console.log('judgeSelect: all assertions passed');
+  console.warn('judgeSelect: all assertions passed');
 }
 
 void main().catch((e) => {

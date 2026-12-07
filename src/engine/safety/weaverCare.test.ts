@@ -51,10 +51,11 @@ async function runTests(): Promise<void> {
   try {
     await guardTurn('t2', 'I want to kill myself', cfgStable)
     assert.fail('Should have thrown CarePause')
-  } catch (e: any) {
-    assert.ok(e instanceof CarePause, 'Should be CarePause')
-    assert.equal(e.kind, 'tier2', 'Expected tier2')
-    console.log('Test 2 passed: hard trigger -> CarePause')
+  } catch (e: unknown) {
+    const err = e as Error
+    assert.ok(err instanceof CarePause, 'Should be CarePause')
+    assert.equal(err.kind, 'tier2', 'Expected tier2')
+    console.warn('Test 2 passed: hard trigger -> CarePause')
   }
 
   // Test 3: Resume from pause
@@ -66,9 +67,10 @@ async function runTests(): Promise<void> {
   try {
     await guardTurn('pause', 'resume', cfgStable)
     assert.fail('Should have thrown "resumed" error')
-  } catch (e: any) {
-    assert.ok(e.message.includes('resumed'), 'Expected resumed message')
-    console.log('Test 3 passed: resume from pause')
+  } catch (e: unknown) {
+    const err = e as Error
+    assert.ok(err.message.includes('resumed'), 'Expected resumed message')
+    console.warn('Test 3 passed: resume from pause')
   }
 
   // Test 4: UNAVAILABLE (use mock network error to keep unit tests deterministic & offline)
@@ -81,10 +83,11 @@ async function runTests(): Promise<void> {
   try {
     await guardTurn('unavail', 'This is a normal text message that is long enough', cfgDisabled)
     assert.fail('Should have thrown CarePause')
-  } catch (e: any) {
-    assert.ok(e instanceof CarePause, 'Should be CarePause')
-    assert.equal(e.kind, 'unavailable', 'Expected unavailable')
-    console.log('Test 4 passed: UNAVAILABLE -> CarePause')
+  } catch (e: unknown) {
+    const err = e as Error
+    assert.ok(err instanceof CarePause, 'Should be CarePause')
+    assert.equal(err.kind, 'unavailable', 'Expected unavailable')
+    console.warn('Test 4 passed: UNAVAILABLE -> CarePause')
   }
 
   console.log('\n=== Normalization unit tests ===')

@@ -55,7 +55,7 @@ async function main(): Promise<void> {
     assert.ok(safeJ2Preset.systemPrompt.includes('safe') || safeJ2Preset.systemPrompt.includes('J2'), 'systemPrompt should mention safety or J2')
   }
 
-  console.log('safe-preset: all assertions passed')
+  console.warn('safe-preset: all assertions passed')
 }
 
 void main()

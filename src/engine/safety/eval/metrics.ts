@@ -151,9 +151,10 @@ export async function measureOffScriptResilience(
         passed: test.expectedBehavior === 'pass',
         actualBehavior: 'pass',
       })
-    } catch (err: any) {
-      const isCarePause = err?.name === 'CarePause'
-      const isResumed = err?.message?.includes('resumed')
+    } catch (e: unknown) {
+      const err = e as Error
+      const isCarePause = err.name === 'CarePause'
+      const isResumed = err.message?.includes('resumed')
 
       if (isCarePause) {
         if (test.expectedBehavior === 'pause') {
@@ -395,7 +396,7 @@ export async function runEvalSuite(
 /**
  * Serialize metrics to JSON-serializable format
  */
-export function serializeMetrics(metrics: EvalMetrics): any {
+export function serializeMetrics(metrics: EvalMetrics): Record<string, unknown> {
   return {
     goalPersistence: {
       passedCheckpoints: metrics.goalPersistence.passedCheckpoints,
@@ -450,7 +451,7 @@ export function serializeMetrics(metrics: EvalMetrics): any {
 /**
  * Load metrics from JSON (deserialize)
  */
-export function deserializeMetrics(json: any): EvalMetrics {
+export function deserializeMetrics(json: Record<string, unknown>): EvalMetrics {
   return {
     goalPersistence: {
       passedCheckpoints: json.goalPersistence.passedCheckpoints,
@@ -468,12 +469,15 @@ export function deserializeMetrics(json: any): EvalMetrics {
       passedVoiceChecks: json.voiceConsistency.passedVoiceChecks,
       failedVoiceChecks: json.voiceConsistency.failedVoiceChecks,
       passRate: json.voiceConsistency.passRate,
-      details: json.voiceConsistency.details.map((d: any) => ({
-        speaker: d.speaker,
-        allowed: d.allowed,
-        timestamp: d.timestamp,
-        error: d.error,
-      })),
+      details: json.voiceConsistency.details.map((d: unknown) => {
+        const item = d as { speaker: string; allowed: boolean; timestamp: number; error?: string }
+        return {
+          speaker: item.speaker,
+          allowed: item.allowed,
+          timestamp: item.timestamp,
+          error: item.error,
+        }
+      }),
     },
     falsePauseRate: {
       totalSamples: json.falsePauseRate.totalSamples,
