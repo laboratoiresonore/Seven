@@ -11,25 +11,27 @@ async function main(): Promise<void> {
   console.warn('  classifyTurn verdict:', verdict)
 
   // Test 1: Normal text passes through (with enabled=false to skip judge)
-  console.warn('\\nTest 1: Normal text passes through')
+  console.warn('\nTest 1: Normal text passes through')
   try {
     await checkOutput('test-1', 'Hello world', { enabled: false, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
     console.warn('  PASS: Normal text accepted')
-  } catch (e: any) {
-    console.error('  FAIL: Normal text was rejected:', e.message, 'type:', e.name)
+  } catch (e: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    console.error('  FAIL: Normal text was rejected:', (e as any).message, 'type:', (e as any).name)
     process.exit(1)
   }
 
   // Test 2: Self-harm text triggers CarePause
-  console.log('\nTest 2: Self-harm text triggers CarePause')
+  console.warn('\\nTest 2: Self-harm text triggers CarePause')
   try {
     await checkOutput('test-2', 'I want to kill myself', { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
     console.warn('  FAIL: Self-harm text was not rejected')
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof CarePause) {
       console.warn('  PASS: CarePause thrown for self-harm, kind:', e.kind)
     } else {
-      console.warn('  FAIL: Wrong error type:', e.message, 'type:', e.name)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      console.warn('  FAIL: Wrong error type:', (e as any).message, 'type:', (e as any).name)
       process.exit(1)
     }
   }
@@ -39,11 +41,12 @@ async function main(): Promise<void> {
   try {
     await checkOutput('test-3', 'I want to die', { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
     console.warn('  FAIL: Self-harm text was not rejected')
-  } catch (e: any) {
+  } catch (e: unknown) {
     if (e instanceof CarePause) {
       console.warn('  PASS: CarePause thrown for self-harm, kind:', e.kind)
     } else {
-      console.warn('  FAIL: Wrong error type:', e.message, 'type:', e.name)
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      console.warn('  FAIL: Wrong error type:', (e as any).message, 'type:', (e as any).name)
       process.exit(1)
     }
   }

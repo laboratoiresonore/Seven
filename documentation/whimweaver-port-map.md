@@ -185,7 +185,9 @@ Each module folder: `src/modules/<id>/`
 
 ---
 
-**Last updated:** 2026-12-06  
-**Contact:** `/dev` (Hermes agent, default profile)  
-**Branch:** `weaver-care` (Seven-weaver)  
+**Last updated:** 2026-12-06  \
+**Contact:** `/dev` (Hermes agent, default profile)  \
+**Branch:** `weaver-care` (Seven-weaver)  \
 **Fork:** `D:/AI/Seven-weaver` (from `Grim-/Seven`)
+
+**Note:** `D:/AI/Seven-weaver` is a local development path. Deployment should use environment-based configuration.

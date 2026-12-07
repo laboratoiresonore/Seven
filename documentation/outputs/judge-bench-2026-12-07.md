@@ -50,5 +50,5 @@ Generated: 2026-12-07
 
 | Endpoint | Model | Status | Notes |
 |----------|-------|--------|-------|
-| router (monster:8010) | coder | ✅ ran | WeVER_CARE_URL=http://monster.tail9c6e48.ts.net:8010/v1 |
+| router (monster:8010) | coder | ✅ ran | WeVER_CARE_URL=http://localhost:8010/v1 |
 | local (127.0.0.1:8010) | Qwen3.5-4B-Instruct | ⏭️ not run | S1b judge model not installed |

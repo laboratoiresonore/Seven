@@ -121,7 +121,7 @@ async function main() {
     assert.strictEqual(isLocalUrl('http://192.168.1.100:8010/v1'), true, '192.168.x.x should be local (LAN)');
     assert.strictEqual(isLocalUrl('http://10.0.0.1:8010/v1'), true, '10.x.x.x should be local');
     assert.strictEqual(isLocalUrl('http://172.16.0.1:8010/v1'), true, '172.16.x.x should be local');
-    assert.strictEqual(isLocalUrl('http://100.64.0.1:8010/v1'), true, '100.64.x.x should be local');
+    assert.strictEqual(isLocalUrl('http://100.64.0.1:8010/v1'), true, '100.64.x.x should be local (Tailscale 100.x.x.x range)');
     assert.strictEqual(isLocalUrl('http://example.local:8010/v1'), true, '*.local should be local');
     assert.strictEqual(isLocalUrl('http://server.ts.net:8010/v1'), true, '*.ts.net should be local');
     assert.strictEqual(isLocalUrl('http://server.lan:8010/v1'), true, '*.lan should be local');

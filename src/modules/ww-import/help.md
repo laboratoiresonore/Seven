@@ -20,8 +20,8 @@ Remove all imported files.
 ## Examples
 
 ```
-> ww-import import-character C:/Users/legui/SillyTavern/data/77/characters/AvrilLavigne.png
-> ww-import import-scenario D:/AI/whimweaver-scenarios/SummerFest.json
+> ww-import import-character /path/to/SillyTavern/characters/AvrilLavigne.png
+> ww-import import-scenario /path/to/whimweaver-scenarios/SummerFest.json
 > ww-import list-imports
 ```
 

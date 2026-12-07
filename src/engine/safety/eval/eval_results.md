@@ -1,6 +1,6 @@
 # Weaver Care Evaluation Report
 
-Endpoint: `http://monster.tail9c6e48.ts.net:8010/v1` | Model: `coder`
+| Endpoint: `http://localhost:8010/v1` | Model: `coder` |
 
 ## Tune Split
 ```

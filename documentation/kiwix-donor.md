@@ -137,6 +137,8 @@ src/modules/kiwix/manager.ts(103,11): error TS6133: 'lastEmit' is declared but i
 
 **Note:** Many errors are unused imports/variables or missing type imports that will resolve once the files are moved into the Collapse Protocol project structure. The `TS2307` errors indicate module paths that are correct in Seven-weaver but may need adjustment relative to the new repo layout.
 
+| **Note:** These are local development paths for the donor repo. Deployment environments should use environment-based configuration or relative paths.
+
 ---
 
 ## Checklist for Collapse Protocol N1 worker
