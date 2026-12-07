@@ -1,0 +1,15 @@
+{
+  "id": "effects-status",
+  "name": "Status Effects",
+  "description": "Track temporary character status effects (intoxication, fatigue, fear, inspired, custom) with intensity and turn-based expiry. Generalised from the WhimWeaver intoxication system.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "needsWorkspace": false,
+  "permission": "none",
+  "toolPermissions": {
+    "apply_effect": "none",
+    "tick_effects": "none",
+    "list_effects": "none",
+    "clear_effect": "none"
+  }
+}
