@@ -1,6 +1,6 @@
 import type { ModuleFactory } from '../../engine/modules/sdk'
 import type { ToolDef } from '../../engine/tools/types'
-import { weaverCare } from '../../engine/safety/weaverCare'
+import { isPaused } from '../../engine/safety/weaverCare'
 
 // Tension levels
 const TENSION_MIN = 0
@@ -8,21 +8,32 @@ const TENSION_MAX = 10
 
 // Scene phases
 const PHASES = {
-  INTRO: 'intro',       // establish characters, setting, initial tension (tension 0-3)
-  RISING: 'rising',     // complications, rising stakes (tension 3-6)
-  CLIMAX: 'climax',     // turning point, high intensity (tension 6-8)
-  FALLING: 'falling',   // aftermath, resolution (tension 8-10)
-  RESOLUTION: 'resolution' // conclusion, new status quo (tension 10)
+  INTRO: 'intro',
+  RISING: 'rising',
+  CLIMAX: 'climax',
+  FALLING: 'falling',
+  RESOLUTION: 'resolution'
 } as const
 
-type ScenePhase = keyof typeof PHASES
+type ScenePhase = (typeof PHASES)[keyof typeof PHASES]
+const PHASE_LIST: ScenePhase[] = Object.values(PHASES)
+
+// Structured beat signals (labels only; no raw text is stored)
+const BEAT_KINDS = ['conflict', 'revelation', 'sacrifice', 'reversal', 'respite', 'bonding', 'discovery', 'other'] as const
+type BeatKind = (typeof BEAT_KINDS)[number]
+function isBeatKind(v: string): v is BeatKind {
+  return (BEAT_KINDS as readonly string[]).includes(v)
+}
+function isPhase(v: string): v is ScenePhase {
+  return (PHASE_LIST as readonly string[]).includes(v)
+}
 
 // Scene state
 interface SceneState {
   phase: ScenePhase
   tension: number
   beats: number
-  lastBeat?: string
+  lastBeat?: BeatKind
 }
 
 // Tension curve
@@ -39,14 +50,12 @@ interface StoryState {
 }
 
 // Default state
-const DEFAULT_STATE: StoryState = {
-  currentScene: {
-    phase: PHASES.INTRO,
-    tension: 0,
-    beats: 0
-  },
-  tensionCurve: { points: [], lastUpdate: new Date().toISOString() },
-  sceneCount: 0
+function defaultState(): StoryState {
+  return {
+    currentScene: { phase: PHASES.INTRO, tension: 0, beats: 0 },
+    tensionCurve: { points: [], lastUpdate: new Date().toISOString() },
+    sceneCount: 0
+  }
 }
 
 // Persisted state file
@@ -61,17 +70,17 @@ function saveState(files: { writeText: (name: string, text: string) => void }, s
 function loadState(files: { exists: (name: string) => boolean; readText: (name: string) => string }): StoryState {
   try {
     if (!files.exists(STORAGE_FILE)) {
-      return DEFAULT_STATE
+      return defaultState()
     }
     const raw = files.readText(STORAGE_FILE)
     const parsed = JSON.parse(raw) as StoryState
     // Validate structure
     if (!parsed.currentScene || !parsed.tensionCurve || !Array.isArray(parsed.tensionCurve.points)) {
-      return DEFAULT_STATE
+      return defaultState()
     }
     return parsed
   } catch {
-    return DEFAULT_STATE
+    return defaultState()
   }
 }
 
@@ -85,12 +94,20 @@ function getPhase(tension: number): ScenePhase {
   if (tension <= 3) return PHASES.INTRO
   if (tension <= 6) return PHASES.RISING
   if (tension <= 8) return PHASES.CLIMAX
-  if (tension <= 10) return PHASES.FALLING
-  return PHASES.RESOLUTION
+  return PHASES.FALLING
 }
 
+const CALM_BEATS = [
+  'Slow the pace: a quiet moment between characters',
+  'Let a character rest or reflect',
+  'Offer a gentle, low-stakes choice',
+  'Shift to warmth, humour or a small discovery'
+]
+const CALM_COMPLICATIONS = ['A small, harmless surprise', 'A friendly interruption', 'A puzzle with no danger']
+
 // Helper: suggest next beat based on phase
-function suggestNextBeat(phase: ScenePhase, tension: number): string {
+function suggestNextBeat(phase: ScenePhase, pick: number, careTier: number): string {
+  if (careTier >= 1) return CALM_BEATS[pick % CALM_BEATS.length]
   const beats: Record<ScenePhase, string[]> = {
     intro: [
       'Introduce a minor complication or hint of trouble',
@@ -125,12 +142,20 @@ function suggestNextBeat(phase: ScenePhase, tension: number): string {
   }
 
   const options = beats[phase]
-  return options[Math.floor(Math.random() * options.length)]
+  return options[pick % options.length]
+}
+
+const CARE_PROP = {
+  care_tier: { type: 'number', minimum: 0, maximum: 2, description: 'Current Weaver Care tier; >=1 yields only calm, non-escalating suggestions' }
+}
+function careTierOf(params: Record<string, unknown>): number {
+  const n = Number(params.care_tier)
+  return Number.isFinite(n) ? n : 0
 }
 
 const factory: ModuleFactory = (sdk) =>
   class extends sdk.ToolModule {
-    private state: StoryState = DEFAULT_STATE
+    private state: StoryState = defaultState()
 
     async init(): Promise<void> {
       this.state = loadState(this.files)
@@ -145,9 +170,9 @@ const factory: ModuleFactory = (sdk) =>
           needsWorkspace: false,
           description,
           params: { type: 'object', properties } as ToolDef['params'],
-          execute: async (params) => {
+          execute: async (params, ctx) => {
             // Weaver Care check: block if paused
-            if (weaverCare.isPaused()) {
+            if (isPaused(ctx.sessionId)) {
               throw new sdk.ToolError('Director tools are disabled while Weaver Care is paused')
             }
             return execute(params)
@@ -217,13 +242,14 @@ const factory: ModuleFactory = (sdk) =>
       // Record a scene beat
       add(
         'director_record_beat',
-        'Record a significant story beat and optionally advance tension',
+        'Record a story beat as a structured signal (kind label + tension delta); free text is never stored',
         {
-          beat: { type: 'string', description: 'Description of the scene beat' },
+          kind: { type: 'string', enum: [...BEAT_KINDS], description: 'Beat kind label' },
           tension_delta: { type: 'number', description: 'Optional tension change (default: +0)' }
         },
         (params) => {
-          const beat = String(params.beat)
+          const kindRaw = String(params.kind ?? 'other')
+          const beat: BeatKind = isBeatKind(kindRaw) ? kindRaw : 'other'
           const tensionDelta = Number(params.tension_delta) || 0
 
           this.state.currentScene.beats += 1
@@ -262,11 +288,11 @@ const factory: ModuleFactory = (sdk) =>
       add(
         'director_get_phase',
         'Get the current scene phase and phase-appropriate suggestions',
-        {},
-        () => {
+        CARE_PROP,
+        (params) => {
           const phase = this.state.currentScene.phase
           const tension = this.state.currentScene.tension
-          const suggestion = suggestNextBeat(phase, tension)
+          const suggestion = suggestNextBeat(phase, this.state.currentScene.beats + this.state.sceneCount, careTierOf(params))
 
           return `Phase: ${phase.toUpperCase()}\nTension: ${tension}/10\nSuggestion: ${suggestion}`
         }
@@ -295,11 +321,11 @@ const factory: ModuleFactory = (sdk) =>
       add(
         'director_suggest_beat',
         'Get a suggestion for the next story beat based on current phase',
-        {},
-        () => {
+        CARE_PROP,
+        (params) => {
           const phase = this.state.currentScene.phase
           const tension = this.state.currentScene.tension
-          const suggestion = suggestNextBeat(phase, tension)
+          const suggestion = suggestNextBeat(phase, this.state.currentScene.beats + this.state.sceneCount, careTierOf(params))
 
           return `For ${phase.toUpperCase()} phase (tension ${tension}/10):\n${suggestion}`
         }
@@ -309,8 +335,8 @@ const factory: ModuleFactory = (sdk) =>
       add(
         'director_suggest_complication',
         'Get a complication suggestion based on tension level and phase',
-        {},
-        () => {
+        CARE_PROP,
+        (params) => {
           const phase = this.state.currentScene.phase
           const tension = this.state.currentScene.tension
 
@@ -325,7 +351,8 @@ const factory: ModuleFactory = (sdk) =>
           const tier = tiers.find(t => tension >= t.min && tension <= t.max)
           const suggestions = tier ? tier.suggestions : ['Something unexpected happens']
 
-          const complication = suggestions[Math.floor(Math.random() * suggestions.length)]
+          const pool = careTierOf(params) >= 1 ? CALM_COMPLICATIONS : suggestions
+          const complication = pool[(this.state.currentScene.beats + this.state.sceneCount) % pool.length]
 
           return `At tension ${tension}/10 (${phase.toUpperCase()}):\n${complication}`
         }
@@ -338,13 +365,13 @@ const factory: ModuleFactory = (sdk) =>
         'director_new_scene',
         'Start a new scene, optionally specifying phase and tension',
         {
-          phase: { type: 'string', enum: Object.keys(PHASES), description: 'Starting phase (optional)' },
+          phase: { type: 'string', enum: PHASE_LIST, description: 'Starting phase (optional)' },
           tension: { type: 'number', minimum: 0, maximum: 10, description: 'Starting tension (optional, default: 0)' }
         },
         (params) => {
           this.state.sceneCount += 1
 
-          const startingPhase = params.phase ? String(params.phase).toLowerCase() as ScenePhase : PHASES.INTRO
+          const startingPhase = (() => { const p = String(params.phase ?? '').toLowerCase(); return isPhase(p) ? p : PHASES.INTRO })()
           const startingTension = params.tension !== undefined ? Number(params.tension) : 0
 
           this.state.currentScene = {
@@ -375,7 +402,7 @@ const factory: ModuleFactory = (sdk) =>
         'Reset all director state (for testing or fresh start)',
         {},
         () => {
-          this.state = DEFAULT_STATE
+          this.state = defaultState()
           saveState(this.files, this.state)
           return 'Director state reset to default'
         }
