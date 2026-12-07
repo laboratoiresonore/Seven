@@ -1,0 +1,9 @@
+{
+  "id": "renown",
+  "name": "Renown",
+  "description": "Reputation per faction/place, renown tiers, earned titles, optional deity favour track",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Claude Sonnet (port of WhimWeaver legend-reputation + deity-activity + divine-attunement)",
+  "requires": []
+}
