@@ -5,9 +5,11 @@
  * - Only triggers once per focus (debounced)
  */
 
-import { ipcRenderer } from 'electron'
 import { type SevenApi } from '@shared/protocol'
 
+// 'open-steam-keyboard' is served by an extra main handler that is not in MainRequests,
+// so call it through a loosely-typed view of the bridge.
+type LooseMainBridge = { main(name: string, params?: unknown): Promise<unknown> }
 declare const window: Window & { seven: SevenApi }
 
 /**
@@ -37,7 +39,8 @@ export async function openSteamKeyboard(): Promise<void> {
     return
   }
   try {
-    await window.seven.main('open-steam-keyboard')
+    const bridge: LooseMainBridge = window.seven as unknown as LooseMainBridge
+    await bridge.main('open-steam-keyboard', undefined)
   } catch (err) {
     // Fail closed - no keyboard is better than crashing
     console.warn('Failed to open Steam keyboard:', err)
@@ -73,16 +76,6 @@ export function registerTextInputFocus(elementId: string, onFocused?: () => void
  * Call once on app startup
  */
 export function initDeckKeyboard(): void {
-  // Register for common text input patterns
-  const commonSelectors = [
-    'input[type="text"]',
-    'input[type="search"]',
-    'input[type="email"]',
-    'input[type="password"]',
-    'textarea',
-    '[contenteditable="true"]',
-  ].join(', ')
-
   const focusHandler = (e: FocusEvent) => {
     const target = e.target as HTMLElement | null
     if (!target || !target.id) return
