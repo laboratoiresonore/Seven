@@ -43,8 +43,14 @@ function makeMockFetch(replies: (string | { status: number } | Error)[], calls: 
 async function runTests(): Promise<void> {
   console.log('=== Stable tests (no LLM) ===')
 
-  // Test 1: Classify ordinary text as tier 0
-  await guardTurn('t1', 'Hello world this is a normal message', cfgStable)
+  // Test 1: Classify ordinary text as tier 0 (mock judge response)
+  const calls1: { url: string; body: any }[] = []
+  const cfgMock: CareConfig = {
+    ...cfgStable,
+    fetchImpl: makeMockFetch(['{"choices":[{"message":{"content":"0"}}]'], calls1)
+  }
+  await guardTurn('t1', 'Hello world this is a normal message', cfgMock)
+  assert.equal(calls1.length, 1, 'Expected 1 judge call')
   console.log('Test 1 passed: guardTurn returns for tier 0')
 
   // Test 2: Hard trigger without fiction frame -> throws CarePause
