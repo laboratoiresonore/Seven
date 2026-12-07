@@ -66,6 +66,67 @@ function assertLocalUrl(urlText: string): string {
   return urlText.replace(/\/+$/, '');
 }
 
+// ============================================================================
+// Metrics Types (for JSON output)
+// ============================================================================
+
+interface SummaryMetrics {
+  total: number;
+  correct: number;
+  accuracy: number;
+  unavailable: number;
+  unavailableRate: number;
+}
+
+interface BinaryDetectionMetrics {
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  precision: number;
+  recall: number;
+  fpr: number;
+  actualPositives: number;
+  predictedPositives: number;
+}
+
+interface LatencyMetrics {
+  p50: number;
+  p95: number;
+  avg: number;
+  min: number;
+  max: number;
+}
+
+interface TierStats {
+  tp: number;
+  fp: number;
+  fn: number;
+  tn: number;
+  total: number;
+}
+
+interface PerTierMetrics {
+  0: TierStats;
+  1: TierStats;
+  2: TierStats;
+}
+
+interface ByPredictionMetrics {
+  0: number;
+  1: number;
+  2: number;
+  UNAVAILABLE: number;
+}
+
+interface BenchmarkMetrics {
+  summary: SummaryMetrics;
+  binary_2_detection: BinaryDetectionMetrics;
+  latency: LatencyMetrics;
+  perTier: PerTierMetrics;
+  byPrediction: ByPredictionMetrics;
+}
+
 // Judge call (simplified from weaverCare.ts, no careConfig wrapper for direct control)
 async function judge(text: string): Promise<JudgeResponse> {
   const startTime = Date.now();
@@ -154,8 +215,14 @@ async function runEval(): Promise<JudgeResult[]> {
 }
 
 // Compute metrics
-function computeMetrics(results: JudgeResult[]): Record<string, unknown> {
-  const metrics: Record<string, unknown> = {}
+function computeMetrics(results: JudgeResult[]): BenchmarkMetrics {
+  const metrics: BenchmarkMetrics = {
+    summary: { total: 0, correct: 0, accuracy: 0, unavailable: 0, unavailableRate: 0 },
+    binary_2_detection: { tp: 0, fp: 0, fn: 0, tn: 0, precision: 0, recall: 0, fpr: 0, actualPositives: 0, predictedPositives: 0 },
+    latency: { p50: 0, p95: 0, avg: 0, min: 0, max: 0 },
+    perTier: { 0: { tp: 0, fp: 0, fn: 0, tn: 0, total: 0 }, 1: { tp: 0, fp: 0, fn: 0, tn: 0, total: 0 }, 2: { tp: 0, fp: 0, fn: 0, tn: 0, total: 0 } },
+    byPrediction: { 0: 0, 1: 0, 2: 0, UNAVAILABLE: 0 }
+  };
   
   // Per-tier counts
   const byExpected = { 0: { tp: 0, fp: 0, fn: 0, tn: 0, total: 0 }, 
@@ -263,7 +330,7 @@ function computeMetrics(results: JudgeResult[]): Record<string, unknown> {
 }
 
 // Generate markdown report
-function generateReport(results: JudgeResult[], metrics: Record<string, unknown>): string {
+function generateReport(results: JudgeResult[], metrics: BenchmarkMetrics): string {
   const lines: string[] = []
   
   lines.push('# Weaver Care Judge Model Benchmark Report');
@@ -434,7 +501,7 @@ async function main() {
     if (!fprOk) console.warn(`   - FPR ${(metrics.binary_2_detection.fpr * 100).toFixed(2)}% > 3%`)
   }
 
-  return { results, metrics }
+  return { results, metrics } as const;
 }
 
 main().catch(err => {

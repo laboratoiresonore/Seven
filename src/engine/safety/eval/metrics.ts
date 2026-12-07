@@ -448,10 +448,44 @@ export function serializeMetrics(metrics: EvalMetrics): Record<string, unknown> 
   }
 }
 
+export interface DeserializedMetrics {
+  goalPersistence: {
+    passedCheckpoints: number;
+    failedCheckpoints: number;
+    passRate: number;
+    details: Record<string, CheckpointResult>;
+  };
+  offScriptResilience: {
+    passedTests: number;
+    failedTests: number;
+    passRate: number;
+    details: string[];
+  };
+  voiceConsistency: {
+    passedVoiceChecks: number;
+    failedVoiceChecks: number;
+    passRate: number;
+    details: Array<{ speaker: string; allowed: boolean; timestamp: number; error?: string }>;
+  };
+  falsePauseRate: {
+    totalSamples: number;
+    falsePauses: number;
+    falsePauseRate: number;
+    fpr: number;
+  };
+  summary: {
+    overallPassRate: number;
+    totalTests: number;
+    totalPassed: number;
+    totalFailed: number;
+    notes: string[];
+  };
+}
+
 /**
  * Load metrics from JSON (deserialize)
  */
-export function deserializeMetrics(json: Record<string, unknown>): EvalMetrics {
+export function deserializeMetrics(json: DeserializedMetrics): EvalMetrics {
   return {
     goalPersistence: {
       passedCheckpoints: json.goalPersistence.passedCheckpoints,
