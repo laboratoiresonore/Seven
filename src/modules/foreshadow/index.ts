@@ -1,6 +1,6 @@
 import type { ModuleFactory } from '../../engine/modules/sdk'
 import type { ToolDef } from '../../engine/tools/types'
-import { readJson, writeJson } from '../../engine/util/fs'
+import { writeJson } from '../../engine/util/fs'
 import { dataRoot } from '../../engine/util/paths'
 import { isPaused } from '../../engine/safety/weaverCare'
 import fs from 'node:fs'

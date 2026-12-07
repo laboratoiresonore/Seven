@@ -5,6 +5,7 @@
  * from story, cards, or other game events without requiring a chat prompt.
  */
 
+import type { ComponentType } from 'react'
 import type { GameExecutionContext } from './types'
 
 export interface TriggerActionHandler<P = Record<string, unknown>> {
@@ -24,7 +25,7 @@ export interface TriggerActionHandler<P = Record<string, unknown>> {
    * UI Editor component rendered inside the Trigger Action editor.
    * MUST use Seven UI components (Field, Input, Segmented, etc.).
    */
-  Editor?: React.ComponentType<{
+  Editor?: ComponentType<{
     params: P
     onChange: (next: P) => void
   }>

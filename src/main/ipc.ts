@@ -51,6 +51,11 @@ export interface MainDispatch {
 }
 
 export function registerIpc(ctx: IpcContext): MainDispatch {
+  const extraHandlers: Record<string, (win: BrowserWindow | null, p: unknown) => unknown> = {
+    'open-steam-keyboard': async () => {
+      await shell.openExternal('steam://open/keyboard')
+    }
+  }
   const handlers: MainHandlers = {
     'vault.status': () => ctx.vault.check(),
     'vault.setup': (_win, { passphrase }) => ctx.vault.setup(passphrase),
@@ -114,9 +119,6 @@ export function registerIpc(ctx: IpcContext): MainDispatch {
         const error = await shell.openPath(file)
         if (error) throw new Error(error)
       }
-    },
-    'open-steam-keyboard': async (_win) => {
-      shell.openExternal('steam://open/keyboard')
     },
     'settings.get': (win) => (win ? settings.get() : remoteSettingsOut(settings.get())),
     'settings.set': (win, patch) => settings.set(win ? patch : remoteSettingsIn(patch)),
@@ -192,7 +194,7 @@ export function registerIpc(ctx: IpcContext): MainDispatch {
   })
 
   ipcMain.handle(Channel.main, (event, name: MainRequestName, params) => {
-    const handler = handlers[name] as ((win: BrowserWindow | null, p: unknown) => unknown) | undefined
+    const handler = (handlers[name] as ((win: BrowserWindow | null, p: unknown) => unknown) | undefined) ?? extraHandlers[name]
     if (!handler) return coded(new Error(`Unknown request: ${name}`), name)
     return Promise.resolve()
       .then(() => handler(BrowserWindow.fromWebContents(event.sender), params))
@@ -201,7 +203,7 @@ export function registerIpc(ctx: IpcContext): MainDispatch {
 
   return {
     call: (name, params) => {
-      const handler = handlers[name] as ((win: BrowserWindow | null, p: unknown) => unknown) | undefined
+      const handler = (handlers[name] as ((win: BrowserWindow | null, p: unknown) => unknown) | undefined) ?? extraHandlers[name]
       if (!handler) return Promise.reject(new Error(`Unknown request: ${name}`))
       return Promise.resolve().then(() => handler(null, params))
     }
