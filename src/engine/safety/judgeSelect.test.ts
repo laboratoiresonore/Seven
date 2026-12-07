@@ -14,15 +14,6 @@ import {
   assertLocalUrl
 } from './judgeSelect.js'
 
-// NodeJS type is needed for env as NodeJS.ProcessEnv
-// eslint-disable-next-line @typescript-eslint/no-namespace
-declare namespace NodeJS {
-  interface ProcessEnv {
-    WEAVER_CARE_URL?: string
-    WEAVER_CARE_MODEL?: string
-  }
-}
-
 
 // Helper to create probe that always returns true
 function alwaysUpProbe(): JudgeProbe {
@@ -43,7 +34,7 @@ async function main() {
       WEAVER_CARE_URL: 'http://127.0.0.1:8010/v1',
       WEAVER_CARE_MODEL: 'test-model'
     };
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
     assert.strictEqual(result.source, 'local', 'Case 1: env override with local URL should return local source');
     assert.strictEqual(result.baseUrl, 'http://127.0.0.1:8010/v1', 'Case 1: URL should be clean (no trailing slashes)');
     assert.strictEqual(result.model, 'test-model', 'Case 1: model should come from env');
@@ -55,14 +46,14 @@ async function main() {
       WEAVER_CARE_URL: 'https://api.openai.com/v1',
       WEAVER_CARE_MODEL: 'test-model'
     };
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
     assert.strictEqual(result.source, 'none', 'Case 2: non-local URL should fall through to none');
   }
 
   // ===== Case 3: local up (no env) -> local source =====
   {
     const env = {};
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysUpProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysUpProbe());
     assert.strictEqual(result.source, 'local', 'Case 3: local up with no env should return local source');
     assert.strictEqual(result.baseUrl, 'http://127.0.0.1:8010/v1', 'Case 3: default local URL should be used');
     assert.strictEqual(result.model, 'coder', 'Case 3: default model should be coder');
@@ -71,7 +62,7 @@ async function main() {
   // ===== Case 4: local down (no env) -> none =====
   {
     const env = {};
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
     assert.strictEqual(result.source, 'none', 'Case 4: local down with no env should return none');
   }
 
@@ -80,7 +71,7 @@ async function main() {
     const env = {
       WEAVER_CARE_URL: 'http://localhost:8010/v1'
     };
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysUpProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysUpProbe());
     assert.strictEqual(result.source, 'local', 'Case 5: env override with local URL should use env URL');
     assert(result.baseUrl.includes('localhost'), 'Case 5: should use localhost from env');
   }
@@ -88,7 +79,7 @@ async function main() {
   // ===== Case 6: all down (no env, local down) -> none =====
   {
     const env = {};
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
     assert.strictEqual(result.source, 'none', 'Case 6: all down should return none');
   }
 
@@ -98,7 +89,7 @@ async function main() {
     const probe: JudgeProbe = async () => {
       throw new Error('timeout');
     };
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, probe);
+    const result = await resolveJudge(env as typeof process.env, probe);
     assert.strictEqual(result.source, 'none', 'Case 7: probe throwing should be treated as failure');
   }
 
@@ -107,7 +98,7 @@ async function main() {
     const env = {
       WEAVER_CARE_URL: 'http://127.0.0.1:8010/v1'
     };
-    const result = await resolveJudge(env as NodeJS.ProcessEnv, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
     assert.strictEqual(result.source, 'none', 'Case 8: env URL but probe fails should return none');
   }
 
