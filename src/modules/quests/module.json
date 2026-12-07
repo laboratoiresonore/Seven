@@ -1,0 +1,16 @@
+{
+  "id": "quests",
+  "name": "Quests",
+  "description": "Quest tracking system for story narratives: create, track, complete, and fail quests with objectives and rewards",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "permission": "none",
+  "toolPermissions": {
+    "quest_list": "none",
+    "quest_start": "none",
+    "quest_update_objective": "none",
+    "quest_complete": "none",
+    "quest_fail": "none",
+    "quest_abandon": "none"
+  }
+}
