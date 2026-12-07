@@ -6,29 +6,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const TARGET_DIR = 'D:/AI/Seven-weaver'
-const VIEWPORT = { width: 1280, height: 800 }
-
-const VIEWS = ['chat', 'tabletop', 'settings', 'data', 'pages', 'agents', 'tools', 'models', 'play', 'dashboards'] as const
-
-type ViewType = typeof VIEWS[number]
 
 interface Issue {
   type: 'overflow' | 'outside' | 'small-text' | 'small-target' | 'css'
   element: string
   details: string
   fix: string
-}
-
-interface Report {
-  view: ViewType
-  issues: Issue[]
-  overflowCount: number
-  outsideCount: number
-  smallTextCount: number
-  smallTargetCount: number
-  cssIssueCount: number
-  totalWidth: number
-  totalHeight: number
 }
 
 function analyzeShellComponents(): Issue[] {
@@ -45,7 +28,7 @@ function analyzeShellComponents(): Issue[] {
 
     // Check for fixed heights that may cause issues
     // Use regex to match exact h-10 or h-11 (not h-full, phone:h-8, etc.)
-    if (/\bh-10\b/.test(content) && !content.includes('phone:h-8')) {
+    if (/\\bh-10\\b/.test(content) && !content.includes('phone:h-8')) {
       issues.push({
         type: 'css',
         element: `${file}: h-10`,
@@ -54,7 +37,7 @@ function analyzeShellComponents(): Issue[] {
       })
     }
 
-    if (/\bh-11\b/.test(content) && !content.includes('phone:h-9')) {
+    if (/\\bh-11\\b/.test(content) && !content.includes('phone:h-9')) {
       issues.push({
         type: 'css',
         element: `${file}: h-11`,
@@ -64,7 +47,7 @@ function analyzeShellComponents(): Issue[] {
     }
 
     // Check for large text sizes that may overflow on small screens
-    if (/\\btext-\\[19px\\]\\b/.test(content)) {
+    if (/\\\\btext-\\\\[19px\\\\]\\\\b/.test(content)) {
       issues.push({
         type: 'css',
         element: `${file}: text-[19px]`,
@@ -74,7 +57,7 @@ function analyzeShellComponents(): Issue[] {
     }
 
     // Check for fixed widths that may cause overflow
-    if (/\\bw-12\\b/.test(content) && !content.includes('phone:w-10')) {
+    if (/\\\\bw-12\\\\b/.test(content) && !content.includes('phone:w-10')) {
       issues.push({
         type: 'css',
         element: `${file}: w-12`,
@@ -108,120 +91,81 @@ function analyzeGlobalCSS(): Issue[] {
   return issues
 }
 
-function runLayoutCheck(view: ViewType): Report {
-  const issues: Issue[] = []
-  let overflowCount = 0
-  let outsideCount = 0
-  let smallTextCount = 0
-  let smallTargetCount = 0
-
-  // Static analysis of shell components
-  const shellIssues = analyzeShellComponents()
-  issues.push(...shellIssues)
-
-  // Global CSS analysis
-  const cssIssues = analyzeGlobalCSS()
-  issues.push(...cssIssues)
-
-  return {
-    view,
-    issues,
-    overflowCount,
-    outsideCount,
-    smallTextCount,
-    smallTargetCount,
-    cssIssueCount: shellIssues.length + cssIssues.length,
-    totalWidth: VIEWPORT.width,
-    totalHeight: VIEWPORT.height,
-  }
-}
-
 function main(): void {
-  void console.log('═'.repeat(80))
-  void console.log('Steam Deck UX Layout Audit (1280x800)')
-  void console.log('Target: Seven (D:/AI/Seven-weaver)')
-  void console.log('Views: chat, tabletop, settings, data, pages, agents, tools, models, play, dashboards')
-  void console.log('─'.repeat(80))
-  void console.log('')
-
-  // Analyze shell components
-  void console.log('SHELL COMPONENTS ANALYSIS:')
-  void console.log('─'.repeat(80))
-
+  // shell components analysis
   const allIssues = analyzeShellComponents()
   const cssIssues = analyzeGlobalCSS()
   const totalIssues = allIssues.length + cssIssues.length
 
+  // report results
+  process.stdout.write('═'.repeat(80) + '\n')
+  process.stdout.write('Steam Deck UX Layout Audit (1280x800)\n')
+  process.stdout.write('Target: Seven (D:/AI/Seven-weaver)\n')
+  process.stdout.write('Views: chat, tabletop, settings, data, pages, agents, tools, models, play, dashboards\n')
+  process.stdout.write('─'.repeat(80) + '\n\n')
+  process.stdout.write('SHELL COMPONENTS ANALYSIS:\n')
+  process.stdout.write('─'.repeat(80) + '\n\n')
+
   if (totalIssues > 0) {
-    void console.log(`FOUND ${totalIssues} CSS/HEIGHT ISSUES:`)
-    void console.log('')
+    process.stdout.write(`FOUND ${totalIssues} CSS/HEIGHT ISSUES:\n\n`)
     for (const issue of allIssues) {
-      void console.log(`  [${issue.type.toUpperCase()}] ${issue.element}`)
-      void console.log(`    Details: ${issue.details}`)
-      void console.log(`    Fix: ${issue.fix}`)
-      void console.log('')
+      process.stdout.write(`  [${issue.type.toUpperCase()}] ${issue.element}\n`)
+      process.stdout.write(`    Details: ${issue.details}\n`)
+      process.stdout.write(`    Fix: ${issue.fix}\n\n`)
     }
 
     for (const issue of cssIssues) {
-      void console.log(`  [${issue.type.toUpperCase()}] ${issue.element}`)
-      void console.log(`    Details: ${issue.details}`)
-      void console.log(`    Fix: ${issue.fix}`)
-      void console.log('')
+      process.stdout.write(`  [${issue.type.toUpperCase()}] ${issue.element}\n`)
+      process.stdout.write(`    Details: ${issue.details}\n`)
+      process.stdout.write(`    Fix: ${issue.fix}\n\n`)
     }
   } else {
-    void console.log('No shell-level CSS issues found.')
+    process.stdout.write('No shell-level CSS issues found.\n')
   }
 
-  void console.log('─'.repeat(80))
-  void console.log('MANUAL CHECK PROCEDURE (via DevTools):')
-  void console.log('')
-  void console.log('1. Run: npx electron-vite preview')
-  void console.log('2. Open DevTools (F12 or Ctrl+Shift+I)')
-  void console.log('3. Resize window to 1280x800')
-  void console.log('4. Run the following in the Console tab:')
-  void console.log('')
-  void console.log('// Check horizontal overflow:')
-  void console.log('const body = document.body;')
-  void console.log('const overflow = body.scrollWidth > window.innerWidth;')
-  void console.log('console.log("Horizontal overflow:", overflow ? "YES" : "NO");')
-  void console.log('console.log("Document width:", document.documentElement.scrollWidth);')
-  void console.log('console.log("Window width:", window.innerWidth);')
-  void console.log('')
-  void console.log('// Check elements outside viewport:')
-  void console.log('const all = document.querySelectorAll("*");')
-  void console.log('const offscreen: Array<{tag: string, id: string, class: string, rect: DOMRect}> = [];')
-  void console.log('for (const el of all) {')
-  void console.log('  const rect = el.getBoundingClientRect();')
-  void console.log('  if (rect.right < 0 || rect.left > window.innerWidth || rect.bottom < 0 || rect.top > window.innerHeight) {')
-  void console.log('    offscreen.push({tag: el.tagName, id: el.id, class: el.className, rect});')
-  void console.log('  }')
-  void console.log('}')
-  void console.log('console.log("Offscreen elements:", offscreen.length);')
-  void console.log('')
-  void console.log('// Check text size (font-size < 12px):')
-  void console.log('const smallText: Array<{tag: string, text: string, size: number}> = [];')
-  void console.log('for (const el of all) {')
-  void console.log('  const size = parseFloat(getComputedStyle(el).fontSize);')
-  void console.log('  if (!isNaN(size) && size < 12) {')
-  void console.log('    smallText.push({tag: el.tagName, text: el.textContent?.slice(0, 40), size});')
-  void console.log('  }')
-  void console.log('}')
-  void console.log('console.log("Small text elements:", smallText.length);')
-  void console.log('')
-  void console.log('// Check touch targets (minimum 32px):')
-  void console.log('const smallTargets: Array<{tag: string, width: number, height: number}> = [];')
-  void console.log('for (const el of all) {')
-  void console.log('  const rect = el.getBoundingClientRect();')
-  void console.log('  const isInteractive = el.tagName === "BUTTON" || el.tagName === "A" || el.getAttribute("role") === "button";')
-  void console.log('  if (isInteractive && (rect.width < 32 || rect.height < 32)) {')
-  void console.log('    smallTargets.push({tag: el.tagName, width: rect.width, height: rect.height});')
-  void console.log('  }')
-  void console.log('}')
-  void console.log('console.log("Small touch targets:", smallTargets.length);')
-  void console.log('')
-  void console.log('═'.repeat(80))
-  void console.log('')
-  void console.log('SHELL COMPONENTS LISTED:')
+  process.stdout.write('─'.repeat(80) + '\n')
+  process.stdout.write('MANUAL CHECK PROCEDURE (via DevTools):\n\n')
+  process.stdout.write('1. Run: npx electron-vite preview\n')
+  process.stdout.write('2. Open DevTools (F12 or Ctrl+Shift+I)\n')
+  process.stdout.write('3. Resize window to 1280x800\n')
+  process.stdout.write('4. Run the following in the Console tab:\n\n')
+  process.stdout.write('// Check horizontal overflow:\n')
+  process.stdout.write('const body = document.body;\n')
+  process.stdout.write('const overflow = body.scrollWidth > window.innerWidth;\n')
+  process.stdout.write('console.log("Horizontal overflow:", overflow ? "YES" : "NO");\n')
+  process.stdout.write('console.log("Document width:", document.documentElement.scrollWidth);\n')
+  process.stdout.write('console.log("Window width:", window.innerWidth);\n\n')
+  process.stdout.write('// Check elements outside viewport:\n')
+  process.stdout.write('const all = document.querySelectorAll("*");\n')
+  process.stdout.write('const offscreen: Array<{tag: string, id: string, class: string, rect: DOMRect}> = [];\n')
+  process.stdout.write('for (const el of all) {\n')
+  process.stdout.write('  const rect = el.getBoundingClientRect();\n')
+  process.stdout.write('  if (rect.right < 0 || rect.left > window.innerWidth || rect.bottom < 0 || rect.top > window.innerHeight) {\n')
+  process.stdout.write('    offscreen.push({tag: el.tagName as string, id: el.id as string, class: el.className as string, rect});\n')
+  process.stdout.write('  }\n')
+  process.stdout.write('}\n')
+  process.stdout.write('console.log("Offscreen elements:", offscreen.length);\n\n')
+  process.stdout.write('// Check text size (font-size < 12px):\n')
+  process.stdout.write('const smallText: Array<{tag: string, text: string, size: number}> = [];\n')
+  process.stdout.write('for (const el of all) {\n')
+  process.stdout.write('  const size = parseFloat(getComputedStyle(el).fontSize);\n')
+  process.stdout.write('  if (!isNaN(size) && size < 12) {\n')
+  process.stdout.write('    smallText.push({tag: el.tagName as string, text: (el.textContent || "") as string, size});\n')
+  process.stdout.write('  }\n')
+  process.stdout.write('}\n')
+  process.stdout.write('console.log("Small text elements:", smallText.length);\n\n')
+  process.stdout.write('// Check touch targets (minimum 32px):\n')
+  process.stdout.write('const smallTargets: Array<{tag: string, width: number, height: number}> = [];\n')
+  process.stdout.write('for (const el of all) {\n')
+  process.stdout.write('  const rect = el.getBoundingClientRect();\n')
+  process.stdout.write('  const isInteractive = el.tagName === "BUTTON" || el.tagName === "A" || el.getAttribute("role") === "button";\n')
+  process.stdout.write('  if (isInteractive && (rect.width < 32 || rect.height < 32)) {\n')
+  process.stdout.write('    smallTargets.push({tag: el.tagName as string, width: rect.width, height: rect.height});\n')
+  process.stdout.write('  }\n')
+  process.stdout.write('}\n')
+  process.stdout.write('console.log("Small touch targets:", smallTargets.length);\n\n')
+  process.stdout.write('═'.repeat(80) + '\n')
+  process.stdout.write('SHELL COMPONENTS LISTED:\n')
   const shellFiles: string[] = [
     'src/renderer/src/components/shell/AmbientBackground.tsx',
     'src/renderer/src/components/shell/AtmosphereControl.tsx',
@@ -240,16 +184,16 @@ function main(): void {
     'src/renderer/src/components/shell/WelcomeModal.tsx',
   ]
   for (const file of shellFiles) {
-    void console.log(`  - ${file}`)
+    process.stdout.write(`  - ${file}\n`)
   }
-  void console.log('')
-  void console.log('═'.repeat(80))
-  void console.log('RECOMMENDATIONS:')
-  void console.log('1. TitleBar: Consider h-8 instead of h-10 for 1280x800 (saves 8px)')
-  void console.log('2. Taskbar: Consider h-9 instead of h-11 for 1280x800 (saves 8px)')
-  void console.log('3. Window controls: Use phone:w-10 instead of w-12 (saves 16px)')
-  void console.log('4. Add responsive breakpoints: phone:h-8, phone:w-10, phone:text-[15px]')
-  void console.log('═'.repeat(80))
+  process.stdout.write('\n')
+  process.stdout.write('═'.repeat(80) + '\n')
+  process.stdout.write('RECOMMENDATIONS:\n')
+  process.stdout.write('1. TitleBar: Consider h-8 instead of h-10 for 1280x800 (saves 8px)\n')
+  process.stdout.write('2. Taskbar: Consider h-9 instead of h-11 for 1280x800 (saves 8px)\n')
+  process.stdout.write('3. Window controls: Use phone:w-10 instead of w-12 (saves 16px)\n')
+  process.stdout.write('4. Add responsive breakpoints: phone:h-8, phone:w-10, phone:text-[15px]\n')
+  process.stdout.write('═'.repeat(80) + '\n')
 }
 
 main()
