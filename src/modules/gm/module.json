@@ -1,0 +1,17 @@
+{
+  "id": "gm",
+  "name": "GM Toolkit & Story Map",
+  "description": "Cycle-safe branching story map graph, deterministic next-beat suggestions from open threads/foreshadowing/arcs, and seeded quick-NPC generator. Fully offline and Weaver Care gated.",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "needsWorkspace": false,
+  "permission": "none",
+  "toolPermissions": {
+    "add_node": "none",
+    "link_nodes": "none",
+    "resolve_node": "none",
+    "map_report": "none",
+    "suggest_next": "none",
+    "npc_quick": "none"
+  }
+}
