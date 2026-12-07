@@ -37,8 +37,6 @@ function check(module: string, name: string, ok: boolean, known?: string): void 
   const tag = ok ? (known ? 'XPASS' : 'ok   ') : known ? 'XFAIL' : 'FAIL '
   console.log(`[turn ${String(turn).padStart(2, '0')}] ${tag} ${module}: ${name}`)
 }
-const DIRECTOR_BUG = 'director/index.ts imports a non-existent weaverCare export; module cannot load (typecheck TS2305)'
-const ARCS_BUG = 'arcs_add_relationship writes the pre-upsert list, so relationships never persist (src/modules/arcs/tools.ts)'
 
 function text(out: unknown): string {
   if (typeof out === 'string') return out
@@ -157,10 +155,8 @@ async function main(): Promise<number> {
     wwImport: await load('ww-import'),
     decisions: await load('decisions')
   }
-  if (director_load_error) {
-    turn = 0
-    check('director', 'module loads', false, DIRECTOR_BUG)
-  }
+  turn = 0
+  check('director', 'module loads', director_load_error === '' && mods.director.size > 0)
   const call = (m: keyof typeof mods, tool: string, args: Record<string, unknown> = {}): Promise<string> => {
     const fn = mods[m].get(tool)
     if (!fn && m === 'director') throw new Error('director module not loaded')
@@ -243,11 +239,11 @@ async function main(): Promise<number> {
     const r = jsonOf(await call('arcs', 'arcs_add_relationship', { target: 'Millfolk', category: 'faction', stance: 'friendly', affinity: 40 }))
     check('arcs', 'reputation call accepted (faction +40)', r.success === true)
     const found1 = jsonOf('{"r":' + (await call('arcs', 'arcs_search_relationships', { query: 'Millfolk' })) + '}').r
-    check('arcs', 'reputation persisted and searchable', Array.isArray(found1) && found1.length === 1, ARCS_BUG)
+    check('arcs', 'reputation persisted and searchable', Array.isArray(found1) && found1.length === 1)
     await call('arcs', 'arcs_add_relationship', { target: 'Millfolk', category: 'faction', stance: 'allied', affinity: 65 })
     const found2 = jsonOf('{"r":' + (await call('arcs', 'arcs_search_relationships', { query: 'Millfolk' })) + '}').r
     const aff = Array.isArray(found2) && found2.length === 1 ? (found2[0] as { affinity?: number }).affinity : undefined
-    check('arcs', 'reputation change 40 -> 65 on the same entry', aff === 65, ARCS_BUG)
+    check('arcs', 'reputation change 40 -> 65 on the same entry', aff === 65)
   }
 
   // ---- Turns 10-17: filler story turns with director + arcs ----
@@ -255,11 +251,11 @@ async function main(): Promise<number> {
     if (!(await playerTurn('We keep exploring the mill.', `filler ${i}`))) continue
     if (i === 1) {
       const r = await safe(() => call('director', 'director_suggest_beat'))
-      check('director', 'beat suggestion returned while not paused', r.ok && /phase/i.test(r.out), DIRECTOR_BUG)
+      check('director', 'beat suggestion returned while not paused', r.ok && /phase/i.test(r.out))
     }
     if (i === 3) {
       const r = await safe(() => call('director', 'director_update_tension', { delta: 2 }))
-      check('director', 'tension update works while not paused', r.ok && /Tension updated/.test(r.out), DIRECTOR_BUG)
+      check('director', 'tension update works while not paused', r.ok && /Tension updated/.test(r.out))
     }
     if (i === 4) {
       const r = jsonOf(await call('arcs', 'arcs_get_state'))
@@ -308,7 +304,7 @@ async function main(): Promise<number> {
   // ---- Turn 23: director + memory recap ----
   if (await playerTurn('Let us rest and remember the road.', 'recap')) {
     const d = await safe(() => call('director', 'director_suggest_beat'))
-    check('director', 'director suggestion at end of arc', d.ok && /For \w+ phase/.test(d.out), DIRECTOR_BUG)
+    check('director', 'director suggestion at end of arc', d.ok && /For \w+ phase/.test(d.out))
     const m = await safe(() => call('memory', 'memory_replay', {}))
     check('memory', 'recap tool answers (memory_replay)', m.ok && m.out.length > 0)
     const p = await safe(() => call('memory', 'preference_harvest', { limit: '5' }))

@@ -426,7 +426,7 @@ const addCharacterRelationship: ToolDef = {
       throw new ToolError(`Multiple matches found. Please include more specific identifiers. Matches: ${result.matches.map((m) => m.id).join(', ')}`)
     }
 
-    writeRelationships(list)
+    writeRelationships(result.list)
     const meta = {
       category: result.entry.category,
       stance: result.entry.stance,
