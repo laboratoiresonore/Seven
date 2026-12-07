@@ -1,0 +1,9 @@
+{
+  "id": "consequences",
+  "name": "Consequences",
+  "description": "Record player decisions with structured facts, propagate ripple effects to affected characters/factions/places, and surface due consequences to the narrator",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "permission": "none",
+  "toolPermissions": []
+}
