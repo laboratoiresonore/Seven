@@ -1,0 +1,9 @@
+{
+  "id": "atmosphere",
+  "name": "Atmosphere",
+  "description": "Per-scene mood (label + intensity) and theme tracking across story beats",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Claude Sonnet (port of WhimWeaver mood-conductor + theme-progression)",
+  "requires": []
+}
