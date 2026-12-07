@@ -1,30 +1,11 @@
-# WhimWeaver Import Module Help
+# WhimWeaver Import
 
-## Commands
+Bring in SillyTavern / WhimWeaver content.
 
-### `import-character <path>`
-Import a character card from WhimWeaver ST. Supports both v2 and v3 formats.
+- import_character: character card as PNG or JSON (v1, v2, v3). A card's embedded lorebook becomes its own lorebook.
+- import_scenario: scenario JSON (title, description, characters, settings).
+- import_lorebook: lorebook / world-info JSON.
+- list_imported_characters, list_imported_scenarios, list_imported_lorebooks.
+- get_scenario_templates, create_scenario_from_template: summer_fest, winter_escape, cyberpunk_heist, medieval_mystery, space_opera, horror_mystery.
 
-### `import-scenario <path>`
-Import a scenario from WhimWeaver ST.
-
-### `import-lorebook <path>`
-Import a lorebook from WhimWeaver ST.
-
-### `list-imports`
-List all previously imported items.
-
-### `clear-cache`
-Remove all imported files.
-
-## Examples
-
-```
-> ww-import import-character /path/to/SillyTavern/characters/AvrilLavigne.png
-> ww-import import-scenario /path/to/whimweaver-scenarios/SummerFest.json
-> ww-import list-imports
-```
-
-## Configuration
-
-No configuration required. The module auto-detects the import format.
+Imports are deduplicated by content. Everything stays on this machine.
