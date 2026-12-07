@@ -80,7 +80,7 @@ export async function downloadJudgeModel(): Promise<void> {
   // Implementation will be added via Seven's helper install pattern
   // For now, this documents the intended pattern:
   // 1. Register a helper entry for judge-models
-  // 2. Use the same pattern as llamaServer/kiwixServer helpers
+  // 2. Use the same pattern as llamaServer helpers
   // 3. Download to appFolder()/judge-models, verify SHA256 before use
   throw new Error('downloadJudgeModel: helper registration not yet implemented')
 }
