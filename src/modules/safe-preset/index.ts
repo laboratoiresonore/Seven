@@ -12,3 +12,8 @@ registerAgentPreset({
   permissionMode: 'ask',
   roleplay: false
 })
+
+// No module.json: this is a side-effect-only registration, not a tool module. builtins.ts globs every
+// modules/*/index.ts with `import: 'default'`, so the production (Rollup) build needs a default export;
+// the loader skips it (no manifest, not a function).
+export default null
