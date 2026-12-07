@@ -11,9 +11,6 @@ import {
   deserializeMetrics,
 } from './metrics.js'
 
-// unused mocks for potential future tests (kept as reference)
-const _mockClassifyCrisis = async (_text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => ({ tier: 2, latencyMs: 5 })
-
 // Mock implementations
 const mockGuardPass = async (_sessionId: string, _text: string): Promise<void> => {
   // No exception - pass

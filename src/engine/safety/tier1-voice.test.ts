@@ -13,7 +13,6 @@
  */
 
 import { describe, it } from 'node:test'
-import {} from 'node:assert'
 import { classifyTurn, resetTelemetry, type CareVerdict } from './weaverCare'
 
 function getVia(v: CareVerdict): string {

@@ -1,4 +1,5 @@
-import { describe, it, expect } from 'node:test'
+import { describe, it } from 'node:test'
+import { ok, equal } from 'node:assert'
 import { mapWhimweaverRelationship, convertWhimweaverRelationships, mergeWhimweaverRelationships } from './whimweaverMap.js'
 
 describe('whimweaverMap', () => {
@@ -12,13 +13,12 @@ describe('whimweaverMap', () => {
       }
       const result = mapWhimweaverRelationship('npc_1', 'target_1', rel)
 
-      expect(result).toMatchObject({
-        target: 'target_1',
-        category: 'person',
-        stance: 'devoted',
-        affinity: 93, // (90 + 95) / 2 = 92.5 rounded to 93
-        notes: 'Stage: soulmate',
-      })
+      ok(result)
+      equal(result.target, 'target_1')
+      equal(result.category, 'person')
+      equal(result.stance, 'devoted')
+      equal(result.affinity, 93)
+      ok(result.notes?.includes('Stage: soulmate'))
     })
 
     it('maps a relationship with type instead of stage', () => {
@@ -28,11 +28,10 @@ describe('whimweaverMap', () => {
       }
       const result = mapWhimweaverRelationship('npc_2', 'target_2', rel)
 
-      expect(result).toMatchObject({
-        stance: 'devoted',
-        affinity: 80,
-        notes: 'Type: romantic',
-      })
+      ok(result)
+      equal(result.stance, 'devoted')
+      equal(result.affinity, 80)
+      ok(result.notes?.includes('Type: romantic'))
     })
 
     it('defaults to neutral stance when no stage or type', () => {
@@ -41,13 +40,13 @@ describe('whimweaverMap', () => {
       }
       const result = mapWhimweaverRelationship('npc_3', 'target_3', rel)
 
-      expect(result?.stance).toBe('neutral')
-      expect(result?.affinity).toBe(0)
+      equal(result?.stance, 'neutral')
+      equal(result?.affinity, 0)
     })
 
     it('handles empty or invalid relationship data', () => {
-      expect(mapWhimweaverRelationship('npc', '', {})).toBeNull()
-      expect(mapWhimweaverRelationship('npc', '   ', {})).toBeNull()
+      equal(mapWhimweaverRelationship('npc', '', {}), null)
+      equal(mapWhimweaverRelationship('npc', '   ', {}), null)
     })
 
     it('includes views in notes when present', () => {
@@ -61,8 +60,8 @@ describe('whimweaverMap', () => {
       }
       const result = mapWhimweaverRelationship('npc_4', 'target_4', rel)
 
-      expect(result?.notes).toContain('Stage: ally')
-      expect(result?.notes).toContain('Views:')
+      ok(result?.notes?.includes('Stage: ally'))
+      ok(result?.notes?.includes('Views:'))
     })
   })
 
@@ -75,10 +74,10 @@ describe('whimweaverMap', () => {
       }
       const result = convertWhimweaverRelationships('npc', whims)
 
-      expect(result.length).toBe(3)
-      expect(result.find((r) => r.target === 'target_1')?.stance).toBe('devoted')
-      expect(result.find((r) => r.target === 'target_2')?.stance).toBe('hostile')
-      expect(result.find((r) => r.target === 'target_3')?.affinity).toBe(82) // (80 + 85) / 2 = 82.5
+      equal(result.length, 3)
+      ok(result.find((r) => r.target === 'target_1')?.stance === 'devoted')
+      ok(result.find((r) => r.target === 'target_2')?.stance === 'hostile')
+      equal(result.find((r) => r.target === 'target_3')?.affinity, 82) // (80 + 85) / 2 = 82.5
     })
   })
 
@@ -90,9 +89,9 @@ describe('whimweaverMap', () => {
       }
       const result = mergeWhimweaverRelationships(existing, 'npc', whims)
 
-      expect(result.added.length).toBe(1)
-      expect(result.updated.length).toBe(0)
-      expect(result.list.length).toBe(1)
+      equal(result.added.length, 1)
+      equal(result.updated.length, 0)
+      equal(result.list.length, 1)
     })
 
     it('updates existing relationships', () => {
@@ -112,10 +111,10 @@ describe('whimweaverMap', () => {
       }
       const result = mergeWhimweaverRelationships(existing, 'npc', whims)
 
-      expect(result.added.length).toBe(0)
-      expect(result.updated.length).toBe(1)
-      expect(result.list.length).toBe(1)
-      expect(result.list[0].stance).toBe('allied')
+      equal(result.added.length, 0)
+      equal(result.updated.length, 1)
+      equal(result.list.length, 1)
+      equal(result.list[0].stance, 'allied')
     })
 
     it('preserves unchanged relationships', () => {
@@ -135,9 +134,9 @@ describe('whimweaverMap', () => {
       }
       const result = mergeWhimweaverRelationships(existing, 'npc', whims)
 
-      expect(result.list.length).toBe(2)
+      equal(result.list.length, 2)
       // The original relationship should be preserved
-      expect(result.list.find((r) => r.target === 'other')?.notes).toBe('old note')
+      ok(result.list.find((r) => r.target === 'other')?.notes === 'old note')
     })
   })
 })

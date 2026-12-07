@@ -16,6 +16,8 @@ import {
   deleteRelationship,
   exportRelationships,
   importRelationships,
+  clearSheetRelationships,
+  type RelationshipEntry,
 } from './goals.js'
 
 describe('goals.ts CRUD operations', () => {
@@ -78,12 +80,13 @@ describe('goals.ts CRUD operations', () => {
   })
 
   it('importRelationships imports relationships', () => {
-    const importData = {
-      kind: 'relationships' as const,
+    clearSheetRelationships(testSheetId)
+    const importData: { kind: 'relationships'; relationships: RelationshipEntry[] } = {
+      kind: 'relationships',
       relationships: [
-        { id: 'imported-1', target: 'imported-target-1', category: 'goal' as const, createdAt: Date.now(), updatedAt: Date.now() },
-        { id: 'imported-2', target: 'imported-target-2', category: 'stance' as const, createdAt: Date.now(), updatedAt: Date.now() },
-      ] as const
+        { id: 'imported-1', target: 'imported-target-1', category: 'goal' as const, role: 'primary', notes: 'test', updatedAt: Date.now() },
+        { id: 'imported-2', target: 'imported-target-2', category: 'stance' as const, role: 'secondary', notes: 'test', updatedAt: Date.now() },
+      ]
     }
     importRelationships(testSheetId, importData)
     // Verify import worked
@@ -96,7 +99,7 @@ describe('goals.ts validation', () => {
   it('importRelationships rejects invalid kind', () => {
     throws(() => {
       importRelationships('test', { kind: 'invalid' as any, relationships: [] })
-    }, /kind "relationships"/)
+    }, /Invalid kind/)
   })
 })
 
