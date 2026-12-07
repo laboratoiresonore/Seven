@@ -1,6 +1,6 @@
 import type { RelationshipEntry } from '@shared/relationships'
-import { cleanAffinity, cleanCategory, cleanStance, toId } from '@shared/ids'
-import { getRelationships, upsertRelationship } from '@shared/relationships'
+import { toId } from '@shared/ids'
+import { upsertRelationship, cleanCategory, cleanStance, cleanAffinity } from '@shared/relationships'
 
 /**
  * Whimweaver relationship stage mapping to Seven stance

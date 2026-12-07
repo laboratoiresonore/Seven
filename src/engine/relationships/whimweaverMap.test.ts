@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest'
-import { mapWhimweaverRelationship, convertWhimweaverRelationships, mergeWhimweaverRelationships } from './whimweaverMap'
+import { describe, it, expect } from 'node:test'
+import { mapWhimweaverRelationship, convertWhimweaverRelationships, mergeWhimweaverRelationships } from './whimweaverMap.js'
 
 describe('whimweaverMap', () => {
   describe('mapWhimweaverRelationship', () => {
