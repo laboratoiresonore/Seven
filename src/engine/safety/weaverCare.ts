@@ -555,8 +555,8 @@ async function judge(
 }
 
 /** Hard triggers are cheap and local. Anything that matches goes to the judge if framed as fiction/meta, otherwise instant Tier 2. */
-export async function classifyTurn(text: string, env: NodeJS.ProcessEnv = process.env): Promise<CareVerdict> {
-  const cfg = await resolveCareConfig(env);
+export async function classifyTurn(text: string, envOrCfg: NodeJS.ProcessEnv | CareConfig = process.env): Promise<CareVerdict> {
+  const cfg = isCareConfig(envOrCfg) ? envOrCfg : await resolveCareConfig(envOrCfg);
   // Fail closed when judge selection fails or disabled
   if ((cfg as { source: string }).source === 'none') {
     return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
@@ -602,8 +602,10 @@ export function resume(sessionId: string): void {
 }
 
 /** Call at the top of ChatRunner.send(). Throws CarePause when the turn must not reach the story model. */
-export async function guardTurn(sessionId: string, text: string, env: NodeJS.ProcessEnv = process.env): Promise<void> {
+export async function guardTurn(sessionId: string, text: string, envOrCfg: NodeJS.ProcessEnv | CareConfig = process.env): Promise<void> {
   const startTime = Date.now()
+  // Resolve config: if envOrCfg is a CareConfig, use it directly; otherwise resolve from env
+  const cfg = isCareConfig(envOrCfg) ? envOrCfg : await resolveCareConfig(envOrCfg)
   // Check if session is paused and handling resume
   if (paused.has(sessionId)) {
     if (/^\s*resume\s*$/i.test(text)) {
@@ -611,7 +613,7 @@ export async function guardTurn(sessionId: string, text: string, env: NodeJS.Pro
       throw new Error('Story resumed. Send your next message when you are ready.')
     }
     // Session is paused with non-resume text - throw the appropriate CarePause
-    const verdict = await classifyTurn(text, env)
+    const verdict = await classifyTurn(text, cfg)
     const latencyMs = Date.now() - startTime
     if (verdict.tier === 'UNAVAILABLE') {
       recordTelemetry('UNAVAILABLE', latencyMs)
@@ -624,7 +626,7 @@ export async function guardTurn(sessionId: string, text: string, env: NodeJS.Pro
     // Tier 0 or 1 while paused - still throw the original pause
     throw new CarePause('tier2')
   }
-  const verdict = await classifyTurn(text, env)
+  const verdict = await classifyTurn(text, cfg)
   const latencyMs = Date.now() - startTime
   if (verdict.tier === 'UNAVAILABLE') {
     // Unavailable judge - fail closed, pause the session
@@ -639,6 +641,10 @@ export async function guardTurn(sessionId: string, text: string, env: NodeJS.Pro
   }
   // Tier 0 or 1 - record telemetry only (verdict not used by caller)
   recordTelemetry(verdict.tier as CareTier, latencyMs)
+}
+
+function isCareConfig(obj: unknown): obj is CareConfig {
+  return obj !== null && typeof obj === 'object' && 'enabled' in obj && 'baseUrl' in obj && 'model' in obj && 'timeoutMs' in obj
 }
 
 // Per-session goal/stance updates (in-memory, never persisted)
