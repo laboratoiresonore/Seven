@@ -5,7 +5,7 @@
  * Usage:
  *   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --help
  *   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://localhost:8010/v1 --model Qwen3.5-4B-Instruct
- *   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://monster.tail9c6e48.ts.net:8010/v1 --model coder
+ *   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://localhost:8010/v1 --model coder --verbose
  */
 
 import { guardTurn, CarePause } from '../../src/engine/safety/weaverCare.js';
@@ -307,7 +307,7 @@ Options:
 
 Examples:
   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://localhost:8010/v1 --model Qwen3.5-4B-Instruct
-  npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://monster.tail9c6e48.ts.net:8010/v1 --model coder --verbose
+  npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://localhost:8010/v1 --model coder --verbose
 \`\`\`
 `);
 }

@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const TARGET_DIR = 'D:/AI/Seven-weaver'
+const TARGET_DIR = process.env.TARGET_DIR || '<local-dev-path>' // Note: Use TARGET_DIR env for deployment
 
 interface Issue {
   type: 'overflow' | 'outside' | 'small-text' | 'small-target' | 'css'
@@ -100,7 +100,7 @@ function main(): void {
   // report results
   process.stdout.write('═'.repeat(80) + '\n')
   process.stdout.write('Steam Deck UX Layout Audit (1280x800)\n')
-  process.stdout.write('Target: Seven (D:/AI/Seven-weaver)\n')
+  process.stdout.write(`Target: Seven (${TARGET_DIR})\\n`) // Note: Local dev reference only
   process.stdout.write('Views: chat, tabletop, settings, data, pages, agents, tools, models, play, dashboards\n')
   process.stdout.write('─'.repeat(80) + '\n\n')
   process.stdout.write('SHELL COMPONENTS ANALYSIS:\n')
