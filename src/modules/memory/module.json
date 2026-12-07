@@ -1,0 +1,15 @@
+{
+  "id": "memory",
+  "name": "Memory & Preference",
+  "description": "Memory replay, preference harvesting, and pillar profiling - all labels/weights, no raw text",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "needsWorkspace": false,
+  "permission": "custom",
+  "toolPermissions": {
+    "memory_replay": "none",
+    "preference_harvest": "none",
+    "pillar_harvest": "none",
+    "profile_reveal": "custom"
+  }
+}
