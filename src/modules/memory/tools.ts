@@ -1,4 +1,4 @@
-import { ToolError, optStr, str, type ToolContext, type ToolDef } from '../../engine/tools/types'
+import { ToolError, optStr, str, type ToolDef } from '../../engine/tools/types'
 import { gateTool, shouldRunCustomGate } from '../../engine/permissions/gate'
 
 const MEMORY_TYPES = {
@@ -46,7 +46,7 @@ function getSanitizedSummary(text: string, maxLen: number = 200): string {
 // In-memory storage - labels/weights only, no raw user text
 let storedMemories: { id: string; type: string; title: string; summary: string; timestamp: string; significance: string }[] = []
 let learnedPreferences: Record<string, Record<string, number>> = {}
-let harvestedPillars: Record<string, { id: string; content: string; timestamp: string; confidence: number }[]> = []
+let harvestedPillars: Record<string, { id: string; content: string; timestamp: string; confidence: number }[]> = {}
 
 const memoryReplay: ToolDef = {
   name: 'memory_replay',
@@ -204,7 +204,7 @@ const pillarHarvest: ToolDef = {
     output.push('')
 
     for (const p of pillars) {
-      const revelations = harvestedPillars[p] || []
+      const revelations = (harvestedPillars[p] || [])
         .filter(r => r.confidence >= minConf)
         .slice(0, 10)
 

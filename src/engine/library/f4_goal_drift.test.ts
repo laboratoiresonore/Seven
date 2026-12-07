@@ -13,8 +13,7 @@ import {
   checkGoalDrift,
   markGoalAbandoned,
   getGoalHistory,
-  clearAllRelationships,
-  type GoalHistoryEntry
+  clearAllRelationships
 } from './goals.js'
 
 // ============================================================================

@@ -12,7 +12,7 @@ import { variantsByRank } from './variants/registry'
 import { verifyServer, unpackServer } from '../../serverBinary'
 import { registerAttribution } from '../../../credits'
 import { resolvedCacheDir } from '../../../chat/prefs'
-import { resolveRuntimeDir } from '../linuxPaths'
+import { resolveRuntimeDir } from '../../linuxPaths'
 import './variants/builtin'
 
 registerAttribution({

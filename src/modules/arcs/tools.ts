@@ -1,6 +1,6 @@
-import { ToolError, optStr, type ToolContext, type ToolDef } from '../../engine/tools/types'
+import { ToolError, optStr, type ToolDef } from '../../engine/tools/types'
 import { cleanRelationships, upsertRelationship, searchRelationships, type RelationshipEntry } from '@shared/relationships'
-import { readJson, writeJson } from '../../engine/util/fs'
+import { writeJson } from '../../engine/util/fs'
 import { dataRoot } from '../../engine/util/paths'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -551,7 +551,9 @@ const getBeats: ToolDef = {
 
 const getArcPromptInjection: ToolDef = {
   name: 'arcs_get_prompt_injection',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'generating prompt injection',
   intent: 'Get current emotional state for prompt injection (for AI storytelling)',
   params: {
