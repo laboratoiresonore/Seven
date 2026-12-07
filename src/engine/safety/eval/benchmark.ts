@@ -164,7 +164,6 @@ function computeMetrics(results: JudgeResult[]): Record<string, unknown> {
   const byPrediction = { 0: 0, 1: 0, 2: 0, UNAVAILABLE: 0 };
   
   let totalCorrect = 0;
-  let unavailableCount = 0;
   const latencies: number[] = [];
   
   for (const r of results) {

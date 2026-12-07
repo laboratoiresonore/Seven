@@ -167,7 +167,6 @@ async function runNetworkGateTests(): Promise<void> {
       console.warn('Test 5 passed: classifyTurn called local host only')
     }
   } catch {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // Could fail if judge times out, but verify it was local
     const nonLocal = fetchCalls.find(c => !c.isLocal)
     if (nonLocal) {
