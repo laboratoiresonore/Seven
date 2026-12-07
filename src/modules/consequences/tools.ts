@@ -1,6 +1,5 @@
 import type { ToolDef } from '../../engine/tools/types'
-import { generateLocalRipplePreview, recordDecision, getDecisionCallbackInjection, analyzeMessageForDecisions, previewRippleEffects } from './consequences-impl.js'
-import type { Decision, RippleEffect } from './consequences-types.js'
+import { generateLocalRipplePreview, recordDecision, getDecisionCallbackInjection, previewRippleEffects } from './consequences-impl.js'
 
 type Json = Record<string, unknown>
 
@@ -151,8 +150,7 @@ Ripple effects:
       for (const effect of rippleEffects) {
         output += `- [${effect.scope}] ${effect.description}`
         if (effect.effect_type) output += ` (${effect.effect_type})`
-        output += '
-'
+        output += '\n'
       }
       return output
     }

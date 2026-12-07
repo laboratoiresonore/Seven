@@ -15,9 +15,6 @@ const MAX_DECISIONS = 50
 // Decisions for current session
 let sessionDecisions: Decision[] = []
 
-// Pending ripple effects (will be resolved based on context)
-let pendingRipples: RippleEffect[] = []
-
 // Decision pattern analysis
 let decisionPatterns: DecisionPatterns = {
   risk_taking: 0.0,
@@ -64,7 +61,7 @@ export function recordDecision(
   }
 
   const decision: Decision = {
-    decision_id: \`dec_\${Date.now()}_\${Math.random().toString(36).substring(2, 11)}\`,
+    decision_id: `dec_${Date.now()}_${Math.random().toString(36).substring(2, 11)}`,
     timestamp: new Date().toISOString(),
     scenario_id: context.scenarioId || 'unknown',
     scene_id: context.sceneId || 'unknown',
@@ -72,7 +69,7 @@ export function recordDecision(
     decision_type: decisionType,
     choice_made: choice,
     alternatives: alternatives,
-    narrative_context: context.substring(0, 500),
+    narrative_context: JSON.stringify(context, null, 2).substring(0, 500),
     ripple_effects: [],
     callbacks: []
   }
@@ -117,7 +114,6 @@ export function getDecisionPatterns(): DecisionPatterns {
  */
 export function clearSessionDecisions(): void {
   sessionDecisions = []
-  pendingRipples = []
 }
 
 // ============================================================================
@@ -172,7 +168,7 @@ function findLocalCallbacks(
       callbacks.push({
         decision_id: decision.decision_id,
         choice_made: decision.choice_made,
-        context_hint: \`Earlier, you \${decision.choice_made.substring(0, 100)}...\`,
+        context_hint: `Earlier, you ${decision.choice_made.substring(0, 100)}...`,
         relevance: Math.min(relevance, 1.0)
       })
     }
@@ -275,7 +271,7 @@ export async function getDecisionCallbackInjection(
 
   let injection = '\n[STORY CONTINUITY - Past player decisions to potentially reference:\n'
   for (const callback of callbacks.slice(0, 3)) {
-    injection += `- \${callback.context_hint}\n`
+    injection += `- ${callback.context_hint}\n`
   }
   injection += 'Naturally weave these into the narrative when appropriate.]\n'
 
@@ -284,12 +280,13 @@ export async function getDecisionCallbackInjection(
 
 export async function previewRippleEffects(
   choice: string,
-  context: {
+  _context: {
     scene_type?: string
     characters?: string[]
     themes?: string[]
     keywords?: string[]
   }
 ): Promise<RippleEffect[]> {
+  // context parameter is intentionally unused - ripple preview is choice-based only
   return generateLocalRipplePreview(choice)
 }
