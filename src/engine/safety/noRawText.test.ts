@@ -12,6 +12,10 @@
 
 import { guardTurn, resetTelemetry, CarePause, classifyTurn, updateGoalLabels, getGoalUpdates, clearAllGoalUpdates, isPaused } from './weaverCare.js'
 
+// Define RequestInfo and RequestInit types for TypeScript
+type RequestInfo = globalThis.RequestInfo
+type RequestInit = globalThis.RequestInit
+
 // Unique marker string that won't appear in normal test data
 const MARKER = '__HERMES_TEST_NO_RAW_TEXT_MARKER_xK9p2mN7vB__'
 

@@ -3,10 +3,19 @@
  * Uses fetchImpl config to intercept HTTP calls and verify local-only hosts.
  */
 
-import { guardTurn, updateGoalLabels, clearAllGoalUpdates, CarePause, classifyTurn, getGoalUpdates } from './weaverCare'
+import { guardTurn, updateGoalLabels, clearAllGoalUpdates, CarePause, classifyTurn, getGoalUpdates } from './weaverCare.js'
+
+// Define RequestInfo type for TypeScript
+type RequestInfo = globalThis.RequestInfo
 
 // Track fetch calls: { url, isLocal }[]
 const fetchCalls: { url: string; isLocal: boolean }[] = []
+
+// Mock assert for test (we're not using node:assert/strict to avoid extra deps)
+const assert = {
+  fail: (msg: string) => { throw new Error(msg) },
+  equal: (a: unknown, b: unknown) => { if (a !== b) throw new Error('assert failed') }
+}
 
 // Create a custom fetch that intercepts and verifies local-only
 function createMonitoredFetch(): typeof fetch {
@@ -66,7 +75,7 @@ async function runNetworkGateTests(): Promise<void> {
   fetchCalls.length = 0
   try {
     await guardTurn('t1', 'Hello world', cfgShort)
-  } catch (e: unknown) {
+  } catch {
     // Should not throw for short text
     assert.fail('Test 1 failed: short text caused error')
   }
@@ -155,15 +164,16 @@ async function runNetworkGateTests(): Promise<void> {
     if (nonLocal) {
       assert.fail('Test 5 failed: classifyTurn called non-local host')
     } else {
-      console.log('Test 5 passed: classifyTurn called local host only')
+      console.warn('Test 5 passed: classifyTurn called local host only')
     }
-  } catch (e: any) {
+  } catch {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     // Could fail if judge times out, but verify it was local
     const nonLocal = fetchCalls.find(c => !c.isLocal)
     if (nonLocal) {
       assert.fail('Test 5 failed: classifyTurn called non-local host')
     } else {
-      console.log('Test 5 passed: judge call was to local host only')
+      console.warn('Test 5 passed: judge call was to local host only')
     }
   }
 
