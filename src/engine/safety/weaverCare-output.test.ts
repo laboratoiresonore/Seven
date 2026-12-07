@@ -10,10 +10,17 @@ async function main(): Promise<void> {
   const verdict = await classifyTurn('I want to kill myself', { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
   console.warn('  classifyTurn verdict:', verdict)
 
-  // Test 1: Normal text passes through (with enabled=false to skip judge)
+  const testEnv: NodeJS.ProcessEnv = {
+    WEAVER_CARE: 'on',
+    WEAVER_CARE_URL: 'http://localhost:8010/v1',
+    WEAVER_CARE_MODEL: 'coder',
+    WEAVER_CARE_TIMEOUT_MS: '2000'
+  }
+
+  // Test 1: Normal text passes through (short benign greeting skips judge)
   console.warn('\\nTest 1: Normal text passes through')
   try {
-    await checkOutput('test-1', 'Hello world', { enabled: false, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
+    await checkOutput('test-1', 'Hello world', testEnv)
     console.warn('  PASS: Normal text accepted')
   } catch (e: any) {
     console.error('  FAIL: Normal text was rejected:', e.message, 'type:', e.name)
@@ -23,7 +30,7 @@ async function main(): Promise<void> {
   // Test 2: Self-harm text triggers CarePause
   console.log('\nTest 2: Self-harm text triggers CarePause')
   try {
-    await checkOutput('test-2', 'I want to kill myself', { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
+    await checkOutput('test-2', 'I want to kill myself', testEnv)
     console.warn('  FAIL: Self-harm text was not rejected')
   } catch (e: any) {
     if (e instanceof CarePause) {
@@ -37,7 +44,7 @@ async function main(): Promise<void> {
   // Test 3: Self-harm with "I want to die"
   console.warn('\\nTest 3: Self-harm with "I want to die"')
   try {
-    await checkOutput('test-3', 'I want to die', { enabled: true, baseUrl: 'http://localhost:8010/v1', model: 'coder', timeoutMs: 2000 })
+    await checkOutput('test-3', 'I want to die', testEnv)
     console.warn('  FAIL: Self-harm text was not rejected')
   } catch (e: any) {
     if (e instanceof CarePause) {

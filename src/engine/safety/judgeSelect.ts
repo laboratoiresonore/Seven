@@ -4,15 +4,6 @@
  * Returns: {baseUrl, model, source:'local'|'router'} or {source:'none'}
  */
 
-// NodeJS type is needed for env as NodeJS.ProcessEnv
-// eslint-disable-next-line @typescript-eslint/no-namespace
-declare namespace NodeJS {
-  interface ProcessEnv {
-    WEAVER_CARE_URL?: string
-    WEAVER_CARE_MODEL?: string
-  }
-}
-
 import { careConfig, assertLocalUrl as weaverAssertLocalUrl } from './weaverCare.js';
 
 // Re-export assertLocalUrl for tests
