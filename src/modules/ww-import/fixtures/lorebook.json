@@ -1,0 +1,15 @@
+{
+  "name": "World Lore",
+  "entries": [
+    {
+      "name": "Summer Festival",
+      "content": "An annual event celebrating summer with music and food.",
+      "category": "Events"
+    },
+    {
+      "name": "Town Square",
+      "content": "The heart of the town, always bustling with activity.",
+      "category": "Locations"
+    }
+  ]
+}

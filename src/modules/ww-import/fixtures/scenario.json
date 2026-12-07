@@ -1,0 +1,10 @@
+{
+  "id": "summer_fest_2025",
+  "title": "Summer Festival",
+  "description": "A lively summer festival with music, food, and unexpected events.",
+  "characters": ["char_123", "char_456"],
+  "settings": {
+    "location": "Town Square",
+    "time": "Summer afternoon"
+  }
+}

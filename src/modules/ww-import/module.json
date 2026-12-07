@@ -1,0 +1,14 @@
+{
+  "id": "ww-import",
+  "name": "WhimWeaver Import",
+  "version": "0.1.0",
+  "author": "Hermes",
+  "description": "Import content from WhimWeaver ST (characters, scenarios, lorebooks)",
+  "dependencies": [],
+  "priority": 50,
+  "enabled": true,
+  "hooks": {
+    "init": true,
+    "afterInit": false
+  }
+}
