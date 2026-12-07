@@ -587,6 +587,21 @@ html[data-mode='overlay'] .boot-splash {
   }
 }
 
+/* Spatial navigation focus ring for Steam Deck UX */
+:focus {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .stage-cam {
     animation: none;

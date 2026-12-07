@@ -16,6 +16,7 @@ import { WindowProvider } from './lib/window'
 import { useApp } from './store/app'
 import { useWindows } from './store/windows'
 import { viewOf } from './views/registry'
+import { initSpatialNavigation } from './lib/spatialNav'
 import { ExportHost } from './components/export/ExportModal'
 import { PlayHost } from './components/play/PlayHost'
 import { PicturePickerHost } from './components/data/PicturePicker'
@@ -66,6 +67,10 @@ export function App() {
   }, [])
 
   useEffect(() => listenBrowser(), [])
+
+  useEffect(() => {
+    void initSpatialNavigation()
+  }, [])
 
   const fileDrop = useFileDrop((_, e, dropped) => void dropFiles(dropped, e.shiftKey))
   return (

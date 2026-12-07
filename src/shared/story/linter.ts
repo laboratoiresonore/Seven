@@ -1,4 +1,4 @@
-import type { Story, StoryBeat } from './schema.js'
+import type { Story } from './schema.js'
 
 /**
  * Linter issues detected in story data.
@@ -219,7 +219,6 @@ export class StoryLinter {
       for (const forbidden of forbiddenOutcomes) {
         const forbiddenLower = forbidden.toLowerCase()
         let foundForbiddenBeat = false
-        let foundBeatsAfter = false
 
         for (let i = 0; i < beats.length; i++) {
           const beatText = beats[i].text.toLowerCase()
@@ -229,7 +228,7 @@ export class StoryLinter {
 
             // Check if there are beats after this one
             if (i < beats.length - 1) {
-              foundBeatsAfter = true
+              foundForbiddenBeat = true
               issues.push({
                 code: 'UNREACHABLE_BEAT',
                 severity: 'warning',

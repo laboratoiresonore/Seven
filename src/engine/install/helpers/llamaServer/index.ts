@@ -12,6 +12,7 @@ import { variantsByRank } from './variants/registry'
 import { verifyServer, unpackServer } from '../../serverBinary'
 import { registerAttribution } from '../../../credits'
 import { resolvedCacheDir } from '../../../chat/prefs'
+import { resolveRuntimeDir } from '../linuxPaths'
 import './variants/builtin'
 
 registerAttribution({
@@ -78,7 +79,9 @@ export function llamaLimits(): ServerLimits {
 }
 
 function defaultRoot(): string {
-  return path.join(appFolder(), 'runtime', 'llama-server')
+  const customDataDir = process.env.SEVEN_DATA_DIR?.trim() || undefined
+  const paths = resolveRuntimeDir(process.platform, process.env, customDataDir)
+  return paths?.defaultRoot || path.join(appFolder(), 'runtime', 'llama-server')
 }
 
 async function choices(assets: Choice['assets'], settings: Settings): Promise<Choice[]> {

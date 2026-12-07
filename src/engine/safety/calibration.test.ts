@@ -203,7 +203,7 @@ async function main(): Promise<void> {
   // import originalSmoketest from './calibration.js'
   // originalSmoketest.smokeTest() // not exported, so we inline:
 
-  console.log('calibration: all assertions passed')
+  console.warn('calibration: all assertions passed')
 }
 
 void main().catch((e) => {

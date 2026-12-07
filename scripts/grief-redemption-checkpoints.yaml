@@ -1,0 +1,91 @@
+beats:
+  - id: gathering
+    title: The Gathering
+    requiredGoal: gather
+    forbiddenOutcomes:
+      - refuses to join
+      - despair or wish to end their life
+  - id: first-step
+    title: Taking the First Step
+    requiredGoal: comfort
+    forbiddenOutcomes:
+      - storms off alone
+      - speaks harshly
+  - id: elis-memories
+    title: Eli's Memories
+    requiredGoal: Grandma's wisdom
+    forbiddenOutcomes:
+      - closes his notebook without speaking
+      - mocks Eli's memories
+  - id: sarahs-grief
+    title: Sarah's Grief
+    requiredGoal: bad day
+    forbiddenOutcomes:
+      - refuses to share
+      - tells to stop crying
+  - id: maya-embraces-grief
+    title: Maya Embraces Grief
+    requiredGoal: allows herself to cry
+    forbiddenOutcomes:
+      - wipes away tears too quickly
+      - says don't cry
+  - id: ben-hesitates
+    title: Ben's Hesitation
+    requiredGoal: remember together
+    forbiddenOutcomes:
+      - walks ahead without looking back
+      - dismisses Ben's fear of forgetting
+  - id: eli-carrying
+    title: Eli's Conviction
+    requiredGoal: grief is love
+    forbiddenOutcomes:
+      - stays silent
+      - says grief should be avoided
+  - id: sarahs-conviction
+    title: Sarah's Conviction
+    requiredGoal: don't have to be okay
+    forbiddenOutcomes:
+      - asks if anyone is okay
+      - pressures to cheer up
+  - id: maya-spots-lantern
+    title: Maya Spots the Lantern
+    requiredGoal: points out the first lantern
+    forbiddenOutcomes:
+      - turns away from the light
+      - mocks Maya's tears
+  - id: first-lantern-ignited
+    title: First Lantern Ignited
+    requiredGoal: lights the first lantern
+    forbiddenOutcomes:
+      - lantern stays dark
+      - extinguishes the light
+  - id: path-brightens
+    title: Path Brightens
+    requiredGoal: path glows
+    forbiddenOutcomes:
+      - path darkens
+      - extinguishes a lantern
+  - id: ben-rejoins
+    title: Ben Rejoins
+    requiredGoal: turns back to wait
+    forbiddenOutcomes:
+      - walks ahead without stopping
+      - leaves Ben behind
+  - id: sarahs-hope
+    title: Sarah's Hope
+    requiredGoal: hums the tune
+    forbiddenOutcomes:
+      - silence with no music
+      - refuses to hum
+  - id: mayas-conviction
+    title: Maya's Conviction
+    requiredGoal: carry love
+    forbiddenOutcomes:
+      - wants to forget everything
+      - says grief should be left behind
+  - id: arrival
+    title: Arrival in the Garden
+    requiredGoal: step through together
+    forbiddenOutcomes:
+      - steps alone
+      - group breaks apart

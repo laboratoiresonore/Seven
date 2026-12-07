@@ -9,6 +9,7 @@ const __testDir = path.dirname(path.dirname(__filename))
 
 // Import validators
 const { validateStory, storyToSevenBeats, exportStory, validateStoriesInDir } = await import(path.join(__testDir, 'src', 'shared', 'story', 'validator.ts'))
+const { createStoryboardFromStory, importStoryFile } = await import(path.join(__testDir, '..', '..', 'scripts', 'import-story.ts'))
 
 // Test story data
 const testStory = {

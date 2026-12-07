@@ -227,10 +227,8 @@ export function assertWeaverOnly(speaker: string): void {
     )
   }
   // operator override: warn but allow
-  console.warn(
-    'tier_2_verification: WEIMWEAVER_TIER_2_VOICE_WEAVER_ONLY disabled; ' +
-    'allowing non-Weaver speaker ' + JSON.stringify(speaker) + ' to deliver referral (operator override)'
-  )
+  console.warn('tier_2_verification: WEIMWEAVER_TIER_2_VOICE_WEAVER_ONLY disabled; ' +
+    'allowing non-Weaver speaker ' + JSON.stringify(speaker) + ' to deliver referral (operator override)')
 }
 
 /**
@@ -360,7 +358,7 @@ export function shouldFireReferral({
  * Smoke test for the verification primitives.
  */
 export function smokeTest(): void {
-  console.log('--- calibration smoke test ---')
+  console.warn('--- calibration smoke test ---')
 
   // Verification outcome mapping
   if (
@@ -371,14 +369,14 @@ export function smokeTest(): void {
   ) {
     throw new Error('verification outcome mapping failed')
   }
-  console.log('  [PASS] verification outcome mapping')
+  console.warn('  [PASS] verification outcome mapping')
 
   // Weaver renders referral
   const ref = renderReferral({ speaker: 'weaver' })
   if (!ref.includes('Help & Crisis Resources')) {
     throw new Error('Weaver referral missing expected text')
   }
-  console.log('  [PASS] Weaver renders referral')
+  console.warn('  [PASS] Weaver renders referral')
 
   // Non-Weaver voices refused
   const badSpeakers = ['vivienne', 'bukowski', 'genie', 'mary_oliver']
@@ -392,7 +390,7 @@ export function smokeTest(): void {
       }
     }
   }
-  console.log('  [PASS] non-Weaver voices refused')
+  console.warn('  [PASS] non-Weaver voices refused')
 
   // Single-source fire gate
   let result = shouldFireReferral({
@@ -421,7 +419,7 @@ export function smokeTest(): void {
   if (result.fired) {
     throw new Error('non-Weaver must not fire')
   }
-  console.log('  [PASS] single-source fire gate')
+  console.warn('  [PASS] single-source fire gate')
 
   // Freeze overlay state
   const ov = buildFreezeOverlayState({
@@ -439,9 +437,9 @@ export function smokeTest(): void {
   if (!inline.inlineVerification || inline.sceneFrozen) {
     throw new Error('inline verification state incorrect')
   }
-  console.log('  [PASS] freeze overlay state')
+  console.warn('  [PASS] freeze overlay state')
 
-  console.log('\nAll calibration smoke tests PASSED.')
+  console.warn('\nAll calibration smoke tests PASSED.')
 }
 
 // Export as a callable test harness (for manual runs)

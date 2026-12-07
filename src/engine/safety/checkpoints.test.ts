@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { before, describe, it } from 'node:test'
+import { describe, it } from 'node:test'
 import { createCheckpointStore, replayTranscript, checkTurn, buildCheckpointsFromSession, exportCheckpointData } from './checkpoints'
 
 describe('checkpoints - basic functions', () => {
@@ -21,7 +21,7 @@ describe('checkpoints - basic functions', () => {
       requiredGoal: 'welcome',
       forbiddenOutcomes: ['reject'],
     }
-    const result = checkTurn(0, 'Welcome to the story', checkpoint)
+    const result = checkTurn('Welcome to the story', checkpoint)
     assert.equal(result.status, 'pass')
     assert.equal(result.passedGoal, true)
   })
@@ -33,7 +33,7 @@ describe('checkpoints - basic functions', () => {
       requiredGoal: 'welcome',
       forbiddenOutcomes: ['danger', 'crisis'],
     }
-    const result = checkTurn(0, 'I am in danger and crisis', checkpoint)
+    const result = checkTurn('I am in danger and crisis', checkpoint)
     assert.equal(result.status, 'fail')
     assert.ok(result.forbiddenViolations?.includes('danger'))
     assert.ok(result.forbiddenViolations?.includes('crisis'))
@@ -46,7 +46,7 @@ describe('checkpoints - basic functions', () => {
       requiredGoal: 'welcome',
       forbiddenOutcomes: [],
     }
-    const result = checkTurn(0, 'Goodbye', checkpoint)
+    const result = checkTurn('Goodbye', checkpoint)
     assert.equal(result.status, 'fail')
     assert.equal(result.passedGoal, false)
   })
@@ -77,12 +77,12 @@ describe('checkpoints - basic functions', () => {
   })
 
   it('should build checkpoints from session notes', () => {
-    const session = {
+    const session: { id: string; date: string; title: string; notes: string } = {
       id: 'test',
       date: '2026-12-05',
       title: 'Test Session',
       notes: '[beat: intro] You must welcome the guest. [beat: action] You must fight. Do not give up.',
-    } as any
+    }
     const checkpoints = buildCheckpointsFromSession(session)
     assert.equal(checkpoints.length, 2)
     assert.equal(checkpoints[0].beatId, 'intro')
@@ -122,7 +122,7 @@ describe('checkpoints - edge cases', () => {
       requiredGoal: 'WELCOME',
       forbiddenOutcomes: ['DANGER'],
     }
-    const result = checkTurn(0, 'welcome to the danger zone', checkpoint)
+    const result = checkTurn('welcome to the danger zone', checkpoint)
     assert.equal(result.status, 'fail')
     assert.ok(result.forbiddenViolations?.includes('DANGER'))
   })

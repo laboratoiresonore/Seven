@@ -20,11 +20,6 @@ function signalFor(ctx: ToolContext): AbortSignal {
   return AbortSignal.any([ctx.signal, AbortSignal.timeout(TIMEOUT_MS)])
 }
 
-function plain(html: string): string {
-  if (!/[<&]/.test(html)) return html.replace(/\s+/g, ' ').trim()
-  const { document } = parseHTML(`<!doctype html><html><body>${html}</body></html>`)
-  return (document.body?.textContent ?? '').replace(/\s+/g, ' ').trim()
-}
 
 function feedLinks(html: string, base: URL): string[] {
   const { document } = parseHTML(html)
@@ -42,7 +37,6 @@ function feedLinks(html: string, base: URL): string[] {
   return [...new Set(out)].slice(0, 5)
 }
 
-type Opened = { res: Response; url: URL; outcome: string; signal: AbortSignal }
 
 const factory: ModuleFactory = (sdk) =>
   class extends sdk.ToolModule {

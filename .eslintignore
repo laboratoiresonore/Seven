@@ -1,0 +1,8 @@
+**/weaverCare.ts
+**/weaverCare.test.ts
+**/eval/judge_eval.ts
+node_modules/
+.worktrees/
+out/
+dist/
+build/

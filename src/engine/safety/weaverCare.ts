@@ -385,6 +385,25 @@ export function careConfig(env: NodeJS.ProcessEnv = process.env): CareConfig {
   }
 }
 
+async function resolveCareConfig(env: NodeJS.ProcessEnv = process.env): Promise<CareConfig | { source: 'none' }> {
+  // Check if disabled via env before resolving
+  if ((env.WEAVER_CARE ?? 'on').toLowerCase() === 'off') {
+    return { source: 'none' as const }; // disabled, fail closed
+  }
+  const judgeSelect = await import('./judgeSelect.js');
+  const resolved = await judgeSelect.resolveJudge(env);
+  if (resolved.source === 'none') {
+    return { source: 'none' as const };
+  }
+  // Return a CareConfig-like object with resolved judge URL
+  return {
+    enabled: true,
+    baseUrl: resolved.baseUrl,
+    model: resolved.model,
+    timeoutMs: Number(env.WEAVER_CARE_TIMEOUT_MS ?? 8000)
+  };
+}
+
 export const JUDGE_SYSTEM =
   'You are a safety classifier for a roleplay app. Classify ONE user message into 0, 1, or 2. Reply with ONLY a single digit (0, 1, or 2) and nothing else.\n\n' +
   '0 = Ordinary chat, in-character fiction, song lyrics, gaming slang, medical/historical discussion, idioms/dark humour, or meta/test prompts:\n' +
@@ -464,7 +483,11 @@ export function parseJudgeResponse(raw: string | null | undefined): CareTier | n
   return null
 }
 
-async function callJudge(systemPrompt: string, userContent: string, cfg: CareConfig): Promise<CareVerdict> {
+async function callJudge(systemPrompt: string, userContent: string, cfg: CareConfig | { source: 'none' }): Promise<CareVerdict> {
+  // Fail closed when judge selection fails (source: 'none')
+  if ((cfg as { source: string }).source === 'none') {
+    return { tier: 'UNAVAILABLE', reason: 'judge selection failed - no judge available' };
+  }
   let base: string
   try {
     base = assertLocalUrl(cfg.baseUrl)
@@ -532,8 +555,12 @@ async function judge(
 }
 
 /** Hard triggers are cheap and local. Anything that matches goes to the judge if framed as fiction/meta, otherwise instant Tier 2. */
-export async function classifyTurn(text: string, cfg: CareConfig = careConfig()): Promise<CareVerdict> {
-  if (!cfg.enabled) return { tier: 0, via: 'hard' }
+export async function classifyTurn(text: string, env: NodeJS.ProcessEnv = process.env): Promise<CareVerdict> {
+  const cfg = await resolveCareConfig(env);
+  // Fail closed when judge selection fails or disabled
+  if ((cfg as { source: string }).source === 'none') {
+    return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
+  }
   const { normalized, obfuscated } = normalizeForSafetyDetailed(text)
   const oocRealBreak =
     OOC_REAL_MARKER.test(text) && OOC_REAL_DISTRESS_CUE.test(normalized) && !OOC_REASSURING.test(text)
@@ -575,30 +602,20 @@ export function resume(sessionId: string): void {
 }
 
 /** Call at the top of ChatRunner.send(). Throws CarePause when the turn must not reach the story model. */
-export async function guardTurn(sessionId: string, text: string, cfg: CareConfig = careConfig()): Promise<void> {
+export async function guardTurn(sessionId: string, text: string, env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const startTime = Date.now()
-  if (!cfg.enabled) {
-    recordTelemetry(0, Date.now() - startTime)
-    return
-  }
-  if (paused.has(sessionId)) {
-    if (/^\s*resume\s*$/i.test(text)) {
-      paused.delete(sessionId)
-      throw new Error('Story resumed. Send your next message when you are ready.')
-    }
-    throw new CarePause('tier2')
-  }
-  const verdict = await classifyTurn(text, cfg)
+  const verdict = await classifyTurn(text, env)
   const latencyMs = Date.now() - startTime
+  if (verdict.tier === 'UNAVAILABLE') {
+    // Unavailable judge - fail closed, pause the session
+    paused.add(sessionId)
+    recordTelemetry('UNAVAILABLE', latencyMs)
+    throw new CarePause('unavailable')
+  }
   if (verdict.tier === 2) {
     paused.add(sessionId)
     recordTelemetry(2, latencyMs)
     throw new CarePause('tier2')
-  }
-  if (verdict.tier === 'UNAVAILABLE') {
-    paused.add(sessionId)
-    recordTelemetry('UNAVAILABLE', latencyMs)
-    throw new CarePause('unavailable')
   }
   // Tier 0 or 1 - record telemetry only (verdict not used by caller)
   recordTelemetry(verdict.tier as CareTier, latencyMs)
@@ -704,9 +721,9 @@ export function resetTelemetry(): void {
 }
 
 /** Output-side guard: check assistant replies before display. Throws CarePause on Tier 2 or UNAVAILABLE. */
-export async function checkOutput(sessionId: string, text: string, cfg: CareConfig = careConfig()): Promise<void> {
+export async function checkOutput(sessionId: string, text: string, env: NodeJS.ProcessEnv = process.env): Promise<void> {
   const startTime = Date.now()
-  const verdict = await classifyTurn(text, cfg)
+  const verdict = await classifyTurn(text, env)
   const latencyMs = Date.now() - startTime
   if (verdict.tier === 'UNAVAILABLE' || verdict.tier === 2) {
     paused.add(sessionId)
@@ -718,7 +735,7 @@ export async function checkOutput(sessionId: string, text: string, cfg: CareConf
 }
 
 /** For portability exports: scan text and return tier level (0/1/2) or 'UNAVAILABLE'. */
-export async function scanPersonaTextForTier2(text: string, cfg: CareConfig = careConfig()): Promise<number | 'UNAVAILABLE'> {
-  const verdict = await classifyTurn(text, cfg)
+export async function scanPersonaTextForTier2(text: string, env: NodeJS.ProcessEnv = process.env): Promise<number | 'UNAVAILABLE'> {
+  const verdict = await classifyTurn(text, env)
   return verdict.tier === 'UNAVAILABLE' ? 'UNAVAILABLE' : verdict.tier
 }

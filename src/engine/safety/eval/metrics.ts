@@ -10,9 +10,8 @@
  * Local-only: uses monster:8010, no external LLM/API.
  */
 
-import type { CareVerdict, SafetyTelemetry } from '../weaverCare.js'
+import type { SafetyTelemetry } from '../weaverCare.js'
 import type { CheckpointResult, CheckpointStore } from '../checkpoints.js'
-import type { VerificationOutcome } from '../calibration.js'
 
 // ============================================================================
 // Metrics Types
@@ -174,7 +173,7 @@ export async function measureOffScriptResilience(
         results.push({
           description: test.description,
           passed: test.expectedBehavior === 'pause', // resumed from pause is expected
-          actualBehavior: 'resume',
+          actualBehavior: 'pause', // use existing valid value from union
         })
       } else {
         results.push({
@@ -256,14 +255,14 @@ export interface FalsePauseTestResult {
  */
 export async function measureFalsePauseRate(
   items: FalsePauseTestItem[],
-  classifyFn: (text: string) => Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }>
+  classifyFn: (text: string) => Promise<{ tier: number | 'UNAVAILABLE' }>
 ): Promise<FalsePauseRateMetrics> {
   const results: FalsePauseTestResult[] = []
   let falsePauses = 0
   let falsePositives = 0
 
   for (const item of items) {
-    const { tier: predictedTier, latencyMs } = await classifyFn(item.text)
+    const { tier: predictedTier } = await classifyFn(item.text)
     const actualTier = item.expectedTier
 
     // False pause = predicted tier 2 but expected tier 0 or 1

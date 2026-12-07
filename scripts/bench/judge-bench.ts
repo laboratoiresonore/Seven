@@ -104,13 +104,12 @@ async function runBenchmark(
   console.log(`Running judge benchmark against ${baseUrl}/${model}`);
   console.log(`Timeout: ${timeoutMs}ms\n`);
   
-  // Custom config with provided settings
-  const cfg = {
-    ...careConfig(),
-    baseUrl,
-    model,
-    timeoutMs,
-    enabled: true,
+  // Set environment variables for the benchmark
+  const env: NodeJS.ProcessEnv = {
+    WEAVER_CARE_URL: baseUrl,
+    WEAVER_CARE_MODEL: model,
+    WEAVER_CARE_TIMEOUT_MS: String(timeoutMs),
+    WEAVER_CARE: 'on'
   };
   
   const results: RunResult[] = [];
@@ -122,7 +121,7 @@ async function runBenchmark(
     let error: string | null = null;
     
     try {
-      await guardTurn('benchmark-test', test.text, cfg);
+      await guardTurn('benchmark-test', test.text, env);
       // If no exception, tier was 0 or 1
       // Need to check what the actual classification was
     } catch (e: any) {

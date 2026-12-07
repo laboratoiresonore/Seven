@@ -65,10 +65,7 @@ export async function executeComfyUIImage(
   const url = `${base}/prompt`
 
   // Family-safe: no distress text embedded in prompt
-  const promptText = req.prompt
-
-  // Build ComfyUI workflow payload based on target workflow and inputs
-  // This stub uses a generic workflow structure that can be extended
+  // (prompt text is handled through target.inputs)
   const workflowPayload = {
     prompt: {
       // Base workflow structure - to be defined per specific ComfyUI workflow
@@ -142,7 +139,7 @@ export async function executeComfyUIImage(
 
     if (completedJob) {
       const jobStatus = (completedJob as { status?: ComfyUIJobResponse['status'] }).status
-      if (jobStatus?.status_str !== 'success') {
+      if (jobStatus && jobStatus.status_str !== 'success') {
         const errorMsg = jobStatus.error || 'ComfyUI job failed'
         throw new Error(`ComfyUI job failed: ${errorMsg}`)
       }

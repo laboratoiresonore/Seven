@@ -29,6 +29,8 @@ export interface KiwixServerLimits {
   stallSeconds: number
   stopSeconds: number
   logLines: number
+  healthPollMs: number
+  portRetries: number
 }
 
 export interface KiwixServerExeInfo {
@@ -52,7 +54,9 @@ export function kiwixLimits(): KiwixServerLimits {
   return {
     stallSeconds: Number(s.loadStallSeconds),
     stopSeconds: Number(s.stopSeconds),
-    logLines: Number(s.logLines)
+    logLines: Number(s.logLines),
+    healthPollMs: Number(s.healthPollMs),
+    portRetries: Number(s.portRetries)
   }
 }
 
@@ -61,7 +65,6 @@ function defaultRoot(): string {
 }
 
 async function choices(assets: Choice['assets'], settings: Settings): Promise<Choice[]> {
-  const machine = await readMachine(settings, KIWIX_SERVER)
   // kiwix-serve has a single cross-platform static binary; no build variants
   return toChoices([{
     build: 'kiwix-tools',
@@ -73,6 +76,8 @@ async function choices(assets: Choice['assets'], settings: Settings): Promise<Ch
   }])
 }
 
+// Verify options (currently unused, reserved for future use)
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const VERIFY_OPTS: VerifyServerOptions = { requireVersion: false, listDevices: false }
 
 registerHelper({

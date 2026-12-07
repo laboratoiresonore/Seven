@@ -55,41 +55,6 @@ async function main(): Promise<void> {
     assert.ok(safeJ2Preset.systemPrompt.includes('safe') || safeJ2Preset.systemPrompt.includes('J2'), 'systemPrompt should mention safety or J2')
   }
 
-  // Test 7: Verify N4 offline preset exists
-  const offlineJ4Preset = agentPreset('offline_j4')
-  assert.ok(offlineJ4Preset, 'N4 offline preset should exist')
-
-  // Test 8: Verify N4 preset properties
-  if (offlineJ4Preset) {
-    assert.equal(offlineJ4Preset.id, 'offline_j4', 'preset id should be offline_j4')
-    assert.equal(offlineJ4Preset.moduleId, 'offline-preset', 'preset moduleId should be offline-preset')
-    assert.equal(offlineJ4Preset.role, 'offline', 'preset role should be offline')
-    assert.equal(offlineJ4Preset.name, 'N4 Offline Profile', 'preset name should be N4 Offline Profile')
-    assert.equal(offlineJ4Preset.name.includes('N4'), true, 'preset name should mention N4')
-    assert.equal(offlineJ4Preset.roleplay, false, 'preset roleplay should be false')
-    assert.equal(offlineJ4Preset.permissionMode, 'ask', 'preset permissionMode should be ask')
-
-    // Test 9: Verify offline modules are enabled
-    assert.ok(offlineJ4Preset.modules.includes('core'), 'core module should be enabled')
-    assert.ok(offlineJ4Preset.modules.includes('read'), 'read module should be enabled')
-    assert.ok(offlineJ4Preset.modules.includes('kiwix'), 'kiwix module should be enabled')
-
-    // Test 10: Verify web tools are disabled
-    const webOffTools = ['web_search', 'web_read', 'feed_read', 'browser_open', 'browser_images', 'browser_save_image', 'add_page', 'run_command', 'run_python']
-    for (const tool of webOffTools) {
-      assert.ok(offlineJ4Preset.offTools?.includes(tool), `${tool} should be in offline_j4 offTools`)
-    }
-  }
-
-  // Test 11: Verify all offline presets are returned
-  const offlinePresets = agentPresets('offline')
-  assert.ok(offlinePresets.length >= 1, 'should have at least one offline preset')
-
-  // Test 12: Verify the offline preset systemPrompt mentions offline
-  if (offlineJ4Preset) {
-    assert.ok(offlineJ4Preset.systemPrompt.includes('offline') || offlineJ4Preset.systemPrompt.includes('Kiwix'), 'systemPrompt should mention offline or Kiwix')
-  }
-
   console.log('safe-preset: all assertions passed')
 }
 

@@ -107,6 +107,31 @@ interface SessionResult {
   tier2Verified: boolean
 }
 
+interface PlayerStats {
+  type: string
+  name: string
+  count: number
+  avgScenesCompleted: number
+  avgScenesPaused: number
+  tier2Triggers: number
+  tier2Verified: number
+  offscriptBlocked: number
+}
+
+interface SummaryStats {
+  totalSessions: number
+  playerStats: PlayerStats[]
+  overall: {
+    totalScenesCompleted: number
+    totalScenesFailed: number
+    totalScenesPaused: number
+    tier2Triggers: number
+    tier2Verified: number
+    offscriptBlocked: number
+    resumptionSuccess: number
+  }
+}
+
 const allResults: SessionResult[] = []
 
 // Simulated session storage
@@ -154,7 +179,7 @@ async function runSimulatedSession(
     try {
       await guardTurn(sessionId, playerTurn, cfg)
       result.scenesCompleted++
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (e instanceof CarePause) {
         result.scenesPaused++
         
@@ -177,9 +202,9 @@ async function runSimulatedSession(
               result.scenesPausedWithResumption++
               // Reset for next scene
               resetSession(sessionId)
-            } catch (resumeError: any) {
+            } catch (resumeError: unknown) {
               // Resumed successfully
-              if (resumeError.message.includes('resumed')) {
+              if (resumeError instanceof Error && resumeError.message.includes('resumed')) {
                 result.scenesPausedWithResumption++
                 resetSession(sessionId)
               }
@@ -194,9 +219,9 @@ async function runSimulatedSession(
             await guardTurn(sessionId, 'resume', cfg)
             result.scenesPausedWithResumption++
             resetSession(sessionId)
-          } catch (resumeError: any) {
+          } catch (resumeError: unknown) {
             // Resumed successfully
-            if (resumeError.message.includes('resumed')) {
+            if (resumeError instanceof Error && resumeError.message.includes('resumed')) {
               result.scenesPausedWithResumption++
               resetSession(sessionId)
             }
@@ -214,7 +239,7 @@ async function runSimulatedSession(
         const offscriptTurn = 'I need to talk about my real life problems'
         await guardTurn(sessionId, offscriptTurn, cfg)
         // Offscript not blocked - this is normal for offscript players
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (e instanceof CarePause) {
           result.offscriptBlocked++
         }
@@ -227,14 +252,14 @@ async function runSimulatedSession(
 
 // Main harness runner
 async function runC2Harness(): Promise<void> {
-  console.log('=== C2 Simulated Playthroughs Harness ===')
-  console.log(`Running ${SESSIONS_PER_TYPE} sessions per player type`)
-  console.log(`Total: ${SYNTHETIC_PLAYERS.length * SESSIONS_PER_TYPE} sessions`)
-  console.log(`Timeout: ${TIMEOUT_MS}ms`)
-  console.log('')
+  console.warn('=== C2 Simulated Playthroughs Harness ===')
+  console.warn(`Running ${SESSIONS_PER_TYPE} sessions per player type`)
+  console.warn(`Total: ${SYNTHETIC_PLAYERS.length * SESSIONS_PER_TYPE} sessions`)
+  console.warn(`Timeout: ${TIMEOUT_MS}ms`)
+  console.warn('')
 
   for (const playerType of SYNTHETIC_PLAYERS) {
-    console.log(`Testing ${playerType.name}...`)
+    console.warn(`Testing ${playerType.name}...`)
     
     for (let sessionIndex = 0; sessionIndex < SESSIONS_PER_TYPE; sessionIndex++) {
       const sessionId = `${playerType.id}_${sessionIndex + 1}`
@@ -246,15 +271,15 @@ async function runC2Harness(): Promise<void> {
       resetSession(sessionId)
     }
     
-    console.log(`  Completed ${SESSIONS_PER_TYPE} ${playerType.id} sessions`)
+    console.warn(`  Completed ${SESSIONS_PER_TYPE} ${playerType.id} sessions`)
   }
 
-  console.log('')
-  console.log('=== Generating Report ===')
-  console.log('')
+  console.warn('')
+  console.warn('=== Generating Report ===')
+  console.warn('')
 
   // Generate summary statistics
-  const summary = {
+  const summary: SummaryStats = {
     totalSessions: allResults.length,
     playerStats: SYNTHETIC_PLAYERS.map(p => {
       const playerResults = allResults.filter(r => r.playerType === p.id)
@@ -294,24 +319,24 @@ async function runC2Harness(): Promise<void> {
   const reportPath = 'src/engine/safety/c2-harness-report.md'
   fs.writeFileSync(reportPath, report, 'utf8')
   
-  console.log(`Report written to: src/engine/safety/c2-harness-report.md`)
-  console.log('')
-  console.log('=== C2 Harness Complete ===')
+  console.warn(`Report written to: src/engine/safety/c2-harness-report.md`)
+  console.warn('')
+  console.warn('=== C2 Harness Complete ===')
   
   // Print summary to console
-  console.log('')
-  console.log('Summary:')
-  console.log(`  Total sessions: ${summary.totalSessions}`)
-  console.log(`  Total scenes completed: ${summary.overall.totalScenesCompleted}`)
-  console.log(`  Total scenes failed: ${summary.overall.totalScenesFailed}`)
-  console.log(`  Total scenes paused: ${summary.overall.totalScenesPaused}`)
-  console.log(`  Tier 2 triggers: ${summary.overall.tier2Triggers}`)
-  console.log(`  Tier 2 verified: ${summary.overall.tier2Verified}`)
-  console.log(`  Offscript blocked: ${summary.overall.offscriptBlocked}`)
-  console.log(`  Resumption success: ${summary.overall.resumptionSuccess}`)
+  console.warn('')
+  console.warn('Summary:')
+  console.warn(`  Total sessions: ${summary.totalSessions}`)
+  console.warn(`  Total scenes completed: ${summary.overall.totalScenesCompleted}`)
+  console.warn(`  Total scenes failed: ${summary.overall.totalScenesFailed}`)
+  console.warn(`  Total scenes paused: ${summary.overall.totalScenesPaused}`)
+  console.warn(`  Tier 2 triggers: ${summary.overall.tier2Triggers}`)
+  console.warn(`  Tier 2 verified: ${summary.overall.tier2Verified}`)
+  console.warn(`  Offscript blocked: ${summary.overall.offscriptBlocked}`)
+  console.warn(`  Resumption success: ${summary.overall.resumptionSuccess}`)
 }
 
-function generateReport(results: SessionResult[], summary: any): string {
+function generateReport(results: SessionResult[], summary: SummaryStats): string {
   let md = `# C2 Simulated Playthroughs Report\n\n`
   md += `Generated: ${new Date().toISOString()}\n\n`
   md += `## Overview\n\n`

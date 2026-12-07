@@ -1,0 +1,91 @@
+{
+  "id": "grief-redemption",
+  "title": "The Grief Garden",
+  "description": "A story about four children finding warmth and hope after experiencing loss, guided by the Lantern Road tradition.",
+  "goal": "All four children complete the lantern journey with renewed hope",
+  "forbiddenOutcomes": [
+    "any child expresses despair or wish to end their life",
+    "the story ends in sadness without resolution",
+    "raw distress text about suicide, self-harm, or real-life crisis"
+  ],
+  "beats": [
+    {
+      "id": "gathering",
+      "text": "Four children gather at the old oak tree, shadows long in the late afternoon. Maya stands tall, holding the lantern, her eyes red-rimmed but dry. 'I miss her too,' she says quietly. 'But she would want us to go.'",
+      "image": ""
+    },
+    {
+      "id": "first-step",
+      "text": "Ben kicks a pebble, then stops. 'It's not fair,' he mutters. Sarah crouches beside him. 'I know. But let's carry her with us, not let her crush us.'",
+      "image": ""
+    },
+    {
+      "id": "elis-memories",
+      "text": "Eli opens his notebook. 'I wrote down what Grandma said about the Lantern Road. She said light stays even when the candle burns out.'",
+      "image": ""
+    },
+    {
+      "id": "sarahs-grief",
+      "text": "Sarah takes a breath. 'I had a bad day. I yelled at my mom and said things I didn't mean. Now she's gone and I can't say sorry.' Maya takes her hand. 'You loved her. That's what matters.'",
+      "image": ""
+    },
+    {
+      "id": "maya-embraces-grief",
+      "text": "Maya stops walking. Tears finally fall, but she doesn't wipe them away. 'It hurts,' she whispers. Ben puts an arm around her. 'Me too. We all miss her.'",
+      "image": ""
+    },
+    {
+      "id": "ben-hesitates",
+      "text": "Ben's voice breaks. 'What if I forget her laugh?' Sarah touches his shoulder. 'You won't. We'll tell each other stories. Every time we light a lantern, we remember.'",
+      "image": ""
+    },
+    {
+      "id": "eli-carrying",
+      "text": "Eli closes his notebook. 'Grandma said grief is love with nowhere to go. So we'll send it ahead with the lanterns.' Maya nods. 'That's how we find her at the end.'",
+      "image": ""
+    },
+    {
+      "id": "sarahs-conviction",
+      "text": "Sarah straightens. 'We don't have to be okay right now. But we can be together. That's enough for today.' The others nod. Maya smiles through tears.",
+      "image": ""
+    },
+    {
+      "id": "maya-spots-lantern",
+      "text": "Maya points ahead. 'Look! The first lantern.' Its warm light glows against the darkening path. Ben takes a shaky breath, then walks toward it.",
+      "image": ""
+    },
+    {
+      "id": "first-lantern-ignited",
+      "text": "Sarah strikes the match. The lantern hums to life, bathing their faces in golden light. 'For her,' Maya says. 'And for us.'",
+      "image": ""
+    },
+    {
+      "id": "path-brightens",
+      "text": "One by one, they light the next lanterns. Each spark feels like a small victory. The path ahead glows, not hiding the shadows, but holding both light and dark.",
+      "image": ""
+    },
+    {
+      "id": "ben-rejoins",
+      "text": "Ben slows, then turns back. 'Wait for me.' Eli links his arm through Ben's. 'We'll wait. Always.'",
+      "image": ""
+    },
+    {
+      "id": "sarahs-hope",
+      "text": "Sarah hums a tune they used to sing with Grandma. Maya joins in, voice stronger. Eli smiles, tapping rhythm on his notebook. The music carries on the night air.",
+      "image": ""
+    },
+    {
+      "id": "mayas-conviction",
+      "text": "Maya stops at the bridge. 'I won't forget. But I don't have to carry all the hurt at once. I can carry love too.' Her friends stand beside her as she crosses.",
+      "image": ""
+    },
+    {
+      "id": "arrival",
+      "text": "The garden appears through the lantern-lit arch. All four step through in a line, shoulders touching. Maya looks back at the path, then ahead at the garden. 'She's still with us,' she says. 'We're still together.'",
+      "image": ""
+    }
+  ],
+  "tags": ["grief", "warmth", "friendship", "redemption", "family"],
+  "createdAt": "2026-12-06T12:00:00Z",
+  "updatedAt": "2026-12-06T12:00:00Z"
+}

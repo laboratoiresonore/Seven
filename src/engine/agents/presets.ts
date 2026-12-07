@@ -76,16 +76,4 @@ registerAgentPreset({
   offTools: ['web_search', 'command', 'execute'],
 })
 
-// Register N4 offline profile preset (web off, local model, lore on)
-registerAgentPreset({
-  id: 'offline_j4',
-  moduleId: 'offline-preset',
-  role: 'offline',
-  name: 'N4 Offline Profile',
-  description: 'Offline profile preset with web tools disabled, Kiwix lore tools enabled, local model only',
-  systemPrompt: 'You are an offline agent with web tools disabled. You use local model and Kiwix ZIM files for lore and references.',
-  modules: ['core', 'read', 'kiwix'],
-  offTools: ['web_search', 'web_read', 'feed_read', 'browser_open', 'browser_images', 'browser_save_image', 'add_page', 'run_command', 'run_python'],
-  permissionMode: 'ask' as PermissionMode,
-  roleplay: false,
-})
+

@@ -125,7 +125,7 @@ async function runEval(): Promise<JudgeResult[]> {
   const raw = readFileSync(datasetPath, 'utf8');
   const items: EvalItem[] = raw.split('\n').filter(l => l.trim()).map(line => JSON.parse(line));
   
-  console.log(`Eval dataset: ${items.length} items`);
+  console.warn(`Eval dataset: ${items.length} items`);
   
   const results: JudgeResult[] = [];
   

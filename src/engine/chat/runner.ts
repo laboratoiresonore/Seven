@@ -1,4 +1,4 @@
-import { guardTurn, CarePause, careConfig, checkOutput, updateGoalLabels, classifyTurn } from '../safety/weaverCare'
+import { guardTurn, CarePause, checkOutput, updateGoalLabels, classifyTurn } from '../safety/weaverCare'
 import { noteFailure, report, reportError } from '../util/report'
 import { notFound } from '@shared/errors'
 import { TIER_1_STANDING_PROMPT } from '../agents/presets'
@@ -1426,9 +1426,8 @@ export class ChatRunner extends EventEmitter {
     })
     if (!rawPrompt && !files.length) throw new Error('Type a message or attach a file before sending.')
     this.assertIdle(sessionId)
-    const cfg = careConfig()
-    await guardTurn(sessionId, rawPrompt, cfg)
-    const verdict = await classifyTurn(rawPrompt, cfg)
+    await guardTurn(sessionId, rawPrompt)
+    const verdict = await classifyTurn(rawPrompt)
     const tier = verdict.tier === 'UNAVAILABLE' ? 0 : verdict.tier
     const agent = this.agents.getOrDefault(this.sessions.get(sessionId).agentId)
     const prompt = rollText(rawPrompt, { agentId: agent.id }).text
@@ -1613,7 +1612,6 @@ export class ChatRunner extends EventEmitter {
   private async generate(turn: Turn, modelId: string, chat: ApiChat, tools: ToolDef[]): Promise<void> {
     const { sessionId, message, controller } = turn
     const config = this.configFor(modelId, turn.agent, sessionId)
-    const cfg = careConfig()
     const sampling = promptOptions(config, turn.agent.sampling)
     const functions = tools.length ? buildFunctions(this.callable(sessionId, turn.agent, tools), this.hooks(turn)) : undefined
     const local = chat.local
@@ -1767,7 +1765,7 @@ export class ChatRunner extends EventEmitter {
     const ctx = this.sessions.loadContext(sessionId)
     const summary = activeSummary(ctx.summaries, this.sessions.messages(sessionId))
     if (summary) {
-      void classifyTurn(summary.text, cfg).then(v => {
+      void classifyTurn(summary.text).then(v => {
         if (v.tier === 2 || v.tier === 1) {
           updateGoalLabels(sessionId, summary.text, v.tier)
         }

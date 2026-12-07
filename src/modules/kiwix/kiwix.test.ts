@@ -4,7 +4,6 @@ import { parseHTML } from 'linkedom'
 
 describe('kiwix module - core functions', () => {
   beforeEach(() => {
-    // @ts-expect-error - node-fetch not available at type-check time
     global.fetch = require('node-fetch').default
   })
 

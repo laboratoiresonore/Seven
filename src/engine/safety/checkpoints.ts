@@ -9,7 +9,6 @@
  * The checker replays a transcript against the checkpoints and reports pass/fail.
  */
 
-import type { SceneBeat } from '@shared/types'
 import type { StorySession } from '@shared/story'
 
 export type CheckpointStatus = 'pending' | 'pass' | 'fail' | 'skip'
@@ -103,7 +102,6 @@ export function replayTranscript(
 }
 
 export function checkTurn(
-  turnIndex: number,
   turnText: string,
   checkpoint: StoryCheckpoint
 ): CheckpointResult {

@@ -1,0 +1,105 @@
+import { describe, it, expect, beforeAll } from 'vitest';
+import {
+  DEMO_GOAL_KINDS,
+  DEMO_CHARACTERS,
+  DEMO_WORLD,
+  DEMO_DECK,
+  DEMO_PACK,
+} from './demo-pack-data';
+
+describe('Demo Pack Data', () => {
+  describe('Goal Kinds', () => {
+    it('should have 3 goal kinds defined', () => {
+      expect(DEMO_GOAL_KINDS).toHaveLength(3);
+    });
+
+    it('should have correct IDs for each kind', () => {
+      const kindIds = DEMO_GOAL_KINDS.map((k) => k.id);
+      expect(kindIds).toContain('demo:affiliation');
+      expect(kindIds).toContain('demo:growth');
+      expect(kindIds).toContain('demo:ambition');
+    });
+
+    it('should have proper goals within each kind', () => {
+      const growthKind = DEMO_GOAL_KINDS.find((k) => k.id === 'demo:growth');
+      expect(growthKind).toBeDefined();
+      expect(growthKind?.goals).toHaveLength(2);
+    });
+  });
+
+  describe('Characters', () => {
+    it('should have 3 characters defined', () => {
+      expect(DEMO_CHARACTERS).toHaveLength(3);
+    });
+
+    it('should have correct character IDs', () => {
+      const characterIds = DEMO_CHARACTERS.map((c) => c.id);
+      expect(characterIds).toContain('char:001');
+      expect(characterIds).toContain('char:002');
+      expect(characterIds).toContain('char:003');
+    });
+
+    it('should have goals linked to kinds', () => {
+      const elena = DEMO_CHARACTERS.find((c) => c.id === 'char:001');
+      expect(elena?.goals).toBeDefined();
+      expect(elena?.goals?.length).toBeGreaterThan(0);
+      expect(elena?.goals?.[0].kindId).toBe('demo:growth');
+    });
+
+    it('should have decks with cards', () => {
+      const marcus = DEMO_CHARACTERS.find((c) => c.id === 'char:002');
+      expect(marcus?.deck).toBeDefined();
+      expect(marcus?.deck?.cards).toHaveLength(2);
+    });
+  });
+
+  describe('World', () => {
+    it('should have proper world data', () => {
+      expect(DEMO_WORLD.id).toBe('world:demo');
+      expect(DEMO_WORLD.name).toBe('Contemporary Urban');
+      expect(DEMO_WORLD.setting.location).toBe('Metropolis');
+    });
+
+    it('should have landmarks defined', () => {
+      expect(DEMO_WORLD.landmarks).toHaveLength(3);
+    });
+
+    it('should have factions defined', () => {
+      expect(DEMO_WORLD.factions).toHaveLength(3);
+    });
+  });
+
+  describe('Shared Deck', () => {
+    it('should have shared deck with cards', () => {
+      expect(DEMO_DECK.id).toBe('pack:demo:deck');
+      expect(DEMO_DECK.cards).toHaveLength(4);
+    });
+  });
+
+  describe('Complete Pack', () => {
+    it('should have proper structure', () => {
+      expect(DEMO_PACK.version).toBe('1.0.0');
+      expect(DEMO_PACK.metadata.name).toBe('Demo Pack: Goals Kinds');
+      expect(DEMO_PACK.goals.kinds).toHaveLength(3);
+      expect(DEMO_PACK.characters).toHaveLength(3);
+      expect(DEMO_PACK.world.id).toBe('world:demo');
+      expect(DEMO_PACK.deck.id).toBe('pack:demo:deck');
+    });
+  });
+});
+
+describe('Pack Export Format', () => {
+  it('should produce valid JSON structure', () => {
+    const json = JSON.stringify(DEMO_PACK);
+    expect(json).not.toBeNull();
+    expect(typeof json).toBe('string');
+
+    const parsed = JSON.parse(json);
+    expect(parsed).toHaveProperty('version');
+    expect(parsed).toHaveProperty('metadata');
+    expect(parsed).toHaveProperty('goals');
+    expect(parsed).toHaveProperty('characters');
+    expect(parsed).toHaveProperty('world');
+    expect(parsed).toHaveProperty('deck');
+  });
+});
