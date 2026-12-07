@@ -33,7 +33,7 @@ function done<T extends { id: string }>(b: Bucket, r: ParseResult<T>, label: (v:
   return JSON.stringify({ success: true, id: r.value.id, label: label(r.value), duplicate: !created })
 }
 
-const pathParam = { type: 'object' as const, properties: { path: { type: 'string' as const, description: 'Absolute path of the file to import' } }, required: ['path'] }
+const pathParam = { type: 'object' as const, properties: { path: { type: 'string' as const, description: 'Absolute path of the file to be imported' } }, required: ['path'] }
 
 function mk(name: string, description: string, params: ToolDef['params'], run: (a: Record<string, unknown>) => string): ToolDef {
   return {
