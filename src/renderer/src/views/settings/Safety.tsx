@@ -1,47 +1,47 @@
 import { useState, useEffect } from 'react'
-import { AlertCircle, CheckCircle, Shield, AlertTriangle, RefreshCw } from 'lucide-react'
+import { CheckCircle, AlertTriangle, RefreshCw } from 'lucide-react'
 import { Button, Input, SettingCard, SettingRow, Toggle, useDraft } from '../../components/ui'
-import { engine } from '../../lib/ipc'
+import { main } from '../../lib/ipc'
+import type { MainResult } from '@shared/protocol'
 import { useApp } from '../../store/app'
-import { failed } from '../../lib/notify'
+
+function validateUrl(urlText: string): string | null {
+  try {
+    const hostname = new URL(urlText).hostname.toLowerCase()
+    const isLocal = 
+      hostname === 'localhost' || 
+      hostname.endsWith('.local') || 
+      hostname.endsWith('.ts.net') || 
+      hostname.endsWith('.lan')
+    
+    if (!isLocal) {
+      return 'Weaver Care judge URL must be a LAN/tailnet host. URLs must be local or use .ts.net, .local, .lan, or LAN IP addresses.'
+    }
+    return null
+  } catch {
+    return 'Invalid URL format'
+  }
+}
 
 export function SafetySettings() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<boolean>(false)
-  const [telemetry, setTelemetry] = useState<any>(null)
+  const [telemetry, setTelemetry] = useState<MainResult<'safety.telemetry.get'> | null>(null)
   const [resetting, setResetting] = useState(false)
 
   const safety = useApp((s) => s.settings?.safety ?? null)
   const updateSettings = useApp((s) => s.updateSettings)
 
-  const url = useDraft(safety?.judgeUrl ?? '', (u) => updateSettings({ safety: { ...safety!, judgeUrl: u } }))
+  const url = useDraft(safety?.judgeUrl ?? '', (u) => updateSettings({ safety: { ...safety!, judgeUrl: u } }), { valid: (u) => validateUrl(u) === null })
   const model = useDraft(safety?.model ?? 'coder', (m) => updateSettings({ safety: { ...safety!, model: m } }))
-  const timeout = useDraft(safety?.timeoutMs ?? 8000, (t) => updateSettings({ safety: { ...safety!, timeoutMs: t } }))
+  const timeout = useDraft(safety?.timeoutMs ?? 8000, (t) => updateSettings({ safety: { ...safety!, timeoutMs: t } }), { valid: (t) => t >= 1000 && t <= 60000 })
   const enabled = useDraft(safety?.enabled ?? true, (e) => updateSettings({ safety: { ...safety!, enabled: e } }))
-
-  const validateUrl = (urlText: string): string | null => {
-    try {
-      const hostname = new URL(urlText).hostname.toLowerCase()
-      const isLocal = 
-        hostname === 'localhost' || 
-        hostname.endsWith('.local') || 
-        hostname.endsWith('.ts.net') || 
-        hostname.endsWith('.lan')
-      
-      if (!isLocal) {
-        return 'Weaver Care judge URL must be a LAN/tailnet host. URLs must be local or use .ts.net, .local, .lan, or LAN IP addresses.'
-      }
-      return null
-    } catch {
-      return 'Invalid URL format'
-    }
-  }
 
   // Fetch telemetry on mount and periodically
   useEffect(() => {
     const fetchTelemetry = async () => {
       try {
-        const data = await engine('safety.telemetry.get')
+        const data = await main('safety.telemetry.get')
         setTelemetry(data)
       } catch (e) {
         console.error('Failed to fetch telemetry:', e)
@@ -55,7 +55,7 @@ export function SafetySettings() {
   const handleResetTelemetry = async () => {
     setResetting(true)
     try {
-      await engine('safety.telemetry.reset')
+      await main('safety.telemetry.reset')
       setTelemetry(null)
       setError(null)
       setSuccess(true)
@@ -78,7 +78,7 @@ export function SafetySettings() {
     }
     
     try {
-      await engine('settings.set', { safety: { ...safety!, judgeUrl: url.draft.trim() } })
+      await main('settings.set', { safety: { ...safety!, judgeUrl: url.draft.trim() } })
       setError(null)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
@@ -90,7 +90,7 @@ export function SafetySettings() {
 
   const handleModelSave = async () => {
     try {
-      await engine('settings.set', { safety: { ...safety!, model: model.draft.trim() } })
+      await main('settings.set', { safety: { ...safety!, model: model.draft.trim() } })
       setError(null)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
@@ -109,7 +109,7 @@ export function SafetySettings() {
     }
     
     try {
-      await engine('settings.set', { safety: { ...safety!, timeoutMs: timeoutValue } })
+      await main('settings.set', { safety: { ...safety!, timeoutMs: timeoutValue } })
       setError(null)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
@@ -121,7 +121,7 @@ export function SafetySettings() {
 
   const handleToggleSave = async (next: boolean) => {
     try {
-      await engine('settings.set', { safety: { ...safety!, enabled: next } })
+      await main('settings.set', { safety: { ...safety!, enabled: next } })
       setError(null)
       setSuccess(true)
       setTimeout(() => setSuccess(false), 3000)
@@ -142,37 +142,27 @@ export function SafetySettings() {
         <SettingRow 
           label="Enabled" 
           hint="When on, incoming turns are checked for distress before reaching the story model."
-          aside={<Toggle checked={enabled.draft} onChange={handleToggleSave} label="Safety gate" />}
-        />
+        >
+          <Toggle checked={enabled.draft} onChange={handleToggleSave} label="Safety gate" />
+        </SettingRow>
         
         <SettingRow 
           label="Judge URL" 
           hint="Local or tailnet-only URL. Must be LAN (192.168.x.x, 10.x.x.x, 127.0.0.1, 100.64-127.x.x), .ts.net, .local, or .lan."
-          aside={
-            <>
-              <Button 
-                size="sm" 
-                variant="ghost" 
-                icon={success ? CheckCircle : error ? AlertTriangle : null} 
-                className={success ? "text-green-500" : error ? "text-red-500" : ""}
-                disabled={!success && !error}
-              >
-                {success ? '' : error ? '' : ''}
-              </Button>
-              <Button size="sm" variant="primary" onClick={handleUrlSave}>
-                Save
-              </Button>
-            </>
-          }
+          error={error}
+          aside={success ? <CheckCircle className="h-4 w-4 text-green-500" /> : error ? <AlertTriangle className="h-4 w-4 text-red-500" /> : null}
         >
-          <div className="w-96">
-            <Input 
-              value={url.draft} 
-              onChange={url.change} 
-              error={error || (url.status === 'error' ? url.error : null)}
-              placeholder="http://localhost:8010/v1"
-            />
-            {error && <p className="mt-1 text-sm text-red-500">{error}</p>}
+          <div className="flex items-center gap-2">
+            <div className="w-96">
+              <Input 
+                value={url.draft} 
+                onChange={(e) => url.change(e.target.value)} 
+                placeholder="http://localhost:8010/v1"
+              />
+            </div>
+            <Button size="sm" variant="primary" onClick={handleUrlSave}>
+              Save
+            </Button>
           </div>
         </SettingRow>
         
@@ -190,8 +180,7 @@ export function SafetySettings() {
           <div className="w-64">
             <Input 
               value={model.draft} 
-              onChange={model.change} 
-              error={model.status === 'error' ? model.error : null}
+              onChange={(e) => model.change(e.target.value)} 
               placeholder="coder"
             />
           </div>
@@ -216,9 +205,8 @@ export function SafetySettings() {
               value={String(timeout.draft)} 
               onChange={(e) => {
                 const val = e.target.value
-                if (val === '' || /^\d+$/.test(val)) timeout.change(val)
+                if (val === '' || /^\d+$/.test(val)) timeout.change(val === '' ? 0 : Number(val))
               }}
-              error={timeout.status === 'error' ? timeout.error : null}
             />
           </div>
         </SettingRow>
@@ -271,10 +259,10 @@ export function SafetySettings() {
           <div className="mt-4">
             <Button 
               size="sm" 
-              variant="outline" 
+              variant="secondary" 
               onClick={handleResetTelemetry}
               disabled={resetting}
-              icon={resetting ? undefined : RefreshCw}
+              icon={resetting ? undefined : <RefreshCw />}
             >
               {resetting ? 'Resetting...' : 'Reset telemetry'}
             </Button>
