@@ -1,0 +1,25 @@
+{
+  "name": "Synthetic Tavern Lore",
+  "entries": {
+    "0": {
+      "uid": 0,
+      "key": [
+        "tavern",
+        "inn"
+      ],
+      "comment": "The Inn",
+      "content": "The Gilded Lantern is a warm inn at the edge of town.",
+      "disable": false,
+      "constant": false
+    },
+    "1": {
+      "uid": 1,
+      "key": [
+        "bridge"
+      ],
+      "comment": "Old Bridge",
+      "content": "An old stone bridge crosses the river.",
+      "disable": true
+    }
+  }
+}

@@ -1,14 +1,9 @@
 {
   "id": "ww-import",
   "name": "WhimWeaver Import",
-  "version": "0.1.0",
-  "author": "Hermes",
-  "description": "Import content from WhimWeaver ST (characters, scenarios, lorebooks)",
-  "dependencies": [],
-  "priority": 50,
-  "enabled": true,
-  "hooks": {
-    "init": true,
-    "afterInit": false
-  }
+  "description": "Import SillyTavern/WhimWeaver character cards (PNG/JSON v1-v3), scenarios and lorebooks; build scenarios from templates",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Claude Sonnet (port of WhimWeaver story-import + scenario-forge)",
+  "requires": []
 }

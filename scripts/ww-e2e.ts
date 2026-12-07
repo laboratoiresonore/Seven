@@ -272,8 +272,8 @@ async function main(): Promise<number> {
     const dataDir = (mods.wwImport as Map<string, ToolFn> & { dataDir?: string }).dataDir ?? ''
     fs.mkdirSync(dataDir, { recursive: true })
     fs.copyFileSync(path.resolve('src/modules/ww-import/fixtures/character_v3.json'), path.join(dataDir, 'card.json'))
-    const r = await safe(() => call('wwImport', 'import_character', { path: 'card.json' }))
-    check('ww-import', 'character card imported', r.ok && /imported with ID/.test(r.out))
+    const r = await safe(() => call('wwImport', 'import_character', { path: path.join(dataDir, 'card.json') }))
+    check('ww-import', 'character card imported', r.ok && /"success":true,"id":"char_/.test(r.out))
     const l = await safe(() => call('wwImport', 'list_imported_characters'))
     check('ww-import', 'imported character is listed', l.ok && l.out.length > 0)
   }
