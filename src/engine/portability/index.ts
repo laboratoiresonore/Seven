@@ -728,11 +728,11 @@ export async function portabilityImport(req: PortableImportRequest): Promise<Por
     const replace = mode === 'replace' ? existingId : null
     const swappedValue = swapAssets(e.value, assetIds)
     // Scan for Tier 2 hard triggers in persona text before unpacking
-    const scanResult = scanPersonaTextForTier2(JSON.stringify(swappedValue))
-    if (scanResult.length > 0) {
-      console.warn(`Import warning: Persona text contains Tier 2 hard triggers. Consider reviewing before proceeding.`)
-      // Note: We don't block the import, just warn the user
-    }
+    void scanPersonaTextForTier2(JSON.stringify(swappedValue)).then((scanResult) => {
+      if (scanResult !== 'UNAVAILABLE' && scanResult > 0) {
+        console.warn('Import warning: Persona text contains Tier 2 hard triggers. Consider reviewing before proceeding.')
+      }
+    }).catch(() => undefined)
     const parent = replace || !k.pageTypes?.length || k.placesOwnFiles ? null : placeIn(k.kind, null)
     const newId = k.unpack(swappedValue, { replace, parent, targetWorld: req.targetWorld ?? null, entry: entryResolver })
     landed.set(index, { kind: k, id: newId, title: e.title })
