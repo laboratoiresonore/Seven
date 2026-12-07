@@ -1,0 +1,9 @@
+{
+  "id": "foreshadow",
+  "name": "Foreshadowing & Mysteries",
+  "description": "Plant narrative clues, track payoffs, and manage mysteries with线索 tracking",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "author": "Hermes (port of WhimWeaver foreshadowing-mystery)",
+  "requires": []
+}
