@@ -80,7 +80,7 @@ function ResponsiveTaskbar() {
   const onBar = visibleTabs.some((t) => t.id === view) || (!compact && settingsTabs.some((t) => t.id === view))
 
   return (
-    <nav className="relative z-40 flex h-11 shrink-0 items-stretch border-t border-line/40 tone-bg-95 px-1.5 tablet:h-[var(--nav-h)] tablet:pb-[env(safe-area-inset-bottom)] phone:px-0">
+    <nav className="relative z-40 flex h-11 phone:h-9 shrink-0 items-stretch border-t border-line/40 tone-bg-95 px-1.5 tablet:h-[var(--nav-h)] tablet:pb-[env(safe-area-inset-bottom)] phone:px-0">
       <div ref={slotRef} className="relative flex min-w-0 flex-1 items-stretch overflow-hidden">
         <div aria-hidden className="pointer-events-none invisible absolute left-0 top-0 flex h-full items-stretch whitespace-nowrap">
           {tabs.map((item, i) => (
@@ -105,7 +105,7 @@ function ResponsiveTaskbar() {
           <Tab key={item.id} active={view === item.id} icon={item.icon} label={item.label} onClick={() => setView(item.id)} />
         ))}
       </div>
-      <div className="flex shrink-0 items-stretch font-ui text-[10.5px] caps-5 ">
+      <div className="flex shrink-0 items-stretch font-ui text-[10.5px] caps-5 phone:h-9">
         <AppSearch />
         <div className="flex items-center gap-1 px-1.5 phone:px-1">
           <AtmosphereButton />
@@ -135,7 +135,7 @@ function DesktopTaskbar() {
   const settingsTabs = useViewsIn('settings')
 
   return (
-    <nav className="relative z-40 flex h-11 shrink-0 items-stretch border-t border-line/40 tone-bg-95 px-1.5">
+    <nav className="relative z-40 flex h-11 phone:h-9 shrink-0 items-stretch border-t border-line/40 tone-bg-95 px-1.5">
       {tabs.map((item) => (
         <div key={item.id} className="group relative flex">
           <Tab active={view === item.id} icon={item.icon} label={item.label} onClick={() => setView(item.id)} />

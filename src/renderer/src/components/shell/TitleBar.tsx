@@ -183,7 +183,7 @@ export function TitleBar() {
   return (
     <header
       {...skinSurface('top-bar')}
-      className="drag scanlines relative z-50 flex h-10 shrink-0 select-none items-center border-b border-line bg-gradient-to-r from-accent/10 via-panel/60 to-panel/80 pl-4 phone:pl-2.5 shadow-[0_10px_30px_color-mix(in_srgb,var(--color-shade)_90%,transparent),var(--shadow-glow)]"
+      className="drag scanlines relative z-50 flex h-10 phone:h-8 shrink-0 select-none items-center border-b border-line bg-gradient-to-r from-accent/10 via-panel/60 to-panel/80 pl-4 phone:pl-2.5 shadow-[0_10px_30px_color-mix(in_srgb,var(--color-shade)_90%,transparent),var(--shadow-glow)]"
       onDoubleClick={windowed ? () => void main('window.toggleMaximize').then(setMaximized, failed('Could not resize the window')) : undefined}
     >
       <TitleBarHeartbeat active={isRunning} />
@@ -197,16 +197,16 @@ export function TitleBar() {
         <VaultGlyph />
       </div>
       {windowed && <div className="no-drag relative z-[2] flex h-full">
-        <button className="flex h-full w-12 items-center justify-center text-dim hover:bg-ink/5 hover:text-ink" onClick={() => void main('window.minimize').catch(failed('Could not minimise the window'))}>
+        <button className="flex h-full w-12 phone:w-10 items-center justify-center text-dim hover:bg-ink/5 hover:text-ink" onClick={() => void main('window.minimize').catch(failed('Could not minimise the window'))}>
           <Minus className="h-4 w-4" />
         </button>
         <button
-          className="flex h-full w-12 items-center justify-center text-dim hover:bg-ink/5 hover:text-ink"
+          className="flex h-full w-12 phone:w-10 items-center justify-center text-dim hover:bg-ink/5 hover:text-ink"
           onClick={() => void main('window.toggleMaximize').then(setMaximized, failed('Could not resize the window'))}
         >
           {maximized ? <Copy className="h-3.5 w-3.5 -scale-x-100" /> : <Square className="h-3.5 w-3.5" />}
         </button>
-        <button className="flex h-full w-12 items-center justify-center text-dim hover:bg-alert hover:text-ink" onClick={() => void main('window.close').catch(failed('Could not close the window'))}>
+        <button className="flex h-full w-12 phone:w-10 items-center justify-center text-dim hover:bg-alert hover:text-ink" onClick={() => void main('window.close').catch(failed('Could not close the window'))}>
           <X className="h-4 w-4" />
         </button>
       </div>}
