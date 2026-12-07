@@ -3,7 +3,6 @@ import { Target, Users } from "lucide-react"
 import { Panel, EmptyState } from "../ui"
 import { engine } from "../../lib/ipc"
 import { useLive } from "../../lib/useLive"
-import { cn } from "../../lib/cn"
 
 interface GoalEntry {
   id: string
@@ -32,12 +31,10 @@ interface ArcEntry {
   updatedAt?: number
 }
 
-type RelationshipEntry = GoalEntry | StanceEntry | ArcEntry
-
 function useGoalUpdates(sessionId: string) {
   return useLive(
     () => engine("safety.goalUpdates.get", { sessionId }),
-    "safety.goalUpdates"
+    ["turn.finish", "care.verification"]
   )
 }
 
@@ -63,7 +60,7 @@ export function GoalStancePanel({ sessionId }: { sessionId: string | null }) {
 
   if (!sessionId) {
     return (
-      <Panel title="Goal / Stance Viewer" aside="Tabletop view">
+      <Panel title="Goal / Stance Viewer" meta="Tabletop view">
         <EmptyState title="No session selected">
           Select a conversation to view goal and stance information.
         </EmptyState>
@@ -74,7 +71,7 @@ export function GoalStancePanel({ sessionId }: { sessionId: string | null }) {
   return (
     <Panel
       title="Goal / Stance Viewer"
-      aside="Read-only panel"
+      meta="Read-only panel"
       bodyClassName="flex flex-col gap-4 overflow-y-auto p-3"
     >
       {/* Goals */}
