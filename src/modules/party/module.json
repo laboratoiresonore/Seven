@@ -1,0 +1,16 @@
+{
+  "id": "party",
+  "name": "Party Dynamics & Roles",
+  "description": "Manage party membership, pairwise bonds (alliance, rivalry, neutral), cohesion scoring, and party roles (tank, face, scout, healer, leader, or custom).",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "needsWorkspace": false,
+  "permission": "none",
+  "toolPermissions": {
+    "party_add": "none",
+    "party_remove": "none",
+    "set_bond": "none",
+    "assign_role": "none",
+    "party_report": "none"
+  }
+}
