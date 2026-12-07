@@ -1631,7 +1631,7 @@ const handlers: Handlers = {
     emit('care.output', { sessionId, text })
     return true
   },
-  'safety.goalUpdates.get': ({ sessionId }) => {
+  'safety.goalUpdates.get': () => {
     // Return empty structure if no data exists
     return { goals: [], stances: [], arcs: [] }
   }

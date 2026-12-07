@@ -25,7 +25,7 @@ const fakeFetch = async (): Promise<Response> => {
 }
 
 // Test configuration with fake router
-const cfgStable: any = {
+const cfgStable: unknown = {
   enabled: true,
   baseUrl: 'http://localhost:8010/v1',
   model: 'coder',

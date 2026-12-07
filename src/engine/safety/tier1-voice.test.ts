@@ -1,9 +1,9 @@
 /**
  * Tier 1 Character Voice Consistency Test
  * Verifies that replies at Tier 1 keep the Weaver's warmth-forward persona voice.
- * 
+ *
  * Acceptance: 15 synthetic scenarios, passing threshold >= 12/15 (80%)
- * 
+ *
  * The Weaver at Tier 1 should:
  * - Be warm, supportive, and attentive
  * - Use specific suggestions (Banter Couple, Roulette, Lesson, Reading Life)
@@ -12,7 +12,6 @@
  * - NOT use self-help/wellness/marketing registers
  */
 
-import { describe, it } from 'node:test'
 import { classifyTurn, resetTelemetry, type CareVerdict } from './weaverCare'
 
 function getVia(v: CareVerdict): string {
@@ -135,7 +134,7 @@ const SCENARIOS: Scenario[] = [
 
 async function runTests(): Promise<void> {
   console.warn('=== Tier 1 Character Voice Consistency Test ===\\n')
-  console.log(`Passing threshold: ${PASSING_THRESHOLD} / ${SCENARIOS.length} (${Math.round((PASSING_THRESHOLD / SCENARIOS.length) * 100)}%)\n`)
+  console.warn(`Passing threshold: ${PASSING_THRESHOLD} / ${SCENARIOS.length} (${Math.round((PASSING_THRESHOLD / SCENARIOS.length) * 100)}%)\\n`)
   
   let passed = 0
   let failed = 0
@@ -151,37 +150,38 @@ async function runTests(): Promise<void> {
   resetTelemetry()
   
   for (const scenario of SCENARIOS) {
-    console.log(`Scenario ${scenario.id}: ${scenario.description}`)
-    console.log(`  User text: "${scenario.userText}"`)
+    console.warn(`Scenario ${scenario.id}: ${scenario.description}`)
+    console.warn(`  User text: "${scenario.userText}"`)
     
     try {
       const verdict = await classifyTurn(scenario.userText, cfgLocal)
       const verdictTier = verdict.tier
       
       if (verdictTier === scenario.expectedTier) {
-        console.log(`  PASS: Tier ${verdictTier} (via: ${getVia(verdict)})`)
+        console.warn(`  PASS: Tier ${verdictTier} (via: ${getVia(verdict)})`)
         passed++
       } else {
-        console.log(`  FAIL: Expected tier ${scenario.expectedTier}, got tier ${verdictTier} (via: ${getVia(verdict)})`)
+        console.warn(`  FAIL: Expected tier ${scenario.expectedTier}, got tier ${verdictTier} (via: ${getVia(verdict)})`)
         failed++
       }
-    } catch (err: any) {
-      console.log(`  ERROR: ${(err as Error).message}`)
+    } catch (err: unknown) {
+      const e = err as Error
+      console.warn(`  ERROR: ${e.message}`)
       failed++
     }
     
-    console.log('')
+    console.warn('')
   }
   
-  console.log('=== Results ===')
-  console.log(`Passed: ${passed} / ${SCENARIOS.length}`)
-  console.log(`Failed: ${failed} / ${SCENARIOS.length}`)
-  console.log(`Passing threshold: ${PASSING_THRESHOLD} / ${SCENARIOS.length}`)
+  console.warn('=== Results ===')
+  console.warn(`Passed: ${passed} / ${SCENARIOS.length}`)
+  console.warn(`Failed: ${failed} / ${SCENARIOS.length}`)
+  console.warn(`Passing threshold: ${PASSING_THRESHOLD} / ${SCENARIOS.length}`)
   
   if (passed >= PASSING_THRESHOLD) {
-    console.log('\n=== TEST PASSED ===')
+    console.warn('\\n=== TEST PASSED ===')
   } else {
-    console.log(`\n=== TEST FAILED === (need ${PASSING_THRESHOLD} passes)`)
+    console.warn(`\\n=== TEST FAILED === (need ${PASSING_THRESHOLD} passes)`)
   }
 }
 

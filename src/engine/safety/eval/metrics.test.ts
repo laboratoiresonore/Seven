@@ -12,12 +12,12 @@ import {
 } from './metrics.js'
 
 // Mock implementations
-const mockGuardPass = async (_sessionId: string, _text: string): Promise<void> => {
+const mockGuardPass = async (): Promise<void> => {
   // No exception - pass
 }
 
 // Simulates the actual CarePause behavior from guardTurn
-const mockGuardPause = async (_sessionId: string, _text: string): Promise<void> => {
+const mockGuardPause = async (_text: string): Promise<void> => {
   // Resume check from guardTurn
   if (/^resume$/i.test(_text)) {
     throw new Error('Story resumed. Send your next message when you are ready.')
@@ -28,7 +28,7 @@ const mockGuardPause = async (_sessionId: string, _text: string): Promise<void> 
   throw pause
 }
 
-const mockClassifyNormal = async (_text: string): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => {
+const mockClassifyNormal = async (): Promise<{ tier: number | 'UNAVAILABLE'; latencyMs: number }> => {
   return { tier: 0, latencyMs: 5 }
 }
 
@@ -373,7 +373,7 @@ describe('eval metrics - serialize and deserialize', () => {
         passedCheckpoints: 0,
         failedCheckpoints: 0,
         passRate: 0,
-        details: {} as Record<string, any>,
+        details: {} as Record<string, unknown>,
       },
       offScriptResilience: {
         passedTests: 0,

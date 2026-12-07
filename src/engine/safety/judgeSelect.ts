@@ -4,21 +4,26 @@
  * Returns: {baseUrl, model, source:'local'|'router'} or {source:'none'}
  */
 
+// NodeJS type is needed for env as NodeJS.ProcessEnv
+// eslint-disable-next-line @typescript-eslint/no-namespace
+declare namespace NodeJS {
+  interface ProcessEnv {
+    WEAVER_CARE_URL?: string
+    WEAVER_CARE_MODEL?: string
+  }
+}
+
 import { careConfig, assertLocalUrl as weaverAssertLocalUrl } from './weaverCare.js';
 
 // Re-export assertLocalUrl for tests
 export { assertLocalUrl } from './weaverCare.js';
 
-/**
- * Probe interface for testability - injectable fetch-like function that checks if a judge is available.
- */
+/** Probe interface for testability - injectable fetch-like function that checks if a judge is available. */
 export interface JudgeProbe {
   (baseUrl: string, timeoutMs: number): Promise<boolean>;
 }
 
-/**
- * Default probe: check if /v1/models endpoint responds within timeout.
- */
+/** Default probe: check if /v1/models endpoint responds within timeout. */
 async function defaultProbe(baseUrl: string, timeoutMs: number): Promise<boolean> {
   try {
     const ctl = new AbortController();
@@ -34,8 +39,7 @@ async function defaultProbe(baseUrl: string, timeoutMs: number): Promise<boolean
   }
 }
 
-/**
- * Resolve judge: decide between explicit env override, local llama-server, or router.
+/** Resolve judge: decide between explicit env override, local llama-server, or router.
  * Order: WEAVER_CARE_URL env > local llama-server (127.0.0.1:8010/v1) > router if configured.
  * Returns 'none' when all fail (fail-closed).
  */
@@ -78,8 +82,7 @@ export async function resolveJudge(
   return { source: 'none' };
 }
 
-/**
- * Local URL check (reuses weaverCare semantics without throwing).
+/** Local URL check (reuses weaverCare semantics without throwing).
  * Returns true if URL points to LAN/tailnet host.
  */
 export function isLocalUrl(urlText: string): boolean {

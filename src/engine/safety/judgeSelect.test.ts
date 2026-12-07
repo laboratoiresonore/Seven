@@ -4,7 +4,7 @@
  * 8+ cases: env override, local up, local down+router, all down => none, non-local URL rejected, probe timeout
  */
 
-import assert from 'node:assert/strict';
+import assert from 'node:assert/strict'
 
 // Import resolveJudge and types
 import {
@@ -12,7 +12,16 @@ import {
   type JudgeProbe,
   isLocalUrl,
   assertLocalUrl
-} from './judgeSelect.js';
+} from './judgeSelect.js'
+
+// NodeJS type is needed for env as NodeJS.ProcessEnv
+// eslint-disable-next-line @typescript-eslint/no-namespace
+declare namespace NodeJS {
+  interface ProcessEnv {
+    WEAVER_CARE_URL?: string
+    WEAVER_CARE_MODEL?: string
+  }
+}
 
 
 // Helper to create probe that always returns true

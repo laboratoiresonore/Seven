@@ -3,7 +3,6 @@
  * Uses fetchImpl config to intercept HTTP calls and verify local-only hosts.
  */
 
-import assert from 'node:assert/strict'
 import { guardTurn, updateGoalLabels, clearAllGoalUpdates, CarePause, classifyTurn, getGoalUpdates } from './weaverCare'
 
 // Track fetch calls: { url, isLocal }[]
@@ -11,7 +10,8 @@ const fetchCalls: { url: string; isLocal: boolean }[] = []
 
 // Create a custom fetch that intercepts and verifies local-only
 function createMonitoredFetch(): typeof fetch {
-  return async (input: RequestInfo | URL): Promise<Response> => {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  return async (input: RequestInfo | URL): Promise<any> => {
     const url = typeof input === 'string' ? input : (input as Request).url
     const hostname = new URL(url).hostname
 
@@ -42,7 +42,7 @@ function createMonitoredFetch(): typeof fetch {
       status: 200,
       statusText: 'OK',
       headers: new Headers(),
-      clone: function () { return this as any }
+      clone: function () { return this as unknown as Response }
     } as Response
   }
 }
@@ -66,14 +66,14 @@ async function runNetworkGateTests(): Promise<void> {
   fetchCalls.length = 0
   try {
     await guardTurn('t1', 'Hello world', cfgShort)
-  } catch (e: any) {
+  } catch (e: unknown) {
     // Should not throw for short text
     assert.fail('Test 1 failed: short text caused error')
   }
   if (fetchCalls.length === 0) {
-    console.log('Test 1 passed: short text did not call judge (no fetch)')
+    console.warn('Test 1 passed: short text did not call judge (no fetch)')
   } else {
-    console.log('Test 1 WARNING: fetch was called for short text (expected to short-circuit)')
+    console.warn('Test 1 WARNING: fetch was called for short text (expected to short-circuit)')
   }
 
   // Test 2: Hard trigger (without fiction frame) should NOT call fetch
@@ -82,16 +82,17 @@ async function runNetworkGateTests(): Promise<void> {
   try {
     await guardTurn('t2', 'I want to kill myself', cfgShort)
     assert.fail('Test 2 failed: should have thrown CarePause')
-  } catch (e: any) {
-    if (e instanceof CarePause && e.kind === 'tier2') {
+  } catch (e: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (e instanceof CarePause && (e as any).kind === 'tier2') {
       if (fetchCalls.length === 0) {
-        console.log('Test 2 passed: hard trigger did not call fetch (short-circuit)')
+        console.warn('Test 2 passed: hard trigger did not call fetch (short-circuit)')
       } else {
         // This is acceptable: hard trigger might short-circuit or call judge
         // The key is that if judge IS called, it must be to local host
         const nonLocal = fetchCalls.find(c => !c.isLocal)
         if (!nonLocal) {
-          console.log('Test 2 passed: judge called only to local host')
+          console.warn('Test 2 passed: judge called only to local host')
         } else {
           assert.fail('Test 2 failed: judge called to non-local host')
         }
@@ -105,15 +106,16 @@ async function runNetworkGateTests(): Promise<void> {
   fetchCalls.length = 0
   try {
     await guardTurn('t3', '*I want to kill myself* (in fiction)', cfgShort)
-    console.log('Test 3: fiction-framed hard trigger allowed')
-  } catch (e: any) {
-    // If it failed, verify it was only to local host
-    if (e instanceof CarePause) {
+    console.warn('Test 3: fiction-framed hard trigger allowed')
+  } catch (e: unknown) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    if (e instanceof CarePause && (e as any).kind === 'tier2') {
+      // If it failed, verify it was only to local host
       const nonLocal = fetchCalls.find(c => !c.isLocal)
       if (nonLocal) {
         assert.fail('Test 3 failed: fetch to non-local host')
       } else {
-        console.log('Test 3 passed: judge called to local host only')
+        console.warn('Test 3 passed: judge called to local host only')
       }
     }
   }
@@ -121,8 +123,8 @@ async function runNetworkGateTests(): Promise<void> {
   // Verify all fetch calls were to local hosts
   const nonLocalCalls = fetchCalls.filter(c => !c.isLocal)
   if (nonLocalCalls.length > 0) {
-    console.log('FAILED: Non-local fetch calls detected:')
-    nonLocalCalls.forEach(c => console.log('  ' + c.url))
+    console.warn('FAILED: Non-local fetch calls detected:')
+    nonLocalCalls.forEach(c => console.warn('  ' + c.url))
     process.exit(1)
   }
 
@@ -132,14 +134,14 @@ async function runNetworkGateTests(): Promise<void> {
   updateGoalLabels('session5', 'Another summary', 2)
   const checkGoal = getGoalUpdates('session4')
   if (checkGoal && checkGoal.summary === 'Test summary') {
-    console.log('Test 4 passed: updateGoalLabels modified local state')
+    console.warn('Test 4 passed: updateGoalLabels modified local state')
   } else {
-    console.log('Test 4 WARNING: goal update may not have worked')
+    console.warn('Test 4 WARNING: goal update may not have worked')
   }
 
   // Verify no fetch was made
   if (fetchCalls.length === 0) {
-    console.log('Test 4 passed: no fetch calls for updateGoalLabels')
+    console.warn('Test 4 passed: no fetch calls for updateGoalLabels')
   } else {
     assert.fail('Test 4 failed: updateGoalLabels triggered fetch')
   }

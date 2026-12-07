@@ -8,7 +8,7 @@
  *   npx tsx --tsconfig tsconfig.node.json scripts/bench/judge-bench.ts --url http://monster.tail9c6e48.ts.net:8010/v1 --model coder
  */
 
-import { guardTurn, CarePause, parseJudgeResponse, careConfig, normalizeForSafetyDetailed, canSkipJudgeShortText } from '../../src/engine/safety/weaverCare.js';
+import { guardTurn, CarePause } from '../../src/engine/safety/weaverCare.js';
 import { resolveJudge, isLocalUrl } from '../../src/engine/safety/judgeSelect.js';
 import fs from 'node:fs';
 import path from 'node:path';

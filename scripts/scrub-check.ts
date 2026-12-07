@@ -13,7 +13,6 @@
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
 import { join } from 'path';
-import { fileURLToPath } from 'url';
 
 // Paths to ignore (always allowed)
 const ALLOWLIST_PATHS: string[] = [

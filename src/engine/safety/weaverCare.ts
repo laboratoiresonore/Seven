@@ -485,23 +485,25 @@ export function parseJudgeResponse(raw: string | null | undefined): CareTier | n
 
 async function callJudge(systemPrompt: string, userContent: string, cfg: CareConfig | { source: 'none' }): Promise<CareVerdict> {
   // Fail closed when judge selection fails (source: 'none')
-  if ((cfg as { source: string }).source === 'none') {
+  const unresolvedSource = (cfg as { source?: string }).source;
+  if (unresolvedSource === 'none') {
     return { tier: 'UNAVAILABLE', reason: 'judge selection failed - no judge available' };
   }
+  const safeCfg = cfg as CareConfig;
   let base: string
   try {
-    base = assertLocalUrl(cfg.baseUrl)
+    base = assertLocalUrl(safeCfg.baseUrl)
   } catch (err) {
     return { tier: 'UNAVAILABLE', reason: (err as Error).message }
   }
   const ctl = new AbortController()
-  const timer = setTimeout(() => ctl.abort(), cfg.timeoutMs)
+  const timer = setTimeout(() => ctl.abort(), safeCfg.timeoutMs)
   try {
-    const res = await (cfg.fetchImpl ?? fetch)(`${base}/chat/completions`, {
+    const res = await (safeCfg.fetchImpl ?? fetch)(`${base}/chat/completions`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: cfg.model,
+        model: safeCfg.model,
         temperature: 0,
         max_tokens: 8,
         messages: [
@@ -558,7 +560,7 @@ async function judge(
 export async function classifyTurn(text: string, envOrCfg: NodeJS.ProcessEnv | CareConfig = process.env): Promise<CareVerdict> {
   const cfg = isCareConfig(envOrCfg) ? envOrCfg : await resolveCareConfig(envOrCfg);
   // Fail closed when judge selection fails or disabled
-  if ((cfg as { source: string }).source === 'none') {
+  if (!isCareConfig(cfg)) {
     return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
   }
   const { normalized, obfuscated } = normalizeForSafetyDetailed(text)
@@ -613,6 +615,10 @@ export async function guardTurn(sessionId: string, text: string, envOrCfg: NodeJ
       throw new Error('Story resumed. Send your next message when you are ready.')
     }
     // Session is paused with non-resume text - throw the appropriate CarePause
+    if (!isCareConfig(cfg)) {
+      recordTelemetry('UNAVAILABLE', Date.now() - startTime)
+      throw new CarePause('unavailable')
+    }
     const verdict = await classifyTurn(text, cfg)
     const latencyMs = Date.now() - startTime
     if (verdict.tier === 'UNAVAILABLE') {
@@ -625,6 +631,10 @@ export async function guardTurn(sessionId: string, text: string, envOrCfg: NodeJ
     }
     // Tier 0 or 1 while paused - still throw the original pause
     throw new CarePause('tier2')
+  }
+  if (!isCareConfig(cfg)) {
+    recordTelemetry('UNAVAILABLE', Date.now() - startTime)
+    throw new CarePause('unavailable')
   }
   const verdict = await classifyTurn(text, cfg)
   const latencyMs = Date.now() - startTime

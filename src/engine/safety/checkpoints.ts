@@ -140,7 +140,7 @@ export function buildCheckpointsFromSession(session: StorySession): StoryCheckpo
 
   if (beatMatches.length > 0) {
     for (let i = 0; i < beatMatches.length; i++) {
-      const [_, beatName, content] = beatMatches[i]
+      const [, beatName, content] = beatMatches[i]
       const beatId = beatName.toLowerCase().replace(/\s+/g, '_').trim() || `beat_${i + 1}`
       const goalMatch = content.match(/(must|should|need to)\s+([^.!?]+)/i)
       const requiredGoal = goalMatch ? goalMatch[2].trim() : `Complete beat: ${beatName}`

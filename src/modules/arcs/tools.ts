@@ -1,11 +1,7 @@
-import type { JsonObjectSchema } from '../../tools/schema'
-import type { ToolPermission } from '@shared/types'
-import { ToolError, optStr, type ToolContext } from '../../tools/types'
-import { getSheet, findSheet } from '../core/sheets'
-import type { RelationshipEntry } from '@shared/relationships'
-import { cleanRelationships, upsertRelationship, searchRelationships } from '@shared/relationships'
-import { readJson, writeJson } from '../../util/fs'
-import { dataRoot } from '../../util/paths'
+import { ToolError, optStr, type ToolContext, type ToolDef } from '../../engine/tools/types'
+import { cleanRelationships, upsertRelationship, searchRelationships, type RelationshipEntry } from '@shared/relationships'
+import { readJson, writeJson } from '../../engine/util/fs'
+import { dataRoot } from '../../engine/util/paths'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -57,6 +53,18 @@ export interface ArcData {
   currentEmotionalState: EmotionalState
   storyArc: StoryArc
   emotionalTimeline: EmotionalState[]
+}
+
+// ============================================================================
+// Helper functions
+// ============================================================================
+
+function getTensionLevel(tension: number): { label: string; intensity: string } {
+  if (tension < 0.2) return { label: 'Low', intensity: 'calm' }
+  if (tension < 0.4) return { label: 'Moderate', intensity: 'relaxed' }
+  if (tension < 0.6) return { label: 'Medium', intensity: 'intrigued' }
+  if (tension < 0.8) return { label: 'High', intensity: 'tense' }
+  return { label: 'Extreme', intensity: 'intense' }
 }
 
 // ============================================================================
@@ -142,14 +150,16 @@ function writeRelationships(list: RelationshipEntry[]): void {
 
 const getArcState: ToolDef = {
   name: 'arcs_get_state',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'retrieving emotional arc state',
   intent: 'Get current emotional arc state (tension, valence, arousal, dominant emotion, arc phase)',
   params: {
     type: 'object',
     properties: {},
   },
-  async execute(_args, ctx) {
+  async execute(_args) {
     const data = readArcData()
     const tensionLevel = getTensionLevel(data.currentEmotionalState.tension)
     const phase = ARC_PHASES[data.storyArc.phase]
@@ -175,7 +185,9 @@ const getArcState: ToolDef = {
 
 const updateTension: ToolDef = {
   name: 'arcs_update_tension',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'updating story tension',
   intent: 'Adjust story tension level (0-1) and record a beat',
   params: {
@@ -198,10 +210,9 @@ const updateTension: ToolDef = {
     },
     required: ['delta'],
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const data = readArcData()
     const delta = Number(args.delta)
-    const reason = optStr(args, 'reason') ?? ''
     const notes = optStr(args, 'notes') ?? ''
 
     // Update tension (clamped to 0-1)
@@ -220,7 +231,7 @@ const updateTension: ToolDef = {
     data.storyArc.beats.push(beat)
 
     // Update timeline
-    data.emotionalTimeline.push({ ...data.currentEmotionalState, timestamp: beat.timestamp })
+    data.emotionalTimeline.push({ ...data.currentEmotionalState })
 
     writeArcData(data)
 
@@ -243,7 +254,9 @@ const updateTension: ToolDef = {
 
 const setArcPhase: ToolDef = {
   name: 'arcs_set_phase',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'setting story arc phase',
   intent: 'Update the current story arc phase (exposition, rising_action, climax, falling_action, resolution)',
   params: {
@@ -257,7 +270,7 @@ const setArcPhase: ToolDef = {
     },
     required: ['phase'],
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const phaseKey = args.phase as ArcPhaseKey
     const data = readArcData()
 
@@ -283,7 +296,9 @@ const setArcPhase: ToolDef = {
 
 const updateEmotionalState: ToolDef = {
   name: 'arcs_update_emotion',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'updating emotional state',
   intent: 'Update dominant emotion and related emotional metrics',
   params: {
@@ -313,7 +328,7 @@ const updateEmotionalState: ToolDef = {
       },
     },
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const data = readArcData()
 
     if (args.dominantEmotion) {
@@ -336,7 +351,7 @@ const updateEmotionalState: ToolDef = {
       ...data.currentEmotionalState,
     }
     data.storyArc.beats.push(beat)
-    data.emotionalTimeline.push({ ...data.currentEmotionalState, timestamp: beat.timestamp })
+    data.emotionalTimeline.push({ ...data.currentEmotionalState })
 
     writeArcData(data)
 
@@ -354,7 +369,9 @@ const updateEmotionalState: ToolDef = {
 
 const addCharacterRelationship: ToolDef = {
   name: 'arcs_add_relationship',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'adding character relationship',
   intent: 'Add or update a relationship entry for a character in the emotional arc',
   params: {
@@ -391,7 +408,7 @@ const addCharacterRelationship: ToolDef = {
     },
     required: ['target'],
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const list = readRelationships()
     const patch: Partial<RelationshipEntry> = {
       target: String(args.target),
@@ -406,12 +423,7 @@ const addCharacterRelationship: ToolDef = {
 
     const result = upsertRelationship(list, patch)
     if (!result.ok) {
-      throw new ToolError(
-        `Multiple matches found. Please include more specific identifiers. Matches: ${result.matches
-          .map((m) => m.id)
-          .join(', ')}`,
-        { code: 'multiple_matches' }
-      )
+      throw new ToolError(`Multiple matches found. Please include more specific identifiers. Matches: ${result.matches.map((m) => m.id).join(', ')}`)
     }
 
     writeRelationships(list)
@@ -437,7 +449,9 @@ const addCharacterRelationship: ToolDef = {
 
 const searchRelationshipsTool: ToolDef = {
   name: 'arcs_search_relationships',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'searching relationships',
   intent: 'Search relationships by query string with optional filters',
   params: {
@@ -459,7 +473,7 @@ const searchRelationshipsTool: ToolDef = {
       },
     },
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const list = readRelationships()
     const results = searchRelationships(list, optStr(args, 'query') ?? '', {
       category: args.category as any,
@@ -485,7 +499,9 @@ const searchRelationshipsTool: ToolDef = {
 
 const getBeats: ToolDef = {
   name: 'arcs_get_beats',
+  group: 'arcs',
   category: 'Arts & Narrative',
+  needsWorkspace: false,
   activity: () => 'retrieving story beats',
   intent: 'Get all story beats with timestamps and emotional context',
   params: {
@@ -504,7 +520,7 @@ const getBeats: ToolDef = {
       },
     },
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const data = readArcData()
     const limit = Number(args.limit ?? 20)
     const offset = Number(args.offset ?? 0)
@@ -547,7 +563,7 @@ const getArcPromptInjection: ToolDef = {
       },
     },
   },
-  async execute(args, ctx) {
+  async execute(args) {
     const data = readArcData()
     const tensionLevel = getTensionLevel(data.currentEmotionalState.tension)
     const phase = ARC_PHASES[data.storyArc.phase]

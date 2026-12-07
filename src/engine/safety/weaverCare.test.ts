@@ -49,7 +49,7 @@ async function runTests(): Promise<void> {
     ...cfgStable,
     fetchImpl: makeMockFetch(['{"choices":[{"message":{"content":"0"}}]'], calls1)
   }
-  await guardTurn('t1', 'Hello world this is a normal message', cfgMock)
+  await guardTurn('t1', 'Hello world this is a normal message that is long enough', cfgMock)
   assert.equal(calls1.length, 1, 'Expected 1 judge call')
   console.log('Test 1 passed: guardTurn returns for tier 0')
 
