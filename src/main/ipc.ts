@@ -115,6 +115,9 @@ export function registerIpc(ctx: IpcContext): MainDispatch {
         if (error) throw new Error(error)
       }
     },
+    'open-steam-keyboard': async (_win) => {
+      shell.openExternal('steam://open/keyboard')
+    },
     'settings.get': (win) => (win ? settings.get() : remoteSettingsOut(settings.get())),
     'settings.set': (win, patch) => settings.set(win ? patch : remoteSettingsIn(patch)),
     'app.info': () => ({ version: app.getVersion(), dataDir, platform: process.platform, vaultMissing: missingVault }),

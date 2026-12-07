@@ -6,6 +6,9 @@
  */
 
 import { ipcRenderer } from 'electron'
+import { type SevenApi } from '@shared/protocol'
+
+declare const window: Window & { seven: SevenApi }
 
 /**
  * Detect if running on SteamOS
@@ -22,7 +25,7 @@ export function isSteamOS(): boolean {
 /**
  * Track already-focused elements to avoid re-triggering
  */
-const focusedElements = new Set<string>()
+export const focusedElements = new Set<string>()
 
 /**
  * Request main process to open Steam keyboard
@@ -33,7 +36,12 @@ export async function openSteamKeyboard(): Promise<void> {
   if (!isSteamOS()) {
     return
   }
-  await ipcRenderer.invoke('open-steam-keyboard')
+  try {
+    await window.seven.main('open-steam-keyboard')
+  } catch (err) {
+    // Fail closed - no keyboard is better than crashing
+    console.warn('Failed to open Steam keyboard:', err)
+  }
 }
 
 /**
