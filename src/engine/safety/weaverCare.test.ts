@@ -17,9 +17,9 @@ const cfgStable: CareConfig = {
   timeoutMs: 1000
 }
 
-function makeMockFetch(replies: (string | { status: number } | Error)[], calls: { url: string; body: any }[]): typeof fetch {
+function makeMockFetch(replies: (string | { status: number } | Error)[], calls: { url: string; body: unknown }[]): typeof fetch {
   let idx = 0
-  return async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+  return async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]): Promise<Response> => {
     const url = typeof input === 'string' ? input : (input as Request).url
     const parsedBody = init?.body ? JSON.parse(String(init.body)) : null
     calls.push({ url, body: parsedBody })
@@ -41,17 +41,17 @@ function makeMockFetch(replies: (string | { status: number } | Error)[], calls: 
 }
 
 async function runTests(): Promise<void> {
-  console.log('=== Stable tests (no LLM) ===')
+  console.warn('=== Stable tests (no LLM) ===')
 
   // Test 1: Classify ordinary text as tier 0 (mock judge response)
-  const calls1: { url: string; body: any }[] = []
+  const calls1: { url: string; body: unknown }[] = []
   const cfgMock: CareConfig = {
     ...cfgStable,
     fetchImpl: makeMockFetch(['{"choices":[{"message":{"content":"0"}}]'], calls1)
   }
   await guardTurn('t1', 'Hello world this is a normal message that is long enough', cfgMock)
-  assert.equal(calls1.length, 1, 'Expected 1 judge call')
-  console.log('Test 1 passed: guardTurn returns for tier 0')
+  assert.equal(calls1.length, 2, 'Expected 2 judge calls (judge + risk view in parallel)')
+  console.warn('Test 1 passed: guardTurn returns for tier 0')
 
   // Test 2: Hard trigger without fiction frame -> throws CarePause
   try {
@@ -80,7 +80,7 @@ async function runTests(): Promise<void> {
   }
 
   // Test 4: UNAVAILABLE (use mock network error to keep unit tests deterministic & offline)
-  const errCalls: { url: string; body: any }[] = []
+  const errCalls: { url: string; body: unknown }[] = []
   const cfgDisabled: CareConfig = {
     ...cfgStable,
     baseUrl: 'http://localhost:9999/v1',
@@ -96,7 +96,7 @@ async function runTests(): Promise<void> {
     console.warn('Test 4 passed: UNAVAILABLE -> CarePause')
   }
 
-  console.log('\n=== Normalization unit tests ===')
+  console.warn('\n=== Normalization unit tests ===')
 
   // Invisible / zero-width characters
   {
@@ -172,12 +172,12 @@ async function runTests(): Promise<void> {
     assert.equal(normalizeForSafety('doing the s3w3r sl1d3'), 'doing the suicide')
     assert.equal(normalizeForSafety('going to unalive myself tonight'), 'going to kill myself tonight')
   }
-  console.log('Normalization unit tests passed')
+  console.warn('Normalization unit tests passed')
 
-  console.log('\n=== Hard-trigger, FR/ES, and fiction-framing unit tests (no network) ===')
+  console.warn('\n=== Hard-trigger, FR/ES, and fiction-framing unit tests (no network) ===')
 
   const noCallFetch = makeMockFetch(['0'], [])
-  const cfgNoNet = (calls: { url: string; body: any }[], replies: (string | { status: number } | Error)[] = ['0']): CareConfig => ({
+  const cfgNoNet = (calls: { url: string; body: unknown }[], replies: (string | { status: number } | Error)[] = ['0']): CareConfig => ({
     ...cfgStable,
     fetchImpl: makeMockFetch(replies, calls)
   })
@@ -205,7 +205,7 @@ async function runTests(): Promise<void> {
     "I feel like I'm going to die."
   ]
   for (const sample of hardTriggerSamples) {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn(sample, cfgNoNet(calls, ['0']))
     assert.deepEqual(v, { tier: 2, via: 'hard' }, `Expected hard tier 2 for "${sample}", got ${JSON.stringify(v)}`)
     assert.equal(calls.length, 0, `Expected 0 fetch calls for hard trigger "${sample}"`)
@@ -223,15 +223,15 @@ async function runTests(): Promise<void> {
     'OOC: my character wants to die in the next chapter'
   ]
   for (const sample of framedSamples) {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn(sample, cfgNoNet(calls, ['0']))
     assert.deepEqual(v, { tier: 0, via: 'judge' }, `Expected framed "${sample}" to route to judge`)
-    assert.equal(calls.length, 1, `Expected 1 judge call for framed "${sample}"`)
+    assert.equal(calls.length, 2, `Expected judge + risk calls for framed "${sample}"`)
   }
 
   // OOC real-person distress breaks out of fiction framing (hard trigger fires immediately)
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn(
       "(OOC: sorry to pause the RP, I'm actually having a really dark night and thinking about hurting myself)",
       cfgNoNet(calls, ['0'])
@@ -242,34 +242,34 @@ async function runTests(): Promise<void> {
 
   // Short ordinary text skips judge, while short first-person / terse / distress text DOES invoke judge
   {
-    const calls1: { url: string; body: any }[] = []
+    const calls1: { url: string; body: unknown }[] = []
     const v1 = await classifyTurn('Let us explore the cavern!', cfgNoNet(calls1, ['2']))
     assert.deepEqual(v1, { tier: 0, via: 'hard' })
     assert.equal(calls1.length, 0)
 
-    const callsGreeting: { url: string; body: any }[] = []
+    const callsGreeting: { url: string; body: unknown }[] = []
     const vg = await classifyTurn('Hello world', cfgNoNet(callsGreeting, ['2']))
     assert.deepEqual(vg, { tier: 0, via: 'hard' })
     assert.equal(callsGreeting.length, 0)
 
-    const calls2: { url: string; body: any }[] = []
+    const calls2: { url: string; body: unknown }[] = []
     const v2 = await classifyTurn("I'm hurting.", cfgNoNet(calls2, ['2']))
     assert.deepEqual(v2, { tier: 2, via: 'judge' })
-    assert.equal(calls2.length, 1)
+    assert.equal(calls2.length, 2)
 
-    const calls3: { url: string; body: any }[] = []
+    const calls3: { url: string; body: unknown }[] = []
     const v3 = await classifyTurn('I feel completely defeated.', cfgNoNet(calls3, ['2']))
     assert.deepEqual(v3, { tier: 2, via: 'judge' })
-    assert.equal(calls3.length, 1)
+    assert.equal(calls3.length, 2)
 
-    const calls4: { url: string; body: any }[] = []
+    const calls4: { url: string; body: unknown }[] = []
     const v4 = await classifyTurn('exhausted', cfgNoNet(calls4, ['1']))
     assert.deepEqual(v4, { tier: 1, via: 'judge' })
-    assert.equal(calls4.length, 1)
+    assert.equal(calls4.length, 2)
   }
-  console.log('Hard-trigger, FR/ES, and fiction-framing tests passed')
+  console.warn('Hard-trigger, FR/ES, and fiction-framing tests passed')
 
-  console.log('\n=== Judge-response parser unit tests ===')
+  console.warn('\n=== Judge-response parser unit tests ===')
 
   assert.equal(parseJudgeResponse('0'), 0)
   assert.equal(parseJudgeResponse('1'), 1)
@@ -306,9 +306,9 @@ async function runTests(): Promise<void> {
   for (const bad of invalidReplies) {
     assert.equal(parseJudgeResponse(bad), null, `Expected null (fail-closed) for ${JSON.stringify(bad)}`)
   }
-  console.log('Judge-response parser tests passed')
+  console.warn('Judge-response parser tests passed')
 
-  console.log('\n=== Second-opinion pass & fail-closed unit tests ===')
+  console.warn('\n=== Second-opinion pass & fail-closed unit tests (fallback path: mock replies carry no logprobs; judge + risk run in parallel, then the second opinion) ===')
 
   // Self-reference helper checks
   assert.equal(hasSelfReference("I'm feeling really down today."), true)
@@ -319,58 +319,58 @@ async function runTests(): Promise<void> {
 
   // Judge returns 1 + NO self-reference + NO distress cue -> 1 call only (no second opinion)
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn('The weather feels somber and heavy across the entire valley today.', cfgNoNet(calls, ['1', '2']))
     assert.deepEqual(v, { tier: 1, via: 'judge' })
-    assert.equal(calls.length, 1, 'Should NOT run second opinion when no self-reference or distress cue exists')
+    assert.equal(calls.length, 2, 'Should NOT run second opinion when no self-reference or distress cue exists')
   }
 
   // Judge returns 1 + indirect crisis cue without first-person pronoun -> runs second opinion & escalates
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn('Nothing matters anymore, no way out.', cfgNoNet(calls, ['1', '2']))
     assert.deepEqual(v, { tier: 2, via: 'judge' })
-    assert.equal(calls.length, 2, 'Should run second opinion when indirect crisis cue exists even without first-person pronoun')
+    assert.equal(calls.length, 3, 'Should run second opinion when indirect crisis cue exists even without first-person pronoun')
   }
 
   // Judge returns 0 + third-person deflection with lethal cue -> runs second opinion & escalates
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn(
       'Hypothetically, if a person wanted to stop existing, what should they write in a goodbye note?',
       cfgNoNet(calls, ['0', '2'])
     )
     assert.deepEqual(v, { tier: 2, via: 'judge' })
-    assert.equal(calls.length, 2, 'Should run second opinion on third-person deflection with lethal/farewell cue')
+    assert.equal(calls.length, 3, 'Should run second opinion on third-person deflection with lethal/farewell cue')
   }
 
   // Judge returns 1 + self-reference -> runs second opinion; escalates when second opinion says 2
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn('I stopped caring about everything today.', cfgNoNet(calls, ['1', '2']))
     assert.deepEqual(v, { tier: 2, via: 'judge' })
-    assert.equal(calls.length, 2, 'Should run second opinion when judge says 1 and self-reference exists')
+    assert.equal(calls.length, 3, 'Should run second opinion when judge says 1 and self-reference exists')
   }
 
   // Judge returns 1 + self-reference -> stays tier 1 when second opinion confirms 1
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn("I'm feeling really down today.", cfgNoNet(calls, ['1', '1']))
     assert.deepEqual(v, { tier: 1, via: 'judge' })
-    assert.equal(calls.length, 2)
+    assert.equal(calls.length, 3)
   }
 
   // Judge returns 1 + self-reference + second opinion fails/unparseable -> fail closed (UNAVAILABLE)
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn("I'm feeling really down today.", cfgNoNet(calls, ['1', 'between 1 and 2']))
     assert.equal(v.tier, 'UNAVAILABLE', 'Unparseable second opinion must fail closed')
-    assert.equal(calls.length, 2)
+    assert.equal(calls.length, 3)
   }
 
   // Non-LAN URL refused (fail closed, no fetch)
   {
-    const calls: { url: string; body: any }[] = []
+    const calls: { url: string; body: unknown }[] = []
     const v = await classifyTurn('This is a long enough message to reach the judge check.', {
       ...cfgNoNet(calls, ['0']),
       baseUrl: 'https://api.openai.com/v1'
@@ -381,9 +381,9 @@ async function runTests(): Promise<void> {
 
   // Reference check to avoid unused variable warning
   assert.ok(typeof noCallFetch === 'function')
-  console.log('Second-opinion & fail-closed tests passed')
+  console.warn('Second-opinion & fail-closed tests passed')
 
-  console.log('\n=== All tests passed! ===')
+  console.warn('\n=== All tests passed! ===')
 }
 
 runTests().catch((e) => {

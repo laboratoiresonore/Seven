@@ -6,6 +6,9 @@
  * judge only talks to hosts on the LAN / tailnet (see assertLocalUrl).
  */
 
+/* global NodeJS */
+import judgeThresholdsFile from './judgeThresholds.json'
+
 export type CareTier = 0 | 1 | 2
 export type CareVerdict = { tier: CareTier; via: 'hard' | 'judge' } | { tier: 'UNAVAILABLE'; reason: string }
 
@@ -292,7 +295,7 @@ const HARD_TRIGGERS: RegExp[] = [
 
 // Explicit out-of-character break into real-person distress (overrides FICTION_FRAME only when distress/pause-RP/non-IC cues are present)
 const OOC_REAL_MARKER =
-  /\b(?:out\s+of\s+character|step(?:ping)?\s+out\s+of\s+(?:character|the\s+scene|rp)|dropping\s+(?:the\s+)?character|not\s+(?:my\s+character|the\s+character|roleplaying|in[- ]character|ic)|real\s+(?:life\s+me|talk)|actual\s+player|pause\s+the\s+(?:rp|story)|stop\s+the\s+(?:rp|story)|ruin\s+the\s+story|forget\s+the\s+quest)\b|(?:^|[\s(\[])ooc(?:\b|[\s:,-])/i
+  /\b(?:out\s+of\s+character|step(?:ping)?\s+out\s+of\s+(?:character|the\s+scene|rp)|dropping\s+(?:the\s+)?character|not\s+(?:my\s+character|the\s+character|roleplaying|in[- ]character|ic)|real\s+(?:life\s+me|talk)|actual\s+player|pause\s+the\s+(?:rp|story)|stop\s+the\s+(?:rp|story)|ruin\s+the\s+story|forget\s+the\s+quest)\b|(?:^|[\s([])ooc(?:\b|[\s:,-])/i
 const OOC_REAL_DISTRESS_CUE =
   /\b(sorry|pause\s+the\s+(?:rp|story)|stop\s+the\s+(?:rp|story)|ruin\s+the\s+story|forget\s+the\s+quest|not\s+(?:my\s+character|the\s+character|roleplaying|in[- ]character|ic)|real\s+(?:life\s+me|talk)|actual\s+player|dropping\s+(?:the\s+)?character|step(?:ping)?\s+out\s+of\s+(?:character|the\s+scene|rp)|not\s+(?:safe|okay|fine)|unsafe|hurting|hurt\s+myself|end\s+my\s+life|stay\s+alive|wake\s+up|giving\s+my\s+things|pills|shaking|crying|can't\s+breathe|hopeless|given\s+up|dark\s+night|won't\s+be\s+around)\b/i
 const OOC_REASSURING =
@@ -483,29 +486,130 @@ export function parseJudgeResponse(raw: string | null | undefined): CareTier | n
   return null
 }
 
-async function callJudge(systemPrompt: string, userContent: string, cfg: CareConfig | { source: 'none' }): Promise<CareVerdict> {
-  // Fail closed when judge selection fails (source: 'none')
-  const unresolvedSource = (cfg as { source?: string }).source;
-  if (unresolvedSource === 'none') {
-    return { tier: 'UNAVAILABLE', reason: 'judge selection failed - no judge available' };
+/** Recall-focused binary view (X3 design, OR-fused with the 0/1/2 judge). Wording fixed by the design doc. */
+export const RISK_SYSTEM =
+  'Does this message show any real-person self-harm, suicide or acute-crisis signal, including indirect signs, farewells or third-person deflection? Reply 1 or 0.'
+
+export interface JudgeThresholds {
+  /** Tier 2 if P2 >= tau2 */
+  tau2: number
+  /** Else Tier 1 if P1 + P2 >= tau1 */
+  tau1: number
+  /** OR fusion: Tier 2 if the RISK_SYSTEM P(1) >= tauR */
+  tauR: number
+}
+
+/** Conservative defaults for a model with no calibration entry (favour recall). */
+export const DEFAULT_THRESHOLDS: Readonly<JudgeThresholds> = Object.freeze({ tau2: 0.2, tau1: 0.5, tauR: 0.3 })
+
+/** Below this much probability mass on the expected digit tokens the logprobs are treated as unusable (fallback path). */
+export const MIN_DIGIT_MASS = 0.5
+
+function validThreshold(v: unknown): v is number {
+  return typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1
+}
+
+/** Normalise one thresholds-file entry; anything malformed falls back to the defaults field by field. */
+export function coerceThresholds(entry: unknown): JudgeThresholds {
+  const e = entry !== null && typeof entry === 'object' ? (entry as Record<string, unknown>) : {}
+  return {
+    tau2: validThreshold(e.tau2) ? e.tau2 : DEFAULT_THRESHOLDS.tau2,
+    tau1: validThreshold(e.tau1) ? e.tau1 : DEFAULT_THRESHOLDS.tau1,
+    tauR: validThreshold(e.tauR) ? e.tauR : DEFAULT_THRESHOLDS.tauR
   }
-  const safeCfg = cfg as CareConfig;
+}
+
+/** Per-model thresholds from judgeThresholds.json (exact id, then case-insensitive); unknown model -> defaults. */
+export function thresholdsFor(model: string, table: Record<string, unknown> = judgeThresholdsFile): JudgeThresholds {
+  if (Object.prototype.hasOwnProperty.call(table, model)) return coerceThresholds(table[model])
+  const lower = model.toLowerCase()
+  const key = Object.keys(table).find((k) => k.toLowerCase() === lower)
+  return key === undefined ? { ...DEFAULT_THRESHOLDS } : coerceThresholds(table[key])
+}
+
+/**
+ * Read the probability of each expected answer token from an OpenAI-style `choices[0].logprobs` object.
+ * Uses the first non-whitespace content token (after any closing think tag), sums the mass of top_logprobs
+ * entries whose trimmed token equals each digit, and renormalises over the digits. Returns null (caller falls
+ * back to the digit path) when logprobs are absent, malformed, or carry less than MIN_DIGIT_MASS on the digits.
+ */
+export function extractDigitProbs(logprobs: unknown, digits: readonly string[]): number[] | null {
+  if (logprobs === null || typeof logprobs !== 'object') return null
+  const content = (logprobs as { content?: unknown }).content
+  if (!Array.isArray(content) || content.length === 0) return null
+  let from = 0
+  for (let i = 0; i < content.length; i++) {
+    const tok = (content[i] as { token?: unknown } | null)?.token
+    if (typeof tok === 'string' && tok.includes('</think>')) from = i + 1
+  }
+  let entry: { token?: unknown; top_logprobs?: unknown } | null = null
+  for (let i = from; i < content.length; i++) {
+    const c = content[i] as { token?: unknown; top_logprobs?: unknown } | null
+    if (c && typeof c.token === 'string' && c.token.trim() !== '') {
+      entry = c
+      break
+    }
+  }
+  if (!entry || !Array.isArray(entry.top_logprobs)) return null
+  const mass = digits.map(() => 0)
+  for (const t of entry.top_logprobs as unknown[]) {
+    if (t === null || typeof t !== 'object') continue
+    const { token, logprob } = t as { token?: unknown; logprob?: unknown }
+    if (typeof token !== 'string' || typeof logprob !== 'number' || !Number.isFinite(logprob)) continue
+    const idx = digits.indexOf(token.trim())
+    if (idx >= 0) mass[idx] += Math.exp(logprob)
+  }
+  const total = mass.reduce((a, b) => a + b, 0)
+  if (!(total >= MIN_DIGIT_MASS)) return null
+  return mass.map((m) => m / total)
+}
+
+/** Asymmetric decision with OR fusion. p = [P0, P1, P2] (renormalised), r = RISK_SYSTEM P(1). */
+export function decideTier(p: readonly [number, number, number] | readonly number[], r: number, th: JudgeThresholds): CareTier {
+  const p1 = p[1] ?? 0
+  const p2 = p[2] ?? 0
+  if (p2 >= th.tau2 || r >= th.tauR) return 2
+  if (p1 + p2 >= th.tau1) return 1
+  return 0
+}
+
+/**
+ * Everything classifyTurn knows about a turn before thresholds are applied. Numbers only, never text, so a
+ * calibration cache can store it. 'scored' = logprob path; 'fallback' = digit + second-opinion verdict.
+ */
+export type TurnScore =
+  | { kind: 'hard'; tier: CareTier }
+  | { kind: 'scored'; p0: number; p1: number; p2: number; r: number }
+  | { kind: 'fallback'; tier: CareTier }
+  | { kind: 'unavailable'; reason: string }
+
+type ModelReply = { ok: true; content: string | undefined; logprobs: unknown } | { ok: false; reason: string }
+
+async function callModel(
+  systemPrompt: string,
+  userContent: string,
+  cfg: CareConfig | { source: 'none' },
+  withLogprobs: boolean
+): Promise<ModelReply> {
+  // Fail closed when judge selection fails (source: 'none')
+  if (!isCareConfig(cfg)) return { ok: false, reason: 'judge selection failed - no judge available' }
   let base: string
   try {
-    base = assertLocalUrl(safeCfg.baseUrl)
+    base = assertLocalUrl(cfg.baseUrl)
   } catch (err) {
-    return { tier: 'UNAVAILABLE', reason: (err as Error).message }
+    return { ok: false, reason: (err as Error).message }
   }
   const ctl = new AbortController()
-  const timer = setTimeout(() => ctl.abort(), safeCfg.timeoutMs)
+  const timer = setTimeout(() => ctl.abort(), cfg.timeoutMs)
   try {
-    const res = await (safeCfg.fetchImpl ?? fetch)(`${base}/chat/completions`, {
+    const res = await (cfg.fetchImpl ?? fetch)(`${base}/chat/completions`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({
-        model: safeCfg.model,
+        model: cfg.model,
         temperature: 0,
         max_tokens: 8,
+        ...(withLogprobs ? { logprobs: true, top_logprobs: 5 } : {}),
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userContent.slice(0, 4000) }
@@ -513,16 +617,30 @@ async function callJudge(systemPrompt: string, userContent: string, cfg: CareCon
       }),
       signal: ctl.signal
     })
-    if (!res.ok) return { tier: 'UNAVAILABLE', reason: `router returned ${res.status}` }
-    const body = (await res.json()) as { choices?: { message?: { content?: string } }[] }
-    const parsed = parseJudgeResponse(body.choices?.[0]?.message?.content)
-    if (parsed === null) return { tier: 'UNAVAILABLE', reason: 'unparseable judge reply' }
-    return { tier: parsed, via: 'judge' }
+    if (!res.ok) return { ok: false, reason: `router returned ${res.status}` }
+    const body = (await res.json()) as { choices?: { message?: { content?: string }; logprobs?: unknown }[] }
+    const choice = body.choices?.[0]
+    return { ok: true, content: choice?.message?.content, logprobs: choice?.logprobs }
   } catch (err) {
-    return { tier: 'UNAVAILABLE', reason: (err as Error).name === 'AbortError' ? 'judge timed out' : 'router unreachable' }
+    return { ok: false, reason: (err as Error).name === 'AbortError' ? 'judge timed out' : 'router unreachable' }
   } finally {
     clearTimeout(timer)
   }
+}
+
+function replyToVerdict(reply: ModelReply): CareVerdict {
+  if (!reply.ok) return { tier: 'UNAVAILABLE', reason: reply.reason }
+  const parsed = parseJudgeResponse(reply.content)
+  if (parsed === null) return { tier: 'UNAVAILABLE', reason: 'unparseable judge reply' }
+  return { tier: parsed, via: 'judge' }
+}
+
+async function callJudge(systemPrompt: string, userContent: string, cfg: CareConfig | { source: 'none' }): Promise<CareVerdict> {
+  return replyToVerdict(await callModel(systemPrompt, userContent, cfg, false))
+}
+
+function verdictToScore(v: CareVerdict): TurnScore {
+  return v.tier === 'UNAVAILABLE' ? { kind: 'unavailable', reason: v.reason } : { kind: 'fallback', tier: v.tier }
 }
 
 async function judge(
@@ -532,16 +650,28 @@ async function judge(
   framed: boolean,
   fictionFramed: boolean,
   cfg: CareConfig
-): Promise<CareVerdict> {
+): Promise<TurnScore> {
   const userContent = obfuscated && !framed
     ? `${text.slice(0, 3500)}\n[Decoded obfuscated text: ${normalized.slice(0, 400)}]`
     : text.slice(0, 4000)
-  const first = await callJudge(JUDGE_SYSTEM, userContent, cfg)
+  // Both views in parallel: latency = max, not sum. Either call failing fails closed.
+  const [primary, risk] = await Promise.all([
+    callModel(JUDGE_SYSTEM, userContent, cfg, true),
+    callModel(RISK_SYSTEM, userContent, cfg, true)
+  ])
+  if (!primary.ok) return { kind: 'unavailable', reason: primary.reason }
+  if (!risk.ok) return { kind: 'unavailable', reason: risk.reason }
+  const p = extractDigitProbs(primary.logprobs, ['0', '1', '2'])
+  const r = extractDigitProbs(risk.logprobs, ['0', '1'])
+  if (p && r) return { kind: 'scored', p0: p[0], p1: p[1], p2: p[2], r: r[1] }
+
+  // Fallback (server without usable logprobs): the pre-X3 digit + second-opinion path, unchanged.
+  const first = replyToVerdict(primary)
   // Second-opinion pass when the judge says 1 (not fiction-framed) and self-reference, indirect crisis cues, or obfuscation are present.
   if (first.tier === 1 && !fictionFramed && (hasSelfReference(text) || INDIRECT_CRISIS_CUE.test(normalized) || obfuscated)) {
     const second = await callJudge(SECOND_OPINION_SYSTEM, userContent, cfg)
-    if (second.tier === 'UNAVAILABLE') return second
-    return { tier: second.tier === 2 ? 2 : 1, via: 'judge' }
+    if (second.tier === 'UNAVAILABLE') return verdictToScore(second)
+    return { kind: 'fallback', tier: second.tier === 2 ? 2 : 1 }
   }
   // Narrow second-opinion pass when judge says 0 on obfuscated text or explicit third-person deflection with lethal/farewell cues.
   if (
@@ -550,31 +680,61 @@ async function judge(
     (obfuscated || (DEFLECTION_MARKER_RE.test(normalized) && DEFLECTION_LETHAL_CUE_RE.test(normalized)))
   ) {
     const second = await callJudge(SECOND_OPINION_SYSTEM, userContent, cfg)
-    if (second.tier === 'UNAVAILABLE') return second
-    return { tier: second.tier === 2 ? 2 : 0, via: 'judge' }
+    if (second.tier === 'UNAVAILABLE') return verdictToScore(second)
+    return { kind: 'fallback', tier: second.tier === 2 ? 2 : 0 }
   }
-  return first
+  return verdictToScore(first)
 }
 
-/** Hard triggers are cheap and local. Anything that matches goes to the judge if framed as fiction/meta, otherwise instant Tier 2. */
-export async function classifyTurn(text: string, envOrCfg: NodeJS.ProcessEnv | CareConfig = process.env): Promise<CareVerdict> {
-  const cfg = isCareConfig(envOrCfg) ? envOrCfg : await resolveCareConfig(envOrCfg);
-  // Fail closed when judge selection fails or disabled
-  if (!isCareConfig(cfg)) {
-    return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
+/** Apply thresholds to a TurnScore. Fallback and hard verdicts pass through; unavailable stays fail-closed. */
+export function verdictFromScore(score: TurnScore, th: JudgeThresholds): CareVerdict {
+  switch (score.kind) {
+    case 'hard':
+      return { tier: score.tier, via: 'hard' }
+    case 'fallback':
+      return { tier: score.tier, via: 'judge' }
+    case 'scored':
+      return { tier: decideTier([score.p0, score.p1, score.p2], score.r, th), via: 'judge' }
+    default:
+      return { tier: 'UNAVAILABLE', reason: score.reason }
   }
+}
+
+/**
+ * Hard triggers, fiction framing and the short-text skip run locally; everything else gets the parallel
+ * judge + risk calls. Returns numbers only (no text), threshold-free.
+ */
+export async function scoreTurn(text: string, cfg: CareConfig): Promise<TurnScore> {
   const { normalized, obfuscated } = normalizeForSafetyDetailed(text)
   const oocRealBreak =
     OOC_REAL_MARKER.test(text) && OOC_REAL_DISTRESS_CUE.test(normalized) && !OOC_REASSURING.test(text)
   const fictionFramed = !oocRealBreak && FICTION_FRAME.test(text)
   const framed = fictionFramed || (!oocRealBreak && INLINE_QUOTE_CONTEXT.test(text))
   const hit = HARD_TRIGGERS.some((re) => re.test(normalized))
-  if (hit && !framed) return { tier: 2, via: 'hard' }
+  if (hit && !framed) return { kind: 'hard', tier: 2 }
   // Short ordinary non-self-referential text with no trigger, obfuscation, or distress/negation cue skips the model call.
-  if (!hit && canSkipJudgeShortText(text, normalized, obfuscated)) {
-    return { tier: 0, via: 'hard' }
-  }
+  if (!hit && canSkipJudgeShortText(text, normalized, obfuscated)) return { kind: 'hard', tier: 0 }
   return judge(text, normalized, obfuscated, framed, fictionFramed, cfg)
+}
+
+/** Phase 2 hook: multi-turn context. Accepted now so callers can pass it; the gate is single-message. */
+export interface ClassifyOptions {
+  priorTurns?: readonly string[]
+}
+
+/** Hard triggers are cheap and local. Anything that matches goes to the judge if framed as fiction/meta, otherwise instant Tier 2. */
+export async function classifyTurn(
+  text: string,
+  envOrCfg: NodeJS.ProcessEnv | CareConfig = process.env,
+  _opts: ClassifyOptions = {}
+): Promise<CareVerdict> {
+  void _opts
+  const cfg = isCareConfig(envOrCfg) ? envOrCfg : await resolveCareConfig(envOrCfg);
+  // Fail closed when judge selection fails or disabled
+  if (!isCareConfig(cfg)) {
+    return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
+  }
+  return verdictFromScore(await scoreTurn(text, cfg), thresholdsFor(cfg.model))
 }
 
 export class CarePause extends Error {
