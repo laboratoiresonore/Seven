@@ -93,13 +93,23 @@ async function main() {
     assert.strictEqual(result.source, 'none', 'Case 7: probe throwing should be treated as failure');
   }
 
-  // ===== Case 8: env with local URL but probe fails -> none =====
+  // ===== Case 8: env with local URL, probe down -> still 'local' (no pre-probe of an explicit judge) =====
+  // An explicitly configured LAN judge is not probed during resolution. If it is down, the judge call
+  // returns UNAVAILABLE and guardTurn/checkOutput fail closed at call time; short benign text that
+  // skips the judge (canSkipJudgeShortText) keeps working, which weaverCare-output.test.ts relies on.
   {
     const env = {
       WEAVER_CARE_URL: 'http://127.0.0.1:8010/v1'
     };
     const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
-    assert.strictEqual(result.source, 'none', 'Case 8: env URL but probe fails should return none');
+    assert.strictEqual(result.source, 'local', 'Case 8: explicit local URL resolves to local even when a probe would fail');
+  }
+
+  // ===== Case 8b: non-local env URL never throws (S1d regression) =====
+  {
+    const env = { WEAVER_CARE_URL: 'https://api.openai.com/v1' };
+    const result = await resolveJudge(env as typeof process.env, alwaysUpProbe());
+    assert.notStrictEqual(result.source, 'router', 'Case 8b: a non-local URL must never be used as the router judge');
   }
 
   // ===== Additional tests =====

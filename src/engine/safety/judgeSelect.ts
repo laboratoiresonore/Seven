@@ -42,19 +42,14 @@ export async function resolveJudge(
   const explicitUrl = env.WEAVER_CARE_URL?.trim();
   if (explicitUrl) {
     if (isLocalUrl(explicitUrl)) {
+      // An explicitly configured LAN/tailnet judge is used as-is (no reachability probe): if it is down,
+      // the judge call itself returns UNAVAILABLE and guardTurn fails closed. Probing here would turn a
+      // configured judge into source 'none' before any call is made.
       const cleaned = weaverAssertLocalUrl(explicitUrl);
-      let probeOk = false;
-      try {
-        probeOk = await probe(cleaned, 300);
-      } catch {
-        probeOk = false;
-      }
-      if (probeOk) {
-        const cfg = careConfig(env);
-        return { baseUrl: cleaned, model: cfg.model, source: 'local' };
-      }
+      const cfg = careConfig(env);
+      return { baseUrl: cleaned, model: cfg.model, source: 'local' };
     }
-    // Non-local URL rejected - fall through to fail-closed
+    // Non-local URL rejected (no throw) - fall through; ends in source 'none' (fail-closed)
   }
 
   // 2. Local llama-server on 127.0.0.1:8010/v1 (port from Seven's existing config)
