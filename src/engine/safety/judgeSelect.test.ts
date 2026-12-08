@@ -34,7 +34,7 @@ async function main() {
       WEAVER_CARE_URL: 'http://127.0.0.1:8010/v1',
       WEAVER_CARE_MODEL: 'test-model'
     };
-    const result = await resolveJudge(env as typeof process.env, alwaysDownProbe());
+    const result = await resolveJudge(env as typeof process.env, alwaysUpProbe());
     assert.strictEqual(result.source, 'local', 'Case 1: env override with local URL should return local source');
     assert.strictEqual(result.baseUrl, 'http://127.0.0.1:8010/v1', 'Case 1: URL should be clean (no trailing slashes)');
     assert.strictEqual(result.model, 'test-model', 'Case 1: model should come from env');

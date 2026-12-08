@@ -22,7 +22,7 @@
     "check:restrictions": "tsx --tsconfig tsconfig.node.json scripts/restrictions-check.ts",
     "test": "echo \\\\\\\"No tests yet\\\\\\\"",
     "test:safety": "npm run test:safety:base && npm run test:safety:network && npm run test:safety:output && npm run test:safety:rawtext",
-    "test:safety:base": "tsx --tsconfig tsconfig.node.json src/engine/safety/weaverCare.test.ts src/engine/safety/checkpoints.test.ts src/engine/safety/calibration.test.ts",
+    "test:safety:base": "tsx --tsconfig tsconfig.node.json src/engine/safety/weaverCare.test.ts src/engine/safety/checkpoints.test.ts src/engine/safety/calibration.test.ts src/engine/safety/judgeSelect.test.ts",
     "test:safety:network": "tsx --tsconfig tsconfig.node.json src/engine/safety/weaverCare-network.test.ts",
     "test:safety:output": "tsx --tsconfig tsconfig.node.json src/engine/safety/weaverCare-output.test.ts",
     "test:safety:rawtext": "tsx --tsconfig tsconfig.node.json src/engine/safety/noRawText.test.ts"

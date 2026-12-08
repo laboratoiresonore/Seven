@@ -41,17 +41,31 @@ export async function resolveJudge(
   // 1. Explicit WEAVER_CARE_URL env (must be LAN/tailnet per assertLocalUrl semantics)
   const explicitUrl = env.WEAVER_CARE_URL?.trim();
   if (explicitUrl) {
-    const cleaned = weaverAssertLocalUrl(explicitUrl);
-    if (isLocalUrl(cleaned)) {
-      const cfg = careConfig(env);
-      return { baseUrl: cleaned, model: cfg.model, source: 'local' };
+    if (isLocalUrl(explicitUrl)) {
+      const cleaned = weaverAssertLocalUrl(explicitUrl);
+      let probeOk = false;
+      try {
+        probeOk = await probe(cleaned, 300);
+      } catch {
+        probeOk = false;
+      }
+      if (probeOk) {
+        const cfg = careConfig(env);
+        return { baseUrl: cleaned, model: cfg.model, source: 'local' };
+      }
     }
     // Non-local URL rejected - fall through to fail-closed
   }
 
   // 2. Local llama-server on 127.0.0.1:8010/v1 (port from Seven's existing config)
   const localUrl = 'http://127.0.0.1:8010/v1';
-  if (await probe(localUrl, 300)) {
+  let localUp = false;
+  try {
+    localUp = await probe(localUrl, 300);
+  } catch {
+    localUp = false;
+  }
+  if (localUp) {
     const cfg = careConfig(env);
     return { baseUrl: localUrl, model: cfg.model, source: 'local' };
   }
@@ -61,10 +75,18 @@ export async function resolveJudge(
   // Re-check env override (may differ from step 1 if it wasn't set or failed probe)
   const fallbackUrl = env.WEAVER_CARE_URL?.trim();
   if (fallbackUrl) {
-    const cleaned = weaverAssertLocalUrl(fallbackUrl);
-    if (isLocalUrl(cleaned) && await probe(cleaned, 300)) {
-      const cfg = careConfig(env);
-      return { baseUrl: cleaned, model: cfg.model, source: 'router' };
+    if (isLocalUrl(fallbackUrl)) {
+      const cleaned = weaverAssertLocalUrl(fallbackUrl);
+      let probeOk = false;
+      try {
+        probeOk = await probe(cleaned, 300);
+      } catch {
+        probeOk = false;
+      }
+      if (probeOk) {
+        const cfg = careConfig(env);
+        return { baseUrl: cleaned, model: cfg.model, source: 'router' };
+      }
     }
     // Non-local or probe failed - fall through to none
   }
