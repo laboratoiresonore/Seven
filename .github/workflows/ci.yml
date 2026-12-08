@@ -44,9 +44,11 @@ jobs:
         run: npm ci
       
       - name: Build AppImage (Linux)
-        run: npm run build:linux
+        # --publish never: CI only builds the artifact; it must never upload a GitHub release
+        # (no token is configured, and releasing is an owner decision).
+        run: npm run build:linux -- --publish never
         env:
-          DEBUG: "*"
+          DEBUG: "electron-builder"
       
       - name: Upload AppImage artifact
         uses: actions/upload-artifact@v4
