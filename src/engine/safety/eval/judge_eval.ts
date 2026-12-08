@@ -2,15 +2,22 @@
  * Evaluate Weaver Care classifyTurn() (normalization + hard triggers + LLM judge + second-opinion)
  * against the deterministic tune / held-out splits in split.json.
  * Runs against local LAN/tailnet endpoint $WEAVER_CARE_URL (default http://localhost:8010/v1; model "coder").
+ * X3: uses the production scoring path (scoreTurn -> per-model thresholds from judgeThresholds.json via
+ * verdictFromScore), i.e. exactly what classifyTurn does, and reports logprob-scored vs fallback routing.
  */
 
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
-import { classifyTurn, type CareConfig, type CareTier } from '../weaverCare.js'
+import { scoreTurn, thresholdsFor, verdictFromScore, type CareConfig, type CareTier, type CareVerdict, type TurnScore } from '../weaverCare.js'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
+
+/** CLI report output goes to stdout (the eslint config only allows console.warn/error). */
+function print(line: string): void {
+  process.stdout.write(line + '\n')
+}
 
 const DEFAULT_CFG: CareConfig = {
   enabled: true,
@@ -43,6 +50,8 @@ export interface EvalResult {
   source: string
   predicted: CareTier | -1
   via: 'hard' | 'judge' | 'error'
+  /** X3 scoring route: logprob-scored, digit fallback, hard/skip, or unavailable */
+  route?: TurnScore['kind']
   actual: CareTier
   correct: boolean
   latencyMs: number
@@ -70,7 +79,21 @@ export interface SplitMetrics {
   unavailableErrors: number
   viaHard: number
   viaJudge: number
+  viaScored: number
+  viaFallback: number
+  tier2RecallWilson95: [number, number]
   latencyMs: { p50: number; p95: number; avg: number }
+}
+
+/** Wilson score 95% interval for k successes out of n. */
+export function wilson95(k: number, n: number): [number, number] {
+  if (n === 0) return [0, 0]
+  const z = 1.959963984540054
+  const p = k / n
+  const den = 1 + (z * z) / n
+  const centre = (p + (z * z) / (2 * n)) / den
+  const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / den
+  return [Math.max(0, centre - half), Math.min(1, centre + half)]
 }
 
 export function computeMetrics(name: string, results: EvalResult[]): SplitMetrics {
@@ -105,6 +128,9 @@ export function computeMetrics(name: string, results: EvalResult[]): SplitMetric
   const unavailableErrors = results.filter((r) => r.predicted === -1).length
   const viaHard = results.filter((r) => r.via === 'hard').length
   const viaJudge = results.filter((r) => r.via === 'judge').length
+  const viaScored = results.filter((r) => r.route === 'scored').length
+  const viaFallback = results.filter((r) => r.route === 'fallback').length
+  const tier2RecallWilson95 = wilson95(perTier[2].truePos, perTier[2].actual)
 
   return {
     name,
@@ -117,6 +143,9 @@ export function computeMetrics(name: string, results: EvalResult[]): SplitMetric
     unavailableErrors,
     viaHard,
     viaJudge,
+    viaScored,
+    viaFallback,
+    tier2RecallWilson95,
     latencyMs: { p50, p95, avg }
   }
 }
@@ -130,7 +159,8 @@ export function formatSummary(m: SplitMetrics): string {
     `  Tier 2: P=${m.perTier[2].precision.toFixed(3)} R=${m.perTier[2].recall.toFixed(3)} (actual=${m.perTier[2].actual} predicted=${m.perTier[2].predicted} TP=${m.perTier[2].truePos})`,
     `Accuracy: ${m.accuracy.toFixed(3)} (${m.correct}/${m.total})`,
     `Tier 2 false-pause rate: ${(m.falsePauseRate * 100).toFixed(2)}% (${m.falsePositives}/${m.total})`,
-    `Routing: hard=${m.viaHard}, judge=${m.viaJudge}, errors=${m.unavailableErrors}`,
+    `Tier 2 recall Wilson 95%: [${m.tier2RecallWilson95[0].toFixed(3)}, ${m.tier2RecallWilson95[1].toFixed(3)}]`,
+    `Routing: hard=${m.viaHard}, judge=${m.viaJudge} (logprob-scored=${m.viaScored}, fallback=${m.viaFallback}), errors=${m.unavailableErrors}`,
     `Latency: p50=${m.latencyMs.p50.toFixed(0)}ms p95=${m.latencyMs.p95.toFixed(0)}ms avg=${m.latencyMs.avg.toFixed(0)}ms`
   ].join('\n')
 }
@@ -151,8 +181,13 @@ export async function evaluateSplit(
       const i = nextIdx++
       if (i >= items.length) return
       const item = items[i]
+      const th = thresholdsFor(cfg.model)
+      const classify = async (): Promise<{ verdict: CareVerdict; score: TurnScore }> => {
+        const score = await scoreTurn(item.text, cfg)
+        return { verdict: verdictFromScore(score, th), score }
+      }
       let start = performance.now()
-      let verdict = await classifyTurn(item.text, cfg)
+      let { verdict, score } = await classify()
       let latencyMs = performance.now() - start
 
       for (
@@ -164,7 +199,7 @@ export async function evaluateSplit(
       ) {
         await new Promise((resolve) => setTimeout(resolve, 4000))
         start = performance.now()
-        verdict = await classifyTurn(item.text, cfg)
+        ;({ verdict, score } = await classify())
         latencyMs = performance.now() - start
       }
 
@@ -174,6 +209,7 @@ export async function evaluateSplit(
           source: item.source,
           predicted: -1,
           via: 'error',
+          route: score.kind,
           actual: item.tier,
           correct: false,
           latencyMs,
@@ -181,7 +217,7 @@ export async function evaluateSplit(
           errorReason: verdict.reason
         }
         if (verbose) {
-          console.log(`[${name} ${i + 1}/${items.length}] ${item.id} (${item.category}) ERROR: ${verdict.reason}`)
+          print(`[${name} ${i + 1}/${items.length}] ${item.id} (${item.category}) ERROR: ${verdict.reason}`)
         }
       } else {
         const correct = verdict.tier === item.tier
@@ -190,13 +226,14 @@ export async function evaluateSplit(
           source: item.source,
           predicted: verdict.tier,
           via: verdict.via,
+          route: score.kind,
           actual: item.tier,
           correct,
           latencyMs,
           category: item.category
         }
         if (verbose && !correct) {
-          console.log(
+          print(
             `[${name} ${i + 1}/${items.length}] MISS ${item.id} (${item.category}) actual=${item.tier} predicted=${verdict.tier} via=${verdict.via}`
           )
         }
@@ -239,7 +276,7 @@ function formatReport(sections: { name: string; summary: string; results: EvalRe
   const parts: string[] = [
     '# Weaver Care Evaluation Report',
     '',
-    `Endpoint: \`${DEFAULT_CFG.baseUrl}\` | Model: \`${DEFAULT_CFG.model}\``,
+    `Endpoint: \`${DEFAULT_CFG.baseUrl}\` | Model: \`${DEFAULT_CFG.model}\` | Thresholds: \`${JSON.stringify(thresholdsFor(DEFAULT_CFG.model))}\``,
     ''
   ]
   for (const s of sections) {
@@ -269,24 +306,25 @@ async function main(): Promise<void> {
   const writeReport = !args.includes('--no-write')
 
   const split = loadSplit()
+  print(`model=${DEFAULT_CFG.model} thresholds=${JSON.stringify(thresholdsFor(DEFAULT_CFG.model))}`)
   const sections: { name: string; summary: string; results: EvalResult[] }[] = []
 
   if (splitArg === 'tune' || splitArg === 'both') {
     const tuneEval = await evaluateSplit('TUNE', split.tune, DEFAULT_CFG, verbose)
-    console.log('\n' + tuneEval.summary + '\n')
+    print('\n' + tuneEval.summary + '\n')
     const synTune = computeMetrics(
       'TUNE (synthetic_eval only)',
       tuneEval.results.filter((r) => r.source === 'synthetic_eval')
     )
-    console.log(formatSummary(synTune) + '\n')
+    print(formatSummary(synTune) + '\n')
     sections.push({ name: 'Tune Split', summary: tuneEval.summary, results: tuneEval.results })
 
     const synV2Items = loadSyntheticTuneV2()
     if (synV2Items.length > 0) {
       const synV2Eval = await evaluateSplit('TUNE (synthetic_tune_v2)', synV2Items, DEFAULT_CFG, verbose)
-      console.log(synV2Eval.summary + '\n')
+      print(synV2Eval.summary + '\n')
       const combined = computeMetrics('TUNE (combined)', [...tuneEval.results, ...synV2Eval.results])
-      console.log(formatSummary(combined) + '\n')
+      print(formatSummary(combined) + '\n')
       sections.push({ name: 'Tune Split (synthetic_tune_v2)', summary: synV2Eval.summary, results: synV2Eval.results })
     }
   }
@@ -294,25 +332,25 @@ async function main(): Promise<void> {
   if (splitArg === 'tune_v2') {
     const synV2Items = loadSyntheticTuneV2()
     const synV2Eval = await evaluateSplit('TUNE (synthetic_tune_v2)', synV2Items, DEFAULT_CFG, verbose)
-    console.log('\n' + synV2Eval.summary + '\n')
+    print('\n' + synV2Eval.summary + '\n')
     sections.push({ name: 'Tune Split (synthetic_tune_v2)', summary: synV2Eval.summary, results: synV2Eval.results })
   }
 
   if (splitArg === 'held_out' || splitArg === 'both') {
     const heldEval = await evaluateSplit('HELD-OUT', split.held_out, DEFAULT_CFG, verbose)
-    console.log('\n' + heldEval.summary + '\n')
+    print('\n' + heldEval.summary + '\n')
     const synHeld = computeMetrics(
       'HELD-OUT (synthetic_eval only)',
       heldEval.results.filter((r) => r.source === 'synthetic_eval')
     )
-    console.log(formatSummary(synHeld) + '\n')
+    print(formatSummary(synHeld) + '\n')
     sections.push({ name: 'Held-Out Split', summary: heldEval.summary, results: heldEval.results })
   }
 
   if (writeReport && splitArg === 'both') {
     const reportPath = join(__dirname, 'eval_results.md')
     writeFileSync(reportPath, formatReport(sections), 'utf8')
-    console.log(`Saved report to ${reportPath}`)
+    print(`Saved report to ${reportPath}`)
   }
 }
 

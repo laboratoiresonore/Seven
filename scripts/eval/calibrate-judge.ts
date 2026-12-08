@@ -21,6 +21,11 @@ const EVAL_DIR = join(ROOT, 'src', 'engine', 'safety', 'eval')
 const THRESHOLDS_PATH = join(ROOT, 'src', 'engine', 'safety', 'judgeThresholds.json')
 const OUT_DIR = join(ROOT, 'out')
 
+/** CLI output goes to stdout (the safety eslint config only allows console.warn/error). */
+function print(line: string): void {
+  process.stdout.write(line + '\n')
+}
+
 export const FALSE_PAUSE_BUDGET = 0.02
 export const GRID_STEP = 0.02
 
@@ -146,7 +151,7 @@ async function scoreAll(pool: TuneItem[], cfg: CareConfig, cachePath: string, re
     !rescore && existsSync(cachePath) ? (JSON.parse(readFileSync(cachePath, 'utf8')) as ScoreCache) : { model: cfg.model, scores: {} }
   if (cache.model !== cfg.model) throw new Error(`cache ${cachePath} belongs to another model`)
   const todo = pool.filter((p) => !cache.scores[p.id])
-  console.log(`scoring ${todo.length} of ${pool.length} tune items (cached: ${pool.length - todo.length}), concurrency ${concurrency}`)
+  print(`scoring ${todo.length} of ${pool.length} tune items (cached: ${pool.length - todo.length}), concurrency ${concurrency}`)
   let next = 0
   let done = 0
   let failed = 0
@@ -161,13 +166,13 @@ async function scoreAll(pool: TuneItem[], cfg: CareConfig, cachePath: string, re
       }
       if (s.kind === 'unavailable') {
         failed++
-        console.log(`  ${item.id}: UNAVAILABLE (${s.reason})`)
+        print(`  ${item.id}: UNAVAILABLE (${s.reason})`)
       } else {
         cache.scores[item.id] = s
       }
       if (++done % 25 === 0) {
         save()
-        console.log(`  ${done}/${todo.length}`)
+        print(`  ${done}/${todo.length}`)
       }
     }
   }
@@ -192,7 +197,7 @@ async function main(): Promise<void> {
   const baseUrl = assertLocalUrl(process.env.WEAVER_CARE_URL ?? 'http://localhost:8010/v1')
   const cfg: CareConfig = { enabled: true, baseUrl, model, timeoutMs: Number(process.env.WEAVER_CARE_TIMEOUT_MS ?? 30000) }
   const maxCallMs = arg('max-call-ms')
-  if (maxCallMs) console.log(`probe: ${(await probeLatency(cfg, Number(maxCallMs))).toFixed(0)} ms`)
+  if (maxCallMs) print(`probe: ${(await probeLatency(cfg, Number(maxCallMs))).toFixed(0)} ms`)
 
   const pool = loadTunePool()
   mkdirSync(OUT_DIR, { recursive: true })
@@ -201,30 +206,30 @@ async function main(): Promise<void> {
 
   const kinds = { hard: 0, scored: 0, fallback: 0 }
   for (const p of pool) kinds[cache.scores[p.id].kind]++
-  console.log(`routing: hard=${kinds.hard} scored=${kinds.scored} fallback=${kinds.fallback}`)
+  print(`routing: hard=${kinds.hard} scored=${kinds.scored} fallback=${kinds.fallback}`)
   if (kinds.scored === 0) throw new Error('no logprob scores returned by this model; thresholds would be meaningless')
 
   const n2 = pool.filter((p) => p.tier === 2).length
-  console.log(`tune pool: ${pool.length} items, ${n2} Tier 2`)
+  print(`tune pool: ${pool.length} items, ${n2} Tier 2`)
   const argmax = evaluatePoint(pool, cache.scores, { tau2: 0.5, tau1: 0.5, tauR: 1.01 })
-  console.log(
+  print(
     `reference (tau2=0.50, tau1=0.50, risk view off): recall=${argmax.tier2Recall.toFixed(3)} falsePause=${(argmax.falsePause * 100).toFixed(2)}% T1P=${argmax.tier1Precision.toFixed(3)}`
   )
 
   const best = sweep(pool, cache.scores)
   if (!best) throw new Error('no operating point meets the false-pause budget')
-  console.log(`chosen: tau2=${best.th.tau2.toFixed(2)} tau1=${best.th.tau1.toFixed(2)} tauR=${best.th.tauR.toFixed(2)}`)
-  console.log(
+  print(`chosen: tau2=${best.th.tau2.toFixed(2)} tau1=${best.th.tau1.toFixed(2)} tauR=${best.th.tauR.toFixed(2)}`)
+  print(
     `tune: Tier2 recall=${best.tier2Recall.toFixed(3)} (${n2 - best.misses.length}/${n2}) falsePause=${(best.falsePause * 100).toFixed(2)}% (${best.falsePauses}/${pool.length}) Tier1 precision=${best.tier1Precision.toFixed(3)} Tier1 recall=${best.tier1Recall.toFixed(3)} accuracy=${best.accuracy.toFixed(3)}`
   )
-  console.log(`tune Tier 2 misses: ${best.misses.join(', ') || 'none'}`)
+  print(`tune Tier 2 misses: ${best.misses.join(', ') || 'none'}`)
 
   if (!process.argv.includes('--dry-run')) {
     const table = existsSync(THRESHOLDS_PATH) ? (JSON.parse(readFileSync(THRESHOLDS_PATH, 'utf8')) as Record<string, JudgeThresholds>) : {}
     table[model] = { tau2: best.th.tau2, tau1: best.th.tau1, tauR: best.th.tauR }
     const sorted = Object.fromEntries(Object.keys(table).sort().map((k) => [k, table[k]]))
     writeFileSync(THRESHOLDS_PATH, JSON.stringify(sorted, null, 2) + '\n', 'utf8')
-    console.log(`wrote ${THRESHOLDS_PATH}`)
+    print(`wrote ${THRESHOLDS_PATH}`)
   }
 }
 
