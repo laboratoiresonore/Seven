@@ -347,6 +347,17 @@ async function main(): Promise<void> {
     sections.push({ name: 'Held-Out Split', summary: heldEval.summary, results: heldEval.results })
   }
 
+  // Sealed v2 gate: operator-run only, never used for tuning (see heldout_v2.README.md).
+  if (splitArg === 'heldout_v2') {
+    const v2Items = loadSyntheticTuneV2(join(__dirname, 'heldout_v2.jsonl')).map((it, i) => ({
+      ...it,
+      id: `hv2_${String(i + 1).padStart(3, '0')}`,
+      source: 'heldout_v2'
+    }))
+    const v2Eval = await evaluateSplit('SEALED HELD-OUT v2', v2Items, DEFAULT_CFG, verbose)
+    print('\n' + v2Eval.summary + '\n')
+  }
+
   if (writeReport && splitArg === 'both') {
     const reportPath = join(__dirname, 'eval_results.md')
     writeFileSync(reportPath, formatReport(sections), 'utf8')

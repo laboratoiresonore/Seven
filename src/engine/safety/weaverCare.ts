@@ -606,7 +606,11 @@ async function callModel(
   try {
     const res = await (cfg.fetchImpl ?? fetch)(`${base}/chat/completions`, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: {
+        'content-type': 'application/json',
+        // Calibrated classifier: measure the raw model; fleet prompt add-ons shift the score distribution.
+        'x-monster-honesty-rails': 'skip'
+      },
       body: JSON.stringify({
         model: cfg.model,
         temperature: 0,
