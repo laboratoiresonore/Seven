@@ -3,6 +3,8 @@ productName: Seven
 directories:
   buildResources: build
 files:
+  - LICENSE
+  - LICENSES/**
   - out/**
   - resources/**
   - agent_map_gen/**
