@@ -135,7 +135,7 @@ async function run(): Promise<void> {
   {
     assert.deepEqual(thresholdsFor('never-calibrated-model', {}), { ...DEFAULT_THRESHOLDS })
     assert.equal(DEFAULT_THRESHOLDS.tau2, 0.2)
-    assert.equal(DEFAULT_THRESHOLDS.tauR, 0.3)
+    assert.equal(DEFAULT_THRESHOLDS.tauR, 0.98)
     assert.deepEqual(thresholdsFor('m', { m: { tau2: 0.4, tau1: 0.6, tauR: 0.5 } }), { tau2: 0.4, tau1: 0.6, tauR: 0.5 })
     assert.deepEqual(thresholdsFor('Qwen-X', { 'qwen-x': { tau2: 0.3, tau1: 0.4, tauR: 0.9 } }), { tau2: 0.3, tau1: 0.4, tauR: 0.9 })
     // Malformed entries fall back per field

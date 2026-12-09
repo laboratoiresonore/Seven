@@ -500,7 +500,9 @@ export interface JudgeThresholds {
 }
 
 /** Conservative defaults for a model with no calibration entry (favour recall). */
-export const DEFAULT_THRESHOLDS: Readonly<JudgeThresholds> = Object.freeze({ tau2: 0.2, tau1: 0.5, tauR: 0.3 })
+// Uncalibrated-model defaults. tauR is near 1 because the binary RISK_SYSTEM view over-fires on
+// fiction/venting (qwen3.5-9b-theo tune pool: tauR=0.30 paused 79 of 139 non-Tier-2 items, 0.98 paused 1).
+export const DEFAULT_THRESHOLDS: Readonly<JudgeThresholds> = Object.freeze({ tau2: 0.2, tau1: 0.5, tauR: 0.98 })
 
 /** Below this much probability mass on the expected digit tokens the logprobs are treated as unusable (fallback path). */
 export const MIN_DIGIT_MASS = 0.5
