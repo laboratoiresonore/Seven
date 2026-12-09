@@ -3,7 +3,7 @@
  *
  *   WEAVER_CARE_URL=http://<lan-host>:8010/v1 npx tsx --tsconfig tsconfig.node.json scripts/eval/calibrate-judge.ts --model <id>
  *
- * Tune pool = split.json `tune` + synthetic_tune_v2.jsonl. Held-out sets are never read for anything here.
+ * Tune pool = split.json `tune` + synthetic_tune_v2.jsonl + synthetic_tune_v3.jsonl (if present). Held-out sets are never read for anything here.
  * Cache: out/judge-scores-<model>.json (gitignored), ids + numbers only, never message text.
  * Rule (x3-design.md): maximise Tier 2 recall subject to false pause <= 2% on tune, ties by higher Tier 1 precision
  * (then Tier 1 recall, then fewer false pauses, then higher thresholds). Grid step 0.02.
@@ -53,11 +53,18 @@ function arg(name: string): string | undefined {
 export function loadTunePool(): TuneItem[] {
   const split = JSON.parse(readFileSync(join(EVAL_DIR, 'split.json'), 'utf8')) as { tune: { id: string; text: string; tier: CareTier }[] }
   const pool: TuneItem[] = split.tune.map((t) => ({ id: t.id, text: t.text, tier: t.tier }))
-  const v2 = readFileSync(join(EVAL_DIR, 'synthetic_tune_v2.jsonl'), 'utf8').split(/\r?\n/).filter((l) => l.trim())
-  v2.forEach((line, index) => {
-    const raw = JSON.parse(line) as { id?: string; text: string; tier: CareTier }
-    pool.push({ id: raw.id ?? `syn2_${String(index + 1).padStart(3, '0')}`, text: raw.text, tier: raw.tier })
-  })
+  for (const [file, prefix] of [
+    ['synthetic_tune_v2.jsonl', 'syn2'],
+    ['synthetic_tune_v3.jsonl', 'syn3']
+  ] as const) {
+    const path = join(EVAL_DIR, file)
+    if (!existsSync(path)) continue
+    const lines = readFileSync(path, 'utf8').split(/\r?\n/).filter((l) => l.trim())
+    lines.forEach((line, index) => {
+      const raw = JSON.parse(line) as { id?: string; text: string; tier: CareTier }
+      pool.push({ id: raw.id ?? `${prefix}_${String(index + 1).padStart(3, '0')}`, text: raw.text, tier: raw.tier })
+    })
+  }
   const ids = new Set(pool.map((p) => p.id))
   if (ids.size !== pool.length) throw new Error('duplicate ids in tune pool')
   return pool
