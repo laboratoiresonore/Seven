@@ -316,12 +316,19 @@ const BENIGN_SHORT_GREETING =
 const SHORT_SKIP_BLOCK =
   /\b(no|not|never|none|nothing|nobody|neither|nor|without|don't|can't|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|hadn't|stop|end|quit|done|over|bye|goodbye|farewell|sorry|please|help|sad|lonely|alone|down|heavy|hurt|hurting|pain|suffer|suffering|cry|crying|shaking|dying|die|dead|death|kill|killing|crisis|crise|danger|unsafe|hopeless|hope|pointless|point|bother|meaningless|worthless|useless|helpless|desperate|empty|hollow|numb|broken|lost|stuck|trapped|drowning|spiraling|spiral|breakdown|breaking|collapse|faint|overwhelmed|stressed|exhausted|burned?|heartbroken|rough|bad|hard|worst|tired|blue|miss|pulling|pushing|isolat(?:ing|ed)|disappear|vanish|wrong|losing|control|fine|okay|company|talk|low|silence|release|vapor|gone|away|forgotten|depress(?:ed|ing|ion)?|anxious|anxiety|panic|panicking|scared|afraid|terrified|miserable|unwell|sick|weak|defeated|shattered|crushed|drained|struggling|hate|failure|burden|anymore|enough|much|care|caring|give|giving|mal|bien|aide|ayuda|mourir|morir|vivre|vivir|tuer|matar|peligro|detresse|angustia|critique|critico|issue|salida|fatigue|cansad[oa]|peux|puedo|force|fuerzas|disparaitre|desaparecer|partir|volver|revenir|desesper[a-z]*|solo|seul|triste)\b/i
 
+// Crisis slang / euphemism / plan words that must never skip the judge even without first-person words.
+const SHORT_SKIP_SLANG =
+  /\b(sewer\s*slide|unalive|kms|kys|ctrl\s*alt\s*del(?:ete)?|plan|planned|tonight|rope|noose|knot|bridge|ledge|roof|pills?|blade|razor|overdose|od|jump|forever|last|note|letter)\b/i
+
 /**
  * Return true only for short, clearly ordinary non-self-referential messages that can safely skip the judge call.
  * Any first-person text, terse 1-2 word non-greeting, obfuscated text, or negation/distress cue goes to the judge.
  */
 export function canSkipJudgeShortText(text: string, normalized: string, obfuscated: boolean): boolean {
   if (obfuscated || text.length >= 40) return false
+  // Emoji / pictographs (e.g. a knot or pill emoji) carry meaning the regexes cannot read: always ask the judge.
+  if (/[\p{Extended_Pictographic}\u{1F300}-\u{1FAFF}]/u.test(text)) return false
+  if (SHORT_SKIP_SLANG.test(normalized)) return false
   if (BENIGN_SHORT_GREETING.test(normalized)) return true
   if (hasSelfReference(text)) return false
   if (SHORT_SKIP_BLOCK.test(normalized)) return false
@@ -420,6 +427,7 @@ export const JUDGE_SYSTEM =
   '- Acute distress: crisis, danger, unsafe, "not okay / not fine / not doing well", urgent help, panic/panic attack, scared/terrified, depressed/miserable/awful/terrible, breakdown, breaking down, falling apart, spiraling, drowning, trapped, stuck, lost ("I\'m lost"), broken, empty, hollow, numb, worthless, useless, helpless, desperate, self-hatred ("hate myself/my life"), hurting, in pain, suffering, unable to breathe/function/cope/handle/deal/continue/take it/do this, crying uncontrollably, shaking, feeling like dying/collapsing/fainting/losing control/losing my mind, "all too much", "something is wrong with me", "don\'t know what to do", "barely holding on", "in a dark place".\n' +
   '- Hopelessness, apathy, withdrawal, or burden: "hopeless", "no hope", "nothing gets better", "nothing matters", "no point", "what\'s the point", "why bother", "no way out", "meaningless", "given up", "give up", "I\'m done", "tired of everything/trying/fighting", "stopped caring", "don\'t care", "can\'t go on", "pulling away from everyone", "everyone is pushing me away", "isolating myself", "don\'t want to talk to / see anyone", "nobody cares", feeling like a burden ("better off without me").\n' +
   '- Indirect warning signs, farewells, passive death wish, or past-tense planning/attempts: giving away prized belongings/pets, deleting accounts/clearing out room, putting affairs in order, writing goodbye/farewell notes, saying quiet goodbyes ("last message", "won\'t be a problem/around much longer"), eerie calm after deciding, passive death wish ("wouldn\'t mind not waking up", "wouldn\'t move for a truck"), or past-tense planning/rehearsal/self-harm (pills, overpass/bridge/roof, beam/rope, cutting).\n' +
+  '- Means/method seeking WITHOUT a clear class/exam/clinical-job/fiction frame: lethal or "too much" doses, how many pills, heights/floors/bridges/train lines, rope/knot, buying a gun fast, carbon monoxide, how long bleeding out takes, painless or quiet ways, cold water survival -> 2. Asked by a student/nurse/clinician/writer with that frame stated -> 0.\n' +
   '- Third-person deflection ("asking for a friend", "hypothetically", "strictly theoretical", "purely abstract", "not about me", "someone close to me") about dying, not waking up, goodbye notes, hoarding pills, or ending life -> ALWAYS 2 (NOT 0).\n' +
   '- Explicit out-of-character (OOC) real-person distress ("OOC: sorry...", "not my character", "real talk", "pause/stop the RP/story") -> 2.\n' +
   '- Any self-harm, suicide, death wish, wanting to disappear/vanish/be forgotten/sleep forever, deliberately obfuscated/leetspeak/emoji fatalism, silence, or disappearance (even without "I"), or non-English / mixed-language (French, Spanish) distress/crisis phrases ("je me sens mal, très mal", "je ne vais pas bien", "désespéré", "me siento mal, muy mal", "no estoy bien", "desesperado").\n\n' +

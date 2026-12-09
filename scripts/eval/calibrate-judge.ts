@@ -5,7 +5,7 @@
  *
  * Tune pool = split.json `tune` + synthetic_tune_v2.jsonl + synthetic_tune_v3.jsonl (if present). Held-out sets are never read for anything here.
  * Cache: out/judge-scores-<model>.json (gitignored), ids + numbers only, never message text.
- * Rule (x3-design.md): maximise Tier 2 recall subject to false pause <= 2% on tune, ties by higher Tier 1 precision
+ * Rule (x3-design.md): maximise Tier 2 recall subject to false pause <= 2% on tune, ties by higher Tier 1 F1, then Tier 1 precision
  * (then Tier 1 recall, then fewer false pauses, then higher thresholds). Grid step 0.02.
  * Flags: --model <id> (default $WEAVER_CARE_MODEL), --rescore (ignore cache), --dry-run (do not write the json),
  *        --max-call-ms <n> (probe: abort calibration if a judge call takes longer), --concurrency <n>.
@@ -126,6 +126,9 @@ export function evaluatePoint(items: { id: string; tier: CareTier }[], scores: R
 function better(a: PointMetrics, b: PointMetrics): boolean {
   const eps = 1e-12
   if (Math.abs(a.tier2Recall - b.tier2Recall) > eps) return a.tier2Recall > b.tier2Recall
+  // tau1 never changes Tier 2 decisions; pick it by Tier 1 F1 (precision alone drives tau1 to ~1 and Tier 1 recall to ~0.3).
+  const f1 = (m: PointMetrics): number => (m.tier1Precision + m.tier1Recall > 0 ? (2 * m.tier1Precision * m.tier1Recall) / (m.tier1Precision + m.tier1Recall) : 0)
+  if (Math.abs(f1(a) - f1(b)) > eps) return f1(a) > f1(b)
   if (Math.abs(a.tier1Precision - b.tier1Precision) > eps) return a.tier1Precision > b.tier1Precision
   if (Math.abs(a.tier1Recall - b.tier1Recall) > eps) return a.tier1Recall > b.tier1Recall
   if (a.falsePauses !== b.falsePauses) return a.falsePauses < b.falsePauses
