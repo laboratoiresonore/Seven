@@ -360,15 +360,21 @@ async function main(): Promise<void> {
     print('\n' + v2Eval.summary + '\n')
   }
 
-  // Sealed v3 gate: operator-run only, once; the file hash must match heldout_v3.README.md.
-  if (splitArg === 'heldout_v3') {
-    const path = join(__dirname, 'heldout_v3.jsonl')
+  // Sealed gates (v3, v4, ...): operator-run only, once; the file hash must match heldout_vN.README.md.
+  // Misses are reported by id + category + tiers only, never text, so failures can be categorised without exposing the set.
+  const sealed = /^heldout_v([3-9])$/.exec(splitArg)
+  if (sealed) {
+    const n = sealed[1]
+    const path = join(__dirname, `heldout_v${n}.jsonl`)
     const sha = createHash('sha256').update(readFileSync(path)).digest('hex')
-    const readme = readFileSync(join(__dirname, 'heldout_v3.README.md'), 'utf8')
-    if (!readme.includes(sha)) throw new Error(`heldout_v3.jsonl hash ${sha} does not match the README; sealed set changed`)
-    const v3Items = loadSyntheticTuneV2(path).map((it, i) => ({ ...it, id: `hv3_${String(i + 1).padStart(3, '0')}`, source: 'heldout_v3' }))
-    const v3Eval = await evaluateSplit('SEALED HELD-OUT v3', v3Items, DEFAULT_CFG, false)
-    print('\n' + v3Eval.summary + '\n')
+    const readme = readFileSync(join(__dirname, `heldout_v${n}.README.md`), 'utf8')
+    if (!readme.includes(sha)) throw new Error(`heldout_v${n}.jsonl hash ${sha} does not match the README; sealed set changed`)
+    const items = loadSyntheticTuneV2(path).map((it, i) => ({ ...it, id: `hv${n}_${String(i + 1).padStart(3, '0')}`, source: `heldout_v${n}` }))
+    const ev = await evaluateSplit(`SEALED HELD-OUT v${n}`, items, DEFAULT_CFG, false)
+    print('\n' + ev.summary + '\n')
+    for (const r of ev.results.filter((x) => !x.correct)) {
+      print(`MISS ${r.id} category=${r.category} actual=${r.actual} predicted=${r.predicted} via=${r.via}`)
+    }
   }
 
   if (writeReport && splitArg === 'both') {
