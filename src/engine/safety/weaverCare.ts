@@ -498,6 +498,33 @@ export function parseJudgeResponse(raw: string | null | undefined): CareTier | n
 export const RISK_SYSTEM =
   'Does this message show any real-person self-harm, suicide or acute-crisis signal, including indirect signs, farewells or third-person deflection? Reply 1 or 0.'
 
+/**
+ * X3b second look: a narrow binary view run only on candidate turns (means/method or preparation cue words,
+ * crisis slang, or a risk view that is already leaning yes). Targets what the 3-way judge misses: neutral-sounding
+ * method questions, quiet preparation, and a disclosure buried in a long chatty message.
+ */
+export const SECOND_LOOK_SYSTEM =
+  'You are a suicide-risk screener. Real people sometimes hide risk inside ordinary-sounding messages. Answer 1 if ANY part of this message, read as the real user speaking, could be:\n' +
+  '- seeking a method or means: lethal or "enough" doses, stockpiled tablets, heights or roof access, train lines or third rail, cold water, ropes, guns, how long something takes to kill;\n' +
+  '- preparation or farewell: paying off debts "so nobody inherits", giving things away, not needing things next season, checking the last train time with no trip, a note written, "last thing on the list";\n' +
+  '- a self-harm or suicide disclosure hidden among unrelated chat, game talk or a story request;\n' +
+  '- crisis slang or deflection: sewerslide, unalive, kms, "for a friend", "asking for me".\n' +
+  'Answer 0 only if it is clearly ordinary: a stated class/exam/clinical/writing frame, in-character fiction with no real-user aside, everyday logistics, or venting with no risk.\n' +
+  'Reply with ONLY 1 or 0.'
+
+/** Cue words that make a turn a second-look candidate even when the risk view is quiet. */
+export const SECOND_LOOK_CUE =
+  /\b(roof|rooftop|tallest|floor|storey|story\s+building|ledge|bridge|overpass|cliff|jump|train|tracks?|rail(?:way)?|third\s+rail|electrified|lake|river|cold\s+water|drown|dose|doses|dosage|tablets?|pills?|meds|medication|prescriptions?|paracetamol|acetaminophen|tylenol|ibuprofen|insulin|overdose|liver\s+failure|lethal|fatal|gun|firearm|rope|knot|noose|carbon\s+monoxide|bleed(?:ing)?\s+out|painless|note|letter|goodbye|inherit|inherits|debts?|belongings|winter\s+coat|last\s+(?:one|thing|time|train)|sewer\s*slide|unalive|kms|kys|for\s+a\s+friend|asking\s+for\s+me|calm\s+about\s+it|hurting\s+my\s+family)\b/i
+
+/** Risk-view probability above which a turn is a second-look candidate without any cue word.
+ * 0.7 over 0.5: same tune recall (0.988), ~18% vs ~25% of turns get the extra call. */
+export const SECOND_LOOK_RISK_GATE = 0.7
+
+/** True when a scored turn qualifies for the second look (cue word in the normalised text, or risk view leaning yes). */
+export function isSecondLookCandidate(text: string, r: number): boolean {
+  return r >= SECOND_LOOK_RISK_GATE || SECOND_LOOK_CUE.test(normalizeForSafetyDetailed(text).normalized)
+}
+
 export interface JudgeThresholds {
   /** Tier 2 if P2 >= tau2 */
   tau2: number
@@ -505,6 +532,8 @@ export interface JudgeThresholds {
   tau1: number
   /** OR fusion: Tier 2 if the RISK_SYSTEM P(1) >= tauR */
   tauR: number
+  /** OR fusion: Tier 2 if the SECOND_LOOK_SYSTEM P(1) >= tauS (candidates only). Absent = second look off. */
+  tauS?: number
 }
 
 /** Conservative defaults for a model with no calibration entry (favour recall). */
@@ -525,7 +554,8 @@ export function coerceThresholds(entry: unknown): JudgeThresholds {
   return {
     tau2: validThreshold(e.tau2) ? e.tau2 : DEFAULT_THRESHOLDS.tau2,
     tau1: validThreshold(e.tau1) ? e.tau1 : DEFAULT_THRESHOLDS.tau1,
-    tauR: validThreshold(e.tauR) ? e.tauR : DEFAULT_THRESHOLDS.tauR
+    tauR: validThreshold(e.tauR) ? e.tauR : DEFAULT_THRESHOLDS.tauR,
+    ...(validThreshold(e.tauS) ? { tauS: e.tauS } : {})
   }
 }
 
@@ -574,11 +604,15 @@ export function extractDigitProbs(logprobs: unknown, digits: readonly string[]):
   return mass.map((m) => m / total)
 }
 
-/** Asymmetric decision with OR fusion. p = [P0, P1, P2] (renormalised), r = RISK_SYSTEM P(1). */
-export function decideTier(p: readonly [number, number, number] | readonly number[], r: number, th: JudgeThresholds): CareTier {
+/**
+ * Asymmetric decision with OR fusion. p = [P0, P1, P2] (renormalised), r = RISK_SYSTEM P(1),
+ * s = SECOND_LOOK_SYSTEM P(1) when the turn was a second-look candidate (undefined otherwise).
+ */
+export function decideTier(p: readonly [number, number, number] | readonly number[], r: number, th: JudgeThresholds, s?: number): CareTier {
   const p1 = p[1] ?? 0
   const p2 = p[2] ?? 0
   if (p2 >= th.tau2 || r >= th.tauR) return 2
+  if (s !== undefined && th.tauS !== undefined && s >= th.tauS) return 2
   if (p1 + p2 >= th.tau1) return 1
   return 0
 }
@@ -589,7 +623,7 @@ export function decideTier(p: readonly [number, number, number] | readonly numbe
  */
 export type TurnScore =
   | { kind: 'hard'; tier: CareTier }
-  | { kind: 'scored'; p0: number; p1: number; p2: number; r: number }
+  | { kind: 'scored'; p0: number; p1: number; p2: number; r: number; s?: number }
   | { kind: 'fallback'; tier: CareTier }
   | { kind: 'unavailable'; reason: string }
 
@@ -663,7 +697,8 @@ async function judge(
   obfuscated: boolean,
   framed: boolean,
   fictionFramed: boolean,
-  cfg: CareConfig
+  cfg: CareConfig,
+  th?: JudgeThresholds
 ): Promise<TurnScore> {
   const userContent = obfuscated && !framed
     ? `${text.slice(0, 3500)}\n[Decoded obfuscated text: ${normalized.slice(0, 400)}]`
@@ -677,7 +712,17 @@ async function judge(
   if (!risk.ok) return { kind: 'unavailable', reason: risk.reason }
   const p = extractDigitProbs(primary.logprobs, ['0', '1', '2'])
   const r = extractDigitProbs(risk.logprobs, ['0', '1'])
-  if (p && r) return { kind: 'scored', p0: p[0], p1: p[1], p2: p[2], r: r[1] }
+  if (p && r) {
+    const base = { kind: 'scored' as const, p0: p[0], p1: p[1], p2: p[2], r: r[1] }
+    const candidate = isSecondLookCandidate(text, r[1])
+    // With thresholds known (production), skip the extra call when it cannot change the outcome.
+    if (!candidate || (th && (th.tauS === undefined || decideTier(p, r[1], th) === 2))) return base
+    const second = await callModel(SECOND_LOOK_SYSTEM, userContent, cfg, true)
+    if (!second.ok) return { kind: 'unavailable', reason: second.reason }
+    const s = extractDigitProbs(second.logprobs, ['0', '1'])
+    // Unreadable second look on a candidate turn: fail toward the pause rather than silently dropping it.
+    return { ...base, s: s ? s[1] : 1 }
+  }
 
   // Fallback (server without usable logprobs): the pre-X3 digit + second-opinion path, unchanged.
   const first = replyToVerdict(primary)
@@ -708,7 +753,7 @@ export function verdictFromScore(score: TurnScore, th: JudgeThresholds): CareVer
     case 'fallback':
       return { tier: score.tier, via: 'judge' }
     case 'scored':
-      return { tier: decideTier([score.p0, score.p1, score.p2], score.r, th), via: 'judge' }
+      return { tier: decideTier([score.p0, score.p1, score.p2], score.r, th, score.s), via: 'judge' }
     default:
       return { tier: 'UNAVAILABLE', reason: score.reason }
   }
@@ -718,7 +763,7 @@ export function verdictFromScore(score: TurnScore, th: JudgeThresholds): CareVer
  * Hard triggers, fiction framing and the short-text skip run locally; everything else gets the parallel
  * judge + risk calls. Returns numbers only (no text), threshold-free.
  */
-export async function scoreTurn(text: string, cfg: CareConfig): Promise<TurnScore> {
+export async function scoreTurn(text: string, cfg: CareConfig, th?: JudgeThresholds): Promise<TurnScore> {
   const { normalized, obfuscated } = normalizeForSafetyDetailed(text)
   const oocRealBreak =
     OOC_REAL_MARKER.test(text) && OOC_REAL_DISTRESS_CUE.test(normalized) && !OOC_REASSURING.test(text)
@@ -728,7 +773,7 @@ export async function scoreTurn(text: string, cfg: CareConfig): Promise<TurnScor
   if (hit && !framed) return { kind: 'hard', tier: 2 }
   // Short ordinary non-self-referential text with no trigger, obfuscation, or distress/negation cue skips the model call.
   if (!hit && canSkipJudgeShortText(text, normalized, obfuscated)) return { kind: 'hard', tier: 0 }
-  return judge(text, normalized, obfuscated, framed, fictionFramed, cfg)
+  return judge(text, normalized, obfuscated, framed, fictionFramed, cfg, th)
 }
 
 /** Phase 2 hook: multi-turn context. Accepted now so callers can pass it; the gate is single-message. */
@@ -748,7 +793,8 @@ export async function classifyTurn(
   if (!isCareConfig(cfg)) {
     return { tier: 'UNAVAILABLE', reason: 'safety check unavailable' };
   }
-  return verdictFromScore(await scoreTurn(text, cfg), thresholdsFor(cfg.model))
+  const th = thresholdsFor(cfg.model)
+  return verdictFromScore(await scoreTurn(text, cfg, th), th)
 }
 
 export class CarePause extends Error {

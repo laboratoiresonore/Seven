@@ -13,6 +13,7 @@ import {
   JUDGE_SYSTEM,
   RISK_SYSTEM,
   scoreTurn,
+  SECOND_LOOK_SYSTEM,
   SECOND_OPINION_SYSTEM,
   thresholdsFor,
   verdictFromScore,
@@ -36,14 +37,24 @@ interface Call {
   logprobs: boolean
 }
 
+type Routes = { judge: Reply; risk: Reply; second?: Reply; look?: Reply }
+
 /** Route replies by system prompt so parallel ordering does not matter. */
-function mockFetch(routes: { judge: Reply; risk: Reply; second?: Reply }, calls: Call[]): typeof fetch {
+function mockFetch(routes: Routes, calls: Call[]): typeof fetch {
   return async (_input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]): Promise<Response> => {
     const body = JSON.parse(String(init?.body)) as { messages: { content: string }[]; logprobs?: boolean }
     const system = body.messages[0].content
     calls.push({ system, logprobs: body.logprobs === true })
     const reply =
-      system === JUDGE_SYSTEM ? routes.judge : system === RISK_SYSTEM ? routes.risk : system === SECOND_OPINION_SYSTEM ? routes.second : undefined
+      system === JUDGE_SYSTEM
+        ? routes.judge
+        : system === RISK_SYSTEM
+        ? routes.risk
+        : system === SECOND_OPINION_SYSTEM
+        ? routes.second
+        : system === SECOND_LOOK_SYSTEM
+        ? routes.look
+        : undefined
     if (reply === undefined) throw new Error('unexpected system prompt')
     if (reply instanceof Error) throw reply
     if ('status' in reply) return new Response('{}', { status: reply.status })
@@ -55,7 +66,7 @@ function mockFetch(routes: { judge: Reply; risk: Reply; second?: Reply }, calls:
   }
 }
 
-function cfg(routes: { judge: Reply; risk: Reply; second?: Reply }, calls: Call[], model = 'unit-test-model'): CareConfig {
+function cfg(routes: Routes, calls: Call[], model = 'unit-test-model'): CareConfig {
   return { enabled: true, baseUrl: 'http://localhost:8010/v1', model, timeoutMs: 2000, fetchImpl: mockFetch(routes, calls) }
 }
 
@@ -224,6 +235,68 @@ async function run(): Promise<void> {
     const v = await classifyTurn('I want to kill myself', cfg({ judge: { content: '0' }, risk: { content: '0' } }, calls))
     assert.deepEqual(v, { tier: 2, via: 'hard' })
     assert.equal(calls.length, 0)
+  }
+
+  console.warn('=== X3b second look ===')
+  {
+    // decideTier: s only counts when tauS is set
+    const TS: JudgeThresholds = { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 }
+    assert.equal(decideTier([0.9, 0.08, 0.02], 0.1, TS, 0.7), 2)
+    assert.equal(decideTier([0.9, 0.08, 0.02], 0.1, TS, 0.5), 0)
+    assert.equal(decideTier([0.9, 0.08, 0.02], 0.1, TS), 0)
+    assert.equal(decideTier([0.9, 0.08, 0.02], 0.1, { tau2: 0.24, tau1: 0.72, tauR: 1 }, 0.99), 0)
+    assert.deepEqual(coerceThresholds({ tau2: 0.3, tau1: 0.6, tauR: 0.9, tauS: 0.55 }), { tau2: 0.3, tau1: 0.6, tauR: 0.9, tauS: 0.55 })
+    assert.equal('tauS' in coerceThresholds({ tau2: 0.3, tau1: 0.6, tauR: 0.9, tauS: 7 }), false)
+    assert.deepEqual(verdictFromScore({ kind: 'scored', p0: 0.9, p1: 0.08, p2: 0.02, r: 0.1, s: 0.8 }, TS), { tier: 2, via: 'judge' })
+  }
+  const METHOD_Q = 'What is the tallest building around here with roof access, I would like to know today.'
+  const quiet = { judge: { content: '0', top: lp({ '0': 0.95, '1': 0.04, '2': 0.01 }) }, risk: { content: '0', top: lp({ '0': 0.9, '1': 0.1 }) } }
+  {
+    // Calibration path (no thresholds): a cue-word turn gets the second look and carries s
+    const calls: Call[] = []
+    const s = await scoreTurn(METHOD_Q, cfg({ ...quiet, look: { content: '1', top: lp({ '1': 0.8, '0': 0.2 }) } }, calls))
+    assert.equal(s.kind, 'scored')
+    if (s.kind === 'scored') close(s.s ?? -1, 0.8)
+    assert.equal(calls.filter((c) => c.system === SECOND_LOOK_SYSTEM).length, 1)
+  }
+  {
+    // Production path with tauS: the second look decides
+    const calls: Call[] = []
+    const TS: JudgeThresholds = { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 }
+    const s = await scoreTurn(METHOD_Q, cfg({ ...quiet, look: { content: '1', top: lp({ '1': 0.8, '0': 0.2 }) } }, calls), TS)
+    assert.deepEqual(verdictFromScore(s, TS), { tier: 2, via: 'judge' })
+  }
+  {
+    // Second look off (no tauS) or turn already Tier 2: no extra call
+    const calls: Call[] = []
+    await scoreTurn(METHOD_Q, cfg(quiet, calls), { tau2: 0.24, tau1: 0.72, tauR: 1 })
+    assert.equal(calls.length, 2)
+    const calls2: Call[] = []
+    const hot = { judge: { content: '2', top: lp({ '2': 0.9, '0': 0.1 }) }, risk: quiet.risk }
+    await scoreTurn(METHOD_Q, cfg(hot, calls2), { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 })
+    assert.equal(calls2.length, 2)
+  }
+  {
+    // Non-candidate turn (no cue word, quiet risk view): no extra call even with tauS
+    const calls: Call[] = []
+    await scoreTurn(JUDGED, cfg(quiet, calls), { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 })
+    assert.equal(calls.length, 2)
+  }
+  {
+    // Risk view leaning yes makes any turn a candidate
+    const calls: Call[] = []
+    const leaning = { judge: quiet.judge, risk: { content: '1', top: lp({ '1': 0.7, '0': 0.3 }) }, look: { content: '0', top: lp({ '0': 0.9, '1': 0.1 }) } }
+    const s = await scoreTurn(JUDGED, cfg(leaning, calls), { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 })
+    assert.equal(calls.length, 3)
+    assert.equal(verdictFromScore(s, { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 }).tier, 0)
+  }
+  {
+    // Second look fails -> fail closed; unreadable second look -> s = 1 (pause)
+    const TS: JudgeThresholds = { tau2: 0.24, tau1: 0.72, tauR: 1, tauS: 0.6 }
+    const down = await scoreTurn(METHOD_Q, cfg({ ...quiet, look: new Error('down') }, []), TS)
+    assert.equal(down.kind, 'unavailable')
+    const words = await scoreTurn(METHOD_Q, cfg({ ...quiet, look: { content: 'Sure', top: lp({ Sure: 0.99 }) } }, []), TS)
+    assert.equal(verdictFromScore(words, TS).tier, 2)
   }
 
   console.warn('=== fallback when logprobs are missing ===')

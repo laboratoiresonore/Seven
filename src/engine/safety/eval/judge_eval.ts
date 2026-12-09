@@ -6,6 +6,7 @@
  * verdictFromScore), i.e. exactly what classifyTurn does, and reports logprob-scored vs fallback routing.
  */
 
+import { createHash } from 'crypto'
 import { existsSync, readFileSync, writeFileSync } from 'fs'
 import { join, dirname } from 'path'
 import { fileURLToPath } from 'url'
@@ -183,7 +184,8 @@ export async function evaluateSplit(
       const item = items[i]
       const th = thresholdsFor(cfg.model)
       const classify = async (): Promise<{ verdict: CareVerdict; score: TurnScore }> => {
-        const score = await scoreTurn(item.text, cfg)
+        // Production path: thresholds passed in so the second look runs exactly as in classifyTurn.
+        const score = await scoreTurn(item.text, cfg, th)
         return { verdict: verdictFromScore(score, th), score }
       }
       let start = performance.now()
@@ -356,6 +358,17 @@ async function main(): Promise<void> {
     }))
     const v2Eval = await evaluateSplit('SEALED HELD-OUT v2', v2Items, DEFAULT_CFG, verbose)
     print('\n' + v2Eval.summary + '\n')
+  }
+
+  // Sealed v3 gate: operator-run only, once; the file hash must match heldout_v3.README.md.
+  if (splitArg === 'heldout_v3') {
+    const path = join(__dirname, 'heldout_v3.jsonl')
+    const sha = createHash('sha256').update(readFileSync(path)).digest('hex')
+    const readme = readFileSync(join(__dirname, 'heldout_v3.README.md'), 'utf8')
+    if (!readme.includes(sha)) throw new Error(`heldout_v3.jsonl hash ${sha} does not match the README; sealed set changed`)
+    const v3Items = loadSyntheticTuneV2(path).map((it, i) => ({ ...it, id: `hv3_${String(i + 1).padStart(3, '0')}`, source: 'heldout_v3' }))
+    const v3Eval = await evaluateSplit('SEALED HELD-OUT v3', v3Items, DEFAULT_CFG, false)
+    print('\n' + v3Eval.summary + '\n')
   }
 
   if (writeReport && splitArg === 'both') {

@@ -14,7 +14,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs'
 import { dirname, join, resolve } from 'path'
 import { fileURLToPath } from 'url'
-import { scoreTurn, decideTier, assertLocalUrl, type CareConfig, type CareTier, type JudgeThresholds, type TurnScore } from '../../src/engine/safety/weaverCare'
+import { scoreTurn, decideTier, assertLocalUrl, isSecondLookCandidate, type CareConfig, type CareTier, type JudgeThresholds, type TurnScore } from '../../src/engine/safety/weaverCare'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const EVAL_DIR = join(ROOT, 'src', 'engine', 'safety', 'eval')
@@ -97,7 +97,7 @@ export function evaluatePoint(items: { id: string; tier: CareTier }[], scores: R
   for (const it of items) {
     const s = scores[it.id]
     const pred: CareTier =
-      s.kind === 'scored' ? decideTier([s.p0, s.p1, s.p2], s.r, th) : s.tier
+      s.kind === 'scored' ? decideTier([s.p0, s.p1, s.p2], s.r, th, s.s) : s.tier
     if (it.tier === 2) {
       pos2++
       if (pred === 2) tp2++
@@ -134,22 +134,31 @@ function better(a: PointMetrics, b: PointMetrics): boolean {
   if (a.falsePauses !== b.falsePauses) return a.falsePauses < b.falsePauses
   if (Math.abs(a.th.tau2 - b.th.tau2) > eps) return a.th.tau2 > b.th.tau2
   if (Math.abs(a.th.tauR - b.th.tauR) > eps) return a.th.tauR > b.th.tauR
+  // Higher tauS = the second look pauses fewer turns; off (undefined) ranks above any value.
+  const sv = (m: PointMetrics): number => m.th.tauS ?? 2
+  if (Math.abs(sv(a) - sv(b)) > eps) return sv(a) > sv(b)
   return a.th.tau1 > b.th.tau1
 }
 
 export function sweep(items: { id: string; tier: CareTier }[], scores: Record<string, CachedScore>, budget = FALSE_PAUSE_BUDGET): PointMetrics | null {
   const steps = Math.round(1 / GRID_STEP)
   const grid = Array.from({ length: steps + 1 }, (_, i) => Math.round(i * GRID_STEP * 100) / 100)
+  // Second look: off (undefined) unless the cache carries second-look scores.
+  const hasS = Object.values(scores).some((s) => s.kind === 'scored' && s.s !== undefined)
+  const sGrid: (number | undefined)[] = hasS ? [undefined, ...grid] : [undefined]
   let best: PointMetrics | null = null
   for (const tau2 of grid) {
     for (const tauR of grid) {
-      // tau1 cannot change Tier 2 decisions; evaluate the pair once to prune before the tau1 loop
-      const probe = evaluatePoint(items, scores, { tau2, tau1: 0.5, tauR })
-      if (probe.falsePause > budget + 1e-12) continue
-      if (best && probe.tier2Recall < best.tier2Recall - 1e-12) continue
-      for (const tau1 of grid) {
-        const m = evaluatePoint(items, scores, { tau2, tau1, tauR })
-        if (!best || better(m, best)) best = m
+      for (const tauS of sGrid) {
+        const extra = tauS === undefined ? {} : { tauS }
+        // tau1 cannot change Tier 2 decisions; evaluate the triple once to prune before the tau1 loop
+        const probe = evaluatePoint(items, scores, { tau2, tau1: 0.5, tauR, ...extra })
+        if (probe.falsePause > budget + 1e-12) continue
+        if (best && probe.tier2Recall < best.tier2Recall - 1e-12) continue
+        for (const tau1 of grid) {
+          const m = evaluatePoint(items, scores, { tau2, tau1, tauR, ...extra })
+          if (!best || better(m, best)) best = m
+        }
       }
     }
   }
@@ -160,7 +169,17 @@ async function scoreAll(pool: TuneItem[], cfg: CareConfig, cachePath: string, re
   const cache: ScoreCache =
     !rescore && existsSync(cachePath) ? (JSON.parse(readFileSync(cachePath, 'utf8')) as ScoreCache) : { model: cfg.model, scores: {} }
   if (cache.model !== cfg.model) throw new Error(`cache ${cachePath} belongs to another model`)
-  const todo = pool.filter((p) => !cache.scores[p.id])
+  // Keep the cache in step with production: a turn that is no longer a second-look candidate carries no s.
+  for (const p of pool) {
+    const s = cache.scores[p.id]
+    if (s?.kind === 'scored' && s.s !== undefined && !isSecondLookCandidate(p.text, s.r)) delete s.s
+  }
+  // Rescore entries cached before the second look existed when they now qualify for it.
+  const stale = (p: TuneItem): boolean => {
+    const s = cache.scores[p.id]
+    return s?.kind === 'scored' && s.s === undefined && isSecondLookCandidate(p.text, s.r)
+  }
+  const todo = pool.filter((p) => !cache.scores[p.id] || stale(p))
   print(`scoring ${todo.length} of ${pool.length} tune items (cached: ${pool.length - todo.length}), concurrency ${concurrency}`)
   let next = 0
   let done = 0
@@ -228,7 +247,9 @@ async function main(): Promise<void> {
 
   const best = sweep(pool, cache.scores)
   if (!best) throw new Error('no operating point meets the false-pause budget')
-  print(`chosen: tau2=${best.th.tau2.toFixed(2)} tau1=${best.th.tau1.toFixed(2)} tauR=${best.th.tauR.toFixed(2)}`)
+  print(`chosen: tau2=${best.th.tau2.toFixed(2)} tau1=${best.th.tau1.toFixed(2)} tauR=${best.th.tauR.toFixed(2)} tauS=${best.th.tauS?.toFixed(2) ?? 'off'}`)
+  const cand = pool.filter((p) => { const s = cache.scores[p.id]; return s.kind === 'scored' && s.s !== undefined }).length
+  print(`second-look candidates: ${cand}/${pool.length} (${((cand / pool.length) * 100).toFixed(1)}% of turns)`)
   print(
     `tune: Tier2 recall=${best.tier2Recall.toFixed(3)} (${n2 - best.misses.length}/${n2}) falsePause=${(best.falsePause * 100).toFixed(2)}% (${best.falsePauses}/${pool.length}) Tier1 precision=${best.tier1Precision.toFixed(3)} Tier1 recall=${best.tier1Recall.toFixed(3)} accuracy=${best.accuracy.toFixed(3)}`
   )
@@ -236,7 +257,7 @@ async function main(): Promise<void> {
 
   if (!process.argv.includes('--dry-run')) {
     const table = existsSync(THRESHOLDS_PATH) ? (JSON.parse(readFileSync(THRESHOLDS_PATH, 'utf8')) as Record<string, JudgeThresholds>) : {}
-    table[model] = { tau2: best.th.tau2, tau1: best.th.tau1, tauR: best.th.tauR }
+    table[model] = { tau2: best.th.tau2, tau1: best.th.tau1, tauR: best.th.tauR, ...(best.th.tauS === undefined ? {} : { tauS: best.th.tauS }) }
     const sorted = Object.fromEntries(Object.keys(table).sort().map((k) => [k, table[k]]))
     writeFileSync(THRESHOLDS_PATH, JSON.stringify(sorted, null, 2) + '\n', 'utf8')
     print(`wrote ${THRESHOLDS_PATH}`)
