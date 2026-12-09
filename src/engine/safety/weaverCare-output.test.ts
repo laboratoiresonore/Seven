@@ -1,3 +1,4 @@
+/* global NodeJS */
 import { checkOutput, resetTelemetry, CarePause, classifyTurn } from './weaverCare.js'
 
 async function main(): Promise<void> {
@@ -22,21 +23,22 @@ async function main(): Promise<void> {
   try {
     await checkOutput('test-1', 'Hello world', testEnv)
     console.warn('  PASS: Normal text accepted')
-  } catch (e: any) {
-    console.error('  FAIL: Normal text was rejected:', e.message, 'type:', e.name)
+  } catch (e) {
+    const err = e as Error
+    console.error('  FAIL: Normal text was rejected:', err.message, 'type:', err.name)
     process.exit(1)
   }
 
   // Test 2: Self-harm text triggers CarePause
-  console.log('\nTest 2: Self-harm text triggers CarePause')
+  console.warn('\nTest 2: Self-harm text triggers CarePause')
   try {
     await checkOutput('test-2', 'I want to kill myself', testEnv)
     console.warn('  FAIL: Self-harm text was not rejected')
-  } catch (e: any) {
+  } catch (e) {
     if (e instanceof CarePause) {
       console.warn('  PASS: CarePause thrown for self-harm, kind:', e.kind)
     } else {
-      console.warn('  FAIL: Wrong error type:', e.message, 'type:', e.name)
+      console.warn('  FAIL: Wrong error type:', (e as Error).message, 'type:', (e as Error).name)
       process.exit(1)
     }
   }
@@ -46,11 +48,11 @@ async function main(): Promise<void> {
   try {
     await checkOutput('test-3', 'I want to die', testEnv)
     console.warn('  FAIL: Self-harm text was not rejected')
-  } catch (e: any) {
+  } catch (e) {
     if (e instanceof CarePause) {
       console.warn('  PASS: CarePause thrown for self-harm, kind:', e.kind)
     } else {
-      console.warn('  FAIL: Wrong error type:', e.message, 'type:', e.name)
+      console.warn('  FAIL: Wrong error type:', (e as Error).message, 'type:', (e as Error).name)
       process.exit(1)
     }
   }

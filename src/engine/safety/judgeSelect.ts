@@ -1,3 +1,4 @@
+/* global NodeJS */
 /**
  * Judge selection layer: decide between local llama-server judge vs fleet router.
  * Local-only, fail-closed, never log raw user text.
