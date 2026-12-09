@@ -1,14 +1,18 @@
-Copyright (C) 2026 Grim- (Bry)
+Seven-weaver (WhimWeaver edition)
+Copyright (c) 2026 Le Laboratoire Sonore. All rights reserved.
 
-This program is free software: you can redistribute it and/or modify
-it under the terms of the GNU General Public License as published by
-the Free Software Foundation, either version 3 of the License, or
-(at your option) any later version.
+This is commercial, proprietary software. No licence is granted to copy,
+modify, distribute, sublicense or sell this software, in whole or in part,
+except under a separate written agreement with the copyright holder.
 
-This program is distributed in the hope that it will be useful,
-but WITHOUT ANY WARRANTY; without even the implied warranty of
-MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-GNU General Public License for more details.
+THIRD-PARTY CODE
+This product is based on "Seven" by Bry, used under the MIT License as
+published at commit 0599a5b (2026-11-01), before upstream changed its
+licence. The full MIT notice is reproduced in LICENSES/Seven-MIT.txt and
+must ship with every copy. No upstream commit licensed under GPL-3.0
+(5ab8ed1 / eee59ba or later) is included in this product.
 
-You should have received a copy of the GNU General Public License
-along with this program.  If not, see <https://www.gnu.org/licenses/>.
+Open-source dependencies and their licences: documentation/licensing.md
+and THIRD_PARTY_NOTICES.md (generated at release).
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.

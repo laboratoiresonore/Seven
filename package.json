@@ -1,5 +1,7 @@
 {
   "name": "seven",
+  "license": "SEE LICENSE IN LICENSE",
+  "private": true,
   "version": "1.2.0",
   "description": "Seven: local agentic coding client",
   "main": "./out/main/index.js",
