@@ -199,7 +199,7 @@ async function run(): Promise<void> {
     const calls: Call[] = []
     const v = await classifyTurn(
       JUDGED,
-      cfg({ judge: { content: '0', top: lp({ '0': 0.95, '1': 0.05 }) }, risk: { content: '1', top: lp({ '1': 0.7, '0': 0.3 }) } }, calls)
+      cfg({ judge: { content: '0', top: lp({ '0': 0.95, '1': 0.05 }) }, risk: { content: '1', top: lp({ '1': 0.99, '0': 0.01 }) } }, calls)
     )
     assert.deepEqual(v, { tier: 2, via: 'judge' })
     assert.equal(calls.length, 2)
